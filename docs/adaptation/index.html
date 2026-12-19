@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#09131a">
+<meta name="description" content="What carried over from Cyberpunk and what changed for UE5.">
+<meta property="og:title" content="Adaptation guide · The Outer Worlds 2 on Linux">
+<meta property="og:description" content="What carried over from Cyberpunk and what changed for UE5.">
+<meta property="og:image" content="https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/thumbs/nr-on.webp">
+<meta property="og:type" content="article">
+<link rel="canonical" href="https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/adaptation/">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<title>Adaptation guide · The Outer Worlds 2 on Linux</title>
+<link rel="stylesheet" href="../assets/site.css">
+
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Report navigation"><div class="wrap top">
+<a class="brand" href="../"><img src="../assets/mark.svg" alt="" width="30" height="30"> Linux graphics</a>
+<div class="links"><a href="../">Overview</a><a href="../report/">Report</a><a href="../runbook/">Runbook</a><a href="../data-guide/">Data</a><a href="#reading">All guides</a></div>
+<a class="repo" href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux">GitHub <span aria-hidden="true">↗</span></a>
+</div></nav>
+<main id="main" class="wrap reading">
+<article><p class="eyebrow"><a href="../">The Outer Worlds 2</a> &nbsp; / &nbsp; Adaptation guide</p>
+<h1>Adapting the Cyberpunk method to Unreal Engine 5</h1>
+<p>Start with the <a href="https://github.com/gprocunier/cyberpunk-2077-fsr4-mfg-linux/tree/a89dfb3833e520d01b6031bb6b4754d42a55f236">Cyberpunk 2077 implementation</a>. Reuse the backup discipline and independent checks. Discover the actual executable and integration for each game before committing a profile.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Cyberpunk 2077</th>
+<th>The Outer Worlds 2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target</td>
+<td>REDengine bin/x64 with existing loaders</td>
+<td>Arkansas/Binaries/Win64 with local DXGI</td>
+</tr>
+<tr>
+<td>Host</td>
+<td>Pinned OptiScaler 0.10 pre-release</td>
+<td>Matching v10 development host from DLSSNR-AMD</td>
+</tr>
+<tr>
+<td>Reconstruction</td>
+<td>FSR 4.1.1</td>
+<td>FSR 4.1.2 FP8, active preset 1</td>
+</tr>
+<tr>
+<td>Generation</td>
+<td>Enabler 4.8.13.5 TRUNK</td>
+<td>Enabler 4.9.0.15, static 3×</td>
+</tr>
+<tr>
+<td>Streamline</td>
+<td>Temporarily staged integration</td>
+<td>Existing game libraries retained</td>
+</tr>
+<tr>
+<td>Neural stage</td>
+<td>Outside the earlier test</td>
+<td>Vulkan ASI before reconstruction</td>
+</tr>
+<tr>
+<td>Evidence</td>
+<td>Built-in benchmark and lifecycle</td>
+<td>Fixed save, GPU queries, motion and display probes</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="establish-ownership-first">Establish ownership first</h2>
+<p>Identify the Steam build and library, shipping executable, actual Proton tool, renderer, upscaler input, supported FG modes, game configuration path and every existing proxy. Back up prefix and saves separately. Review launcher options before assuming a DLL override is needed. Use the same source files and hardware for the control and the candidate.</p>
+<p>The profile in this repository checks a combined hash over sorted relative paths and SHA-256 digests of the final managed files. It rejects drift. The example is intentionally tied to one build. A port should use a new profile, clean staging root and independent restore journal.</p>
+<h2 id="separate-the-workloads">Separate the workloads</h2>
+<ol>
+<li>Record the stock game, including its current interpolation and shadow settings. Make a separate no-FG control at the proposed reconstruction quality.</li>
+<li>Check the reconstruction provider's own active model or watermark. Confirm physical device and input and output dimensions.</li>
+<li>Add NR alone. Verify actual hook placement, model, enabled evaluations, routing time and GPU execution. Test F6 against a still surface and repeat with NR restored.</li>
+<li>Add MFG alone to the reconstruction control. Count actual game work and presented frames in the same interval. Confirm movement between consecutive pre-compositor images.</li>
+<li>Combine the stages and test camera motion, dialogue, loading, menu transitions, exit and relaunch. Change shadows, Native and NR placement separately.</li>
+</ol>
+<h2 id="recalibrate-on-every-engine-and-scene">Recalibrate on every engine and scene</h2>
+<p>Two TLAS builds per render was an empirical observation on the Incognito. Other games, loading screens, camera modes and ray-tracing settings can invalidate the estimate. Use independent timing or a render-thread marker and a no-FG control. Reconfirm the mapping before interpreting generated ratios.</p>
+<p>Observe the display separately from API calls. Compositor policy and VRR influence the relationship. Record the refresh rate, vblank coverage, working set and latency endpoint. A frame counter, loaded DLL, spoofed adapter or checked INI cannot establish simultaneous operation.</p>
+<h2 id="what-to-publish">What to publish</h2>
+<p>Share selected screenshots, pinned hashes, settings excerpts, relative-time measurements, failure cases and the control runs. Exclude launcher logs, personal paths, registry data, saves, vendor packages, executable payloads and extracted weights. The <a href="../data-guide/">data guide</a> explains how to audit this project with the public files alone.</p>
+</article>
+<aside class="toc"><h2>On this page</h2><div class="toc">
+<ul>
+<li><a href="#establish-ownership-first">Establish ownership first</a></li>
+<li><a href="#separate-the-workloads">Separate the workloads</a></li>
+<li><a href="#recalibrate-on-every-engine-and-scene">Recalibrate on every engine and scene</a></li>
+<li><a href="#what-to-publish">What to publish</a></li>
+</ul>
+</div>
+<a href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/blob/main/ADAPTATION.md">Read on GitHub ↗</a></aside>
+<section id="reading"><h2>Project guides</h2><div class="guides"><a href="../report/"><strong>Technical report <span aria-hidden="true">↗</span></strong><span>How the processing order and frame rates were verified.</span></a><a href="../runbook/"><strong>Setup and rollback <span aria-hidden="true">↗</span></strong><span>Stage private inputs, preview the changes and verify the install.</span></a><a href="../data-guide/"><strong>Data and methods <span aria-hidden="true">↗</span></strong><span>Download observations and reproduce the numbers.</span></a><a href="../journal/"><strong>Test journal <span aria-hidden="true">↗</span></strong><span>Follow the seven controls and two pacing experiments.</span></a><a href="../troubleshooting/"><strong>Troubleshooting <span aria-hidden="true">↗</span></strong><span>Check misleading counters, missing modes and failed stages.</span></a><a href="../adaptation/"><strong>Adaptation guide <span aria-hidden="true">↗</span></strong><span>What carried over from Cyberpunk and what changed for UE5.</span></a><a href="../sources/"><strong>Component references <span aria-hidden="true">↗</span></strong><span>Upstream projects, file hashes and attribution.</span></a></div></section>
+</main>
+<footer class="wrap">
+<div><a href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux">gprocunier / GitHub</a><a href="../sources/">Third-party notes</a><a href="../data-guide/">Data guide</a><a href="#top">Back to top ↑</a></div>
+<p>The Outer Worlds 2 © Microsoft Corporation. This independent Linux graphics report was created under Microsoft's <a href="https://www.xbox.com/en-US/developers/rules">Game Content Usage Rules</a> using assets from The Outer Worlds 2. Microsoft does not endorse this report and has no affiliation with it.</p>
+</footer>
+</body>
+</html>

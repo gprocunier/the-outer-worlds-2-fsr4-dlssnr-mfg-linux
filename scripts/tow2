@@ -1,0 +1,139 @@
+#!/usr/bin/env -S python3 -I
+"""Review or deploy the exact full profile tested with Steam build 27313734."""
+
+import argparse
+import fcntl
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from profiles import ROOT, changed_settings, payload, sha
+from transaction import Deployment, digest, fingerprint
+
+APP = "1449110"
+BUILD = "27313734"
+EXE = "TheOuterWorlds2-Win64-Shipping.exe"
+EXE_HASH = "f5b750267b9eaed7032b17f31c99ce19ecb4414af491b98a0123d3f016a7d372"
+PAYLOAD = "9f698e1316f86874e664a2475f3fd6cb86ac05e9464a6b357ebfa6cf2e8af1f9"
+SETTINGS = "pfx/drive_c/users/steamuser/AppData/Local/Arkansas/Saved/Config/Windows/GameUserSettings.ini"
+
+
+def idle():
+    for proc in Path("/proc").glob("[0-9]*"):
+        try:
+            if proc.stat().st_uid != os.getuid():
+                continue
+            args = (proc / "cmdline").read_bytes().split(b"\0")
+            if any(
+                arg.lower().replace(b"\\", b"/").split(b"/")[-1]
+                in (b"theouterworlds2.exe", EXE.lower().encode())
+                for arg in args[:8]
+            ):
+                raise RuntimeError("Close The Outer Worlds 2 before changing files")
+        except (ProcessLookupError, FileNotFoundError, PermissionError):
+            continue
+
+
+def check_machine(apps, win):
+    manifest = (apps / f"appmanifest_{APP}.acf").read_text()
+    for field, value in (("appid", APP), ("buildid", BUILD)):
+        if not re.search(rf'"{field}"\s+"{value}"', manifest):
+            raise RuntimeError(f"Expected Steam {field} {value}")
+    if sha(win / EXE) != EXE_HASH:
+        raise RuntimeError("Shipping executable differs from the tested build")
+    game = win.parents[1]
+    if not (game / "Plugins/ARX1/Content/Paks/Windows/ARX1pakchunk15-Windows.pak").is_file():
+        raise RuntimeError("Side Effects Guaranteed not found")
+    gpu = subprocess.run(["vulkaninfo", "--summary"], check=True, capture_output=True, text=True, timeout=30)
+    for device in re.split(r"GPU\d+:", gpu.stdout):
+        version = re.search(r"driverInfo\s+=\s+Mesa (\d+)\.(\d+)\.(\d+)", device)
+        if (
+            "9070 XT" in device
+            and "DRIVER_ID_MESA_RADV" in device
+            and version
+            and tuple(map(int, version.groups()[:2])) >= (26, 2)
+        ):
+            print("RX 9070 XT · RADV " + ".".join(version.groups()))
+            return
+    raise RuntimeError("The reference profile requires RX 9070 XT and RADV 26.2 or newer")
+
+
+def execute(args):
+    apps = args.steamapps.expanduser().resolve(strict=True)
+    win = apps / "common/TheOuterWorlds2/Arkansas/Binaries/Win64"
+    config = apps / "compatdata" / APP / SETTINGS
+    state = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state").expanduser().resolve()
+    history = state / "tow2-graphics" / digest(os.fsencode(apps))[:20]
+    if any(history.is_relative_to(path) for path in (apps, ROOT)) or history.resolve() != history:
+        raise RuntimeError("Keep deployment state outside Steam and this checkout")
+    manager = Deployment(win, config, history, idle)
+    print(f"Target  {win}\nJournal  {history}")
+    if args.apply:
+        history.mkdir(parents=True, mode=0o700, exist_ok=True)
+        lock = os.open(history / ".lock", os.O_CREAT | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_RDWR, 0o600)
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    active = manager.active()
+    if active and fingerprint(active[1]["files"]) != PAYLOAD:
+        raise RuntimeError("Unrecognized managed file list")
+    if args.action == "status":
+        print(f"{active[1]['phase']} · {active[0].name}" if active else "No deployment by this helper")
+        return
+    if args.action == "rollback":
+        if not active:
+            print("Nothing managed by this helper")
+        elif not args.apply:
+            print(f"Dry run. Would roll back {active[0].name}. Add --apply to proceed.")
+        else:
+            print("Restored from", manager.rollback())
+        return
+    check_machine(apps, win)
+    if args.action == "doctor":
+        print(
+            "Matched AppID, game build, expansion file and executable. Confirm Proton and back up before applying."
+        )
+        return
+    if args.action == "verify" or active:
+        issues = manager.verify()
+        if issues:
+            raise RuntimeError("\n".join(issues[:10]))
+        print("Managed files and graphics values verified. Check live operation separately.")
+        return
+    if not args.kit:
+        raise ValueError("Use --kit with your private staging directory")
+    kit = args.kit.expanduser().resolve(strict=True)
+    if kit.is_relative_to(ROOT) or kit.is_relative_to(apps):
+        raise RuntimeError("Keep the private kit outside the repository and Steam")
+    inputs = payload(kit)
+    _, _, before, after, files = manager.plan("full", inputs, PAYLOAD)
+    print(f"Verified {len(files)} managed files")
+    for section, key, value in changed_settings(before, after):
+        print(f"[{section}] {key} -> {value}")
+    if args.apply:
+        print("Installed", manager.install("full", inputs, {"payload": PAYLOAD}, expected=PAYLOAD))
+    else:
+        print("Dry run. Add --apply after checking backups and closing the game.")
+
+
+def main():
+    os.umask(0o077)
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("action", choices=("doctor", "status", "install", "verify", "rollback"))
+    cli.add_argument("--steamapps", type=Path, required=True, help="Steam library's steamapps directory")
+    cli.add_argument("--kit", type=Path, help="Private kit described in RUNBOOK.md")
+    cli.add_argument("--apply", action="store_true", help="Commit an install or rollback")
+    args = cli.parse_args()
+    if args.apply and args.action not in ("install", "rollback"):
+        cli.error("--apply only works with install or rollback")
+    if args.apply and os.geteuid() == 0:
+        cli.error("Run as the owner of the Steam installation")
+    try:
+        execute(args)
+    except (ValueError, OSError, RuntimeError, subprocess.SubprocessError) as exc:
+        sys.exit(str(exc))
+
+
+if __name__ == "__main__":
+    main()

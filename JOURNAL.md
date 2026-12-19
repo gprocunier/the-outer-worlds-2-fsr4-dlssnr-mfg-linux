@@ -1,0 +1,35 @@
+# Test journal
+
+The tests took place on 19 December 2026. Each change addressed a question that the previous observation could not answer.
+
+## Establish a clean reference
+
+A snapshot preserved the game's Win64 directory, NVIDIA plugins, Steam metadata, prefix, saves and reference hashes. A separate prefix and disposable game directory isolated the matrix. The first baseline received SIGTERM. A transient user service isolated the game from the launching terminal, and the repeat produced a complete interval. The baseline retained Native FSR, AMD interpolation, 20% blur and RT shadows.
+
+## Establish the rate of real work
+
+With FSR4 Quality alone, the [AMD watermark](docs/images/watermark.webp) identified the local 4.1.2 reconstruction path. In the no-FG control, each presented frame corresponded to two top-level acceleration structure builds. The same scene supplied the calibration for later rows. Enabling just NR changed the rate from 95.08 to 76.71 FPS. Enabling just MFG gave 82.87 rendered FPS and 248.67 presents/s. This was enough to test the features independently.
+
+## Combine the stages
+
+The combined test measured 68.49 rendered FPS and 205.51 presents/s. The NR sidebar sometimes showed zero layers or FG off while the [history](docs/images/diagnostics.webp) counted completed evaluations. Per-present text was ambiguous. GPU timings and the F6 off/on sequence made execution independently visible. A second frame-generation replacement stayed outside the payload.
+
+## Spend GPU time where it matters
+
+RT shadows doubled direct ray calls per frame. Their contribution in this interior was subtle. Native rendering increased median neural GPU time from 2.33 to 4.92 ms. Moving neural processing after reconstruction cost 4.99 ms and dropped base rendering below 60 FPS. The retained profile runs NR at the internal resolution, with hardware RT on and RT shadows off.
+
+## Test two pacing changes
+
+The display probe measured far fewer framebuffer changes than submitted frames. A cap of 186 presents/s yielded 62 rendered FPS but only 59.22 framebuffer changes/s. Forced sync improved the latter to 107.70/s while cutting base rendering to 35.98 FPS. During a pan the ratio fell to 2.27×. The camera response estimate also rose to 139.16 ms. Both changes were removed.
+
+## Verify the actual installation
+
+The first live rollback restored the Win64 tree and settings. After reinstallation the actual game files were run twice through Steam Runtime on the isolated prefix. The two stable intervals measured 68.42 and 68.48 rendered FPS. Dialogue, movement, save reload, return to menu, normal exit and relaunch were checked. The results apply to this scene with the expansion mounted.
+
+## Check for duplicated images
+
+Sampling the XWayland window alone could miss generated frames. An independent diagnostic in the disposable copy read a small strip from 320 consecutive swapchain images. The first readiness check rejected the swapchain because it carried extra timing flags. The revised diagnostic required an existing transfer-source capability and excluded protected and split-instance images. It made no changes to the normal benchmark layer.
+
+Every adjacent strip moved in the same direction during the one-way pan. The [motion data](docs/data/motion.csv) support intermediate image generation before compositing. The diagnostic serialized readback, so it contributed no FPS estimates to the matrix.
+
+[Read the report](REPORT.md) · [Data guide](DATA.md) · [Troubleshooting](TROUBLESHOOTING.md)

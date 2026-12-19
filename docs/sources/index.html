@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#09131a">
+<meta name="description" content="Upstream projects, file hashes and attribution.">
+<meta property="og:title" content="Component references · The Outer Worlds 2 on Linux">
+<meta property="og:description" content="Upstream projects, file hashes and attribution.">
+<meta property="og:image" content="https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/thumbs/nr-on.webp">
+<meta property="og:type" content="article">
+<link rel="canonical" href="https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/sources/">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<title>Component references · The Outer Worlds 2 on Linux</title>
+<link rel="stylesheet" href="../assets/site.css">
+
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Report navigation"><div class="wrap top">
+<a class="brand" href="../"><img src="../assets/mark.svg" alt="" width="30" height="30"> Linux graphics</a>
+<div class="links"><a href="../">Overview</a><a href="../report/">Report</a><a href="../runbook/">Runbook</a><a href="../data-guide/">Data</a><a href="#reading">All guides</a></div>
+<a class="repo" href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux">GitHub <span aria-hidden="true">↗</span></a>
+</div></nav>
+<main id="main" class="wrap reading">
+<article><p class="eyebrow"><a href="../">The Outer Worlds 2</a> &nbsp; / &nbsp; Component references</p>
+<h1>Third-party material and tested versions</h1>
+<p>This is a noncommercial technical report. The Outer Worlds 2 © Microsoft Corporation. This independent Linux graphics report was created under Microsoft's <a href="https://www.xbox.com/en-US/developers/rules">Game Content Usage Rules</a> using assets from The Outer Worlds 2. Microsoft does not endorse this report and has no affiliation with it.</p>
+<p>The screenshots show the game, mod interfaces and diagnostic overlays captured during the tests. All game art, marks and third-party interfaces belong to their respective owners. The screenshots are included for visual comparison. No game content was extracted to create them.</p>
+<h2 id="component-references">Component references</h2>
+<ul>
+<li><a href="https://store.steampowered.com/app/1449110/">The Outer Worlds 2 on Steam</a> supplied the game and its Streamline integration.</li>
+<li><a href="https://gitlab.com/mochizuki0323/DLSSNR-AMD/-/releases/v0.1.1-alpha-hotfix">DLSSNR-AMD v0.1.1-alpha-hotfix</a> supplied the Linux Vulkan x86_64 package and <a href="https://gitlab.com/mochizuki0323/DLSSNR-AMD/-/tree/94190508acf079c8aa330c7bd2d778fdc0ca24b9/linux/package/model-tools">model extraction tools</a>. The 310.9.16 model source was verified against the upstream DLL digest. The public kit requires a user-supplied source. The DLL is read as data during staging.</li>
+<li><a href="https://github.com/optiscaler/OptiScaler/tree/a1e0e19335c1da2366d12ee2fdb9276daec7d080">OptiScaler source at a1e0e193</a> corresponds to the host bundled with that Linux release. Its release text identifies the 20261127 nightly. The host provided AMD FidelityFX 4.1.2.</li>
+<li><a href="https://github.com/optiscaler/OptiPatcher/tree/4acc9a65a67d71c36c54a738682b0fcab8b73340">OptiPatcher</a> was reviewed against its <a href="https://github.com/optiscaler/OptiPatcher/releases/tag/rolling">rolling ASI</a>. Rolling downloads can change.</li>
+<li><a href="https://github.com/artur-graniszewski/DLSS-Enabler">Artur's DLSS Enabler</a> and its <a href="https://github.com/artur-graniszewski/dlss-enabler-main/tree/62d32511805396d284bf5d60478f964d0ba8d228">implementation</a> provide the generation backend. The test used the 4.9.0.15 headless payload. A byte match against the version.dll member of a <a href="https://github.com/Optiscaler-Client/OptiScaler-DlssEnabler/releases/tag/v4.9.0.15">third-party stable archive</a> was verified. That match identifies the bytes. It does not establish the publisher's identity.</li>
+<li><a href="https://github.com/GloriousEggroll/proton-ge-custom">GE-Proton</a>, <a href="https://github.com/HansKristian-Work/vkd3d-proton">VKD3D-Proton</a> and <a href="https://docs.mesa3d.org/drivers/radv.html">Mesa RADV</a> supplied the compatibility and Vulkan layers.</li>
+<li><a href="https://github.com/gprocunier/cyberpunk-2077-fsr4-mfg-linux/tree/a89dfb3833e520d01b6031bb6b4754d42a55f236">Cyberpunk 2077 FSR4 + MFG on Linux</a> provided the engineering precedent for backups, staged installation and evidence checks.</li>
+</ul>
+<h2 id="recorded-sha-256-digests">Recorded SHA-256 digests</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Input or deployed file</th>
+<th>SHA-256</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linux Vulkan hotfix archive</td>
+<td><code>d68af89d679b77299e7554256717c7a66b256a7e439983c9b2631f5022764b13</code></td>
+</tr>
+<tr>
+<td>310.9.16 model source DLL</td>
+<td><code>2bc19bc09a7b89dd44f73e2ac0108fcc586e2154bdd0830f242f4f040e28789f</code></td>
+</tr>
+<tr>
+<td>CC_SMALL_FP8_OPTIMIZED.bin</td>
+<td><code>af5190597f1b5765d19b5d5881e23d3727ba0e0e2a0217d84778d90b932ac4f4</code></td>
+</tr>
+<tr>
+<td>dxgi.dll</td>
+<td><code>233dc14e359d48aee3c4f1a71434a23d2b46e80440535e58e53a9d891df03a6c</code></td>
+</tr>
+<tr>
+<td>dlssnr-amd.asi</td>
+<td><code>7ddfe880e02ada2477f5de0802ba76c9d0844219bd523a04bd64fbcbc4d16ab5</code></td>
+</tr>
+<tr>
+<td>amd_fidelityfx_upscaler_dx12.dll</td>
+<td><code>aad4fccccb29084a655f9a4f9f613bd22c8c03fb4a0f8840148cc6543b4ccace</code></td>
+</tr>
+<tr>
+<td>OptiPatcher.asi</td>
+<td><code>c8fc02b5d0a43cb1c7701d207127b8d303d802b8a3e0c0b4e8e12158233dbd90</code></td>
+</tr>
+<tr>
+<td>Enabler 4.9.0.15 stable ZIP</td>
+<td><code>6ff1ff8fab240557cbee48a7ae67e08264d42b435b3b0bd24bcdea9903ade9f7</code></td>
+</tr>
+<tr>
+<td>Headless Enabler payload</td>
+<td><code>f131734e9bf1fd191a9f60fad54231cd88e45ada3c957bd02c8763f8e9ad4440</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The operator supplies licensed inputs separately. This project contains no game installation, vendor DLLs, ASIs, shader binaries, weights, save files, private Steam manifests, Proton prefix or raw application logs. Publishing a checksum confers no rights to the identified material.</p>
+</article>
+<aside class="toc"><h2>On this page</h2><div class="toc">
+<ul>
+<li><a href="#component-references">Component references</a></li>
+<li><a href="#recorded-sha-256-digests">Recorded SHA-256 digests</a></li>
+</ul>
+</div>
+<a href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/blob/main/THIRD_PARTY.md">Read on GitHub ↗</a></aside>
+<section id="reading"><h2>Project guides</h2><div class="guides"><a href="../report/"><strong>Technical report <span aria-hidden="true">↗</span></strong><span>How the processing order and frame rates were verified.</span></a><a href="../runbook/"><strong>Setup and rollback <span aria-hidden="true">↗</span></strong><span>Stage private inputs, preview the changes and verify the install.</span></a><a href="../data-guide/"><strong>Data and methods <span aria-hidden="true">↗</span></strong><span>Download observations and reproduce the numbers.</span></a><a href="../journal/"><strong>Test journal <span aria-hidden="true">↗</span></strong><span>Follow the seven controls and two pacing experiments.</span></a><a href="../troubleshooting/"><strong>Troubleshooting <span aria-hidden="true">↗</span></strong><span>Check misleading counters, missing modes and failed stages.</span></a><a href="../adaptation/"><strong>Adaptation guide <span aria-hidden="true">↗</span></strong><span>What carried over from Cyberpunk and what changed for UE5.</span></a><a href="../sources/"><strong>Component references <span aria-hidden="true">↗</span></strong><span>Upstream projects, file hashes and attribution.</span></a></div></section>
+</main>
+<footer class="wrap">
+<div><a href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux">gprocunier / GitHub</a><a href="../sources/">Third-party notes</a><a href="../data-guide/">Data guide</a><a href="#top">Back to top ↑</a></div>
+<p>The Outer Worlds 2 © Microsoft Corporation. This independent Linux graphics report was created under Microsoft's <a href="https://www.xbox.com/en-US/developers/rules">Game Content Usage Rules</a> using assets from The Outer Worlds 2. Microsoft does not endorse this report and has no affiliation with it.</p>
+</footer>
+</body>
+</html>

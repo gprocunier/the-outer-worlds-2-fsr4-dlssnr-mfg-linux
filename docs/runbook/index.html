@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#09131a">
+<meta name="description" content="Stage private inputs, preview the changes and verify the install.">
+<meta property="og:title" content="Setup and rollback · The Outer Worlds 2 on Linux">
+<meta property="og:description" content="Stage private inputs, preview the changes and verify the install.">
+<meta property="og:image" content="https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/thumbs/nr-on.webp">
+<meta property="og:type" content="article">
+<link rel="canonical" href="https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/runbook/">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<title>Setup and rollback · The Outer Worlds 2 on Linux</title>
+<link rel="stylesheet" href="../assets/site.css">
+
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Report navigation"><div class="wrap top">
+<a class="brand" href="../"><img src="../assets/mark.svg" alt="" width="30" height="30"> Linux graphics</a>
+<div class="links"><a href="../">Overview</a><a href="../report/">Report</a><a href="../runbook/">Runbook</a><a href="../data-guide/">Data</a><a href="#reading">All guides</a></div>
+<a class="repo" href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux">GitHub <span aria-hidden="true">↗</span></a>
+</div></nav>
+<main id="main" class="wrap reading">
+<article><p class="eyebrow"><a href="../">The Outer Worlds 2</a> &nbsp; / &nbsp; Setup and rollback</p>
+<h1>Reproduce the tested profile</h1>
+<p>The reference installation was The Outer Worlds 2 with Side Effects Guaranteed, Steam AppID 1449110, build 27313734, on Fedora 45 KDE Wayland. It used the RX 9070 XT, Mesa RADV 26.3.2, GE-Proton11-17-x86_64 and Steam Linux Runtime 4. The <a href="../report/">report</a> covers the results and limitations. This experimental profile is pinned to those game files.</p>
+<h2 id="1-establish-a-baseline">1. Establish a baseline</h2>
+<p>Run the game once and exit normally. Use Steam's storage settings to locate the library that contains the game and its compatdata. Use your own path for <code>APPS</code>. The reference PC had its game on a separate drive. Run the commands in this guide from the project root as the Steam user, in the same Bash session.</p>
+<pre><code class="language-bash">set -euo pipefail
+umask 077
+APPS=&quot;$HOME/.local/share/Steam/steamapps&quot;
+GAME=&quot;$APPS/common/TheOuterWorlds2&quot;
+WIN=&quot;$GAME/Arkansas/Binaries/Win64&quot;
+PREFIX=&quot;$APPS/compatdata/1449110&quot;
+scripts/tow2 doctor --steamapps &quot;$APPS&quot;
+</code></pre>
+<p>Doctor checks the manifest, the shipping executable's SHA-256, the expansion pak's presence and an RX 9070 XT with RADV 26.2 or newer. It needs <code>vulkaninfo</code>. Confirm the selected compatibility tool in Steam. The reference launch option was already <code>PROTON_FSR4_UPGRADE=4.1.1 %command%</code>. GE-Proton selected the native DXGI proxy in the two installed tests without an added override. No global changes are needed.</p>
+<h2 id="2-back-up-before-modifying">2. Back up before modifying</h2>
+<p>Close the game and wait for Steam Cloud to finish. Make a private copy on a filesystem with adequate space and support for symbolic links. This example creates a new directory every time, copies the whole prefix including saves and verifies the copied regular files. Keep separate backups of any save locations outside the prefix.</p>
+<pre><code class="language-bash">mkdir -p &quot;$HOME/Games&quot;
+WORK=$(mktemp -d &quot;$HOME/Games/tow2-private-XXXXXXXX&quot;)
+mkdir &quot;$WORK/backup&quot; &quot;$WORK/kit&quot; &quot;$WORK/package&quot; &quot;$WORK/kit/staged-nr&quot;
+cp -a --reflink=auto &quot;$WIN&quot; &quot;$PREFIX&quot; &quot;$APPS/appmanifest_1449110.acf&quot; &quot;$WORK/backup/&quot;
+cp -a --reflink=auto &quot;$GAME/Engine/Plugins/Runtime/Nvidia&quot; &quot;$WORK/backup/&quot;
+(
+    cd &quot;$WORK/backup&quot;
+    find Win64 1449110 Nvidia appmanifest_1449110.acf -type f -print0 |
+        sort -z | xargs -0 sha256sum &gt; files.sha256
+    sha256sum -c --quiet files.sha256
+)
+diff -qr --no-dereference &quot;$WIN&quot; &quot;$WORK/backup/Win64&quot;
+diff -qr --no-dereference &quot;$PREFIX&quot; &quot;$WORK/backup/1449110&quot;
+printf 'Keep this private directory %s\n' &quot;$WORK&quot;
+</code></pre>
+<p>The helper also journals the exact game settings before and after deployment. Leave the full backup intact. Replacing a prefix after playing can undo progress, so prefer the targeted rollback below.</p>
+<h2 id="3-prepare-a-private-kit">3. Prepare a private kit</h2>
+<p>Use the <a href="../sources/">component references and hashes</a>. The procedure requires Bash, GNU coreutils, tar, unzip and Python 3.11+. Obtain the Linux Vulkan hotfix package, OptiPatcher ASI and the pinned Enabler ZIP from sources you trust. Supply your own valid <code>nvngx_dlssnr.dll</code> 310.9.16 or its ZIP. Keep all four outside the repository. Adjust the four input paths as required.</p>
+<pre><code class="language-bash">NR=&quot;$HOME/Downloads/DLSSNR-AMD-Vulkan-Linux-0.1.1-alpha-hotfix-x86_64.tar.gz&quot;
+PATCH=&quot;$HOME/Downloads/OptiPatcher.asi&quot;
+FG=&quot;$HOME/Downloads/DLSS.Enabler.4.9.0.STABLE.zip&quot;
+MODEL=&quot;$HOME/Downloads/nvngx_dlssnr.dll&quot;
+
+check_tow2_digest() {
+    printf '%s  %s\n' &quot;$1&quot; &quot;$2&quot; | sha256sum --check -
+}
+check_tow2_digest d68af89d679b77299e7554256717c7a66b256a7e439983c9b2631f5022764b13 &quot;$NR&quot;
+check_tow2_digest c8fc02b5d0a43cb1c7701d207127b8d303d802b8a3e0c0b4e8e12158233dbd90 &quot;$PATCH&quot;
+check_tow2_digest 6ff1ff8fab240557cbee48a7ae67e08264d42b435b3b0bd24bcdea9903ade9f7 &quot;$FG&quot;
+tar -xzf &quot;$NR&quot; -C &quot;$WORK/package&quot;
+cp &quot;$PATCH&quot; &quot;$WORK/kit/OptiPatcher.asi&quot;
+unzip -p &quot;$FG&quot; version.dll &gt; &quot;$WORK/kit/version.dll&quot;
+check_tow2_digest f131734e9bf1fd191a9f60fad54231cd88e45ada3c957bd02c8763f8e9ad4440 &quot;$WORK/kit/version.dll&quot;
+(
+    cd &quot;$WORK/package&quot;
+    TMPDIR=&quot;$WORK&quot; bash install.sh &quot;$WORK/kit/staged-nr&quot; optiscaler \
+        --model CC_SMALL_FP8_OPTIMIZED --renodx --no-lumenite --dll &quot;$MODEL&quot;
+)
+check_tow2_digest af5190597f1b5765d19b5d5881e23d3727ba0e0e2a0217d84778d90b932ac4f4 \
+    &quot;$WORK/kit/staged-nr/dlssnr-amd/CC_SMALL_FP8_OPTIMIZED.bin&quot;
+</code></pre>
+<p>The upstream extractor verifies the DLL and the model entries before producing the optimized weights. Point the installer at the empty staging directory. The helper places version.dll only at <code>OptiScaler/dlss-enabler-headless.dll</code> in the game. A root-level version.dll or a second Enabler installation would change the loader chain.</p>
+<h2 id="4-preview-apply-and-verify">4. Preview, apply and verify</h2>
+<pre><code class="language-bash">scripts/tow2 status --steamapps &quot;$APPS&quot;
+scripts/tow2 install --steamapps &quot;$APPS&quot; --kit &quot;$WORK/kit&quot;
+</code></pre>
+<p>The preview checks the combined hashes of all 1,135 managed files after applying <a href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/blob/main/config/optiscaler.ini">OptiScaler settings</a> and <a href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/blob/main/config/dlssnr-amd.ini">NR settings</a>. It checks collisions and shows the changes to <a href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/blob/main/config/game.ini">game settings</a>. The reference system changed seven values. Other baselines can differ. These are partial INI sections and must be merged into matching templates. Do not overwrite a full settings file with a snippet.</p>
+<p>If the preview matches your intended setup and the backup is verified, apply it with the game closed.</p>
+<pre><code class="language-bash">scripts/tow2 install --steamapps &quot;$APPS&quot; --kit &quot;$WORK/kit&quot; --apply
+scripts/tow2 verify --steamapps &quot;$APPS&quot;
+</code></pre>
+<p>Keep the journal path printed by the helper. It lives under <code>$XDG_STATE_HOME/tow2-graphics</code>, defaulting to <code>~/.local/state/tow2-graphics</code>, keyed by the resolved library path. Steam configuration, Streamline libraries and saves stay outside the helper's write set. Existing unowned proxies cause an early stop. The host is activated last.</p>
+<h2 id="5-validate-in-gameplay">5. Validate in gameplay</h2>
+<ol>
+<li>Launch through Steam. Check 2560 × 1440, Very High, hardware RT on, ray-traced shadows off, motion blur 0%, DLSS Quality and DLSS-G 3×. The DLSS selections supply the inputs for the modded path. Keep the game's separate FSR frame interpolation disabled.</li>
+<li>Load a save. Use Insert for <a href="../images/optiscaler.webp">OptiScaler</a>. Check FSR 4.1.2, FP8 active, preset 1, 1705 × 960 to 2560 × 1440, Enabler on and 3×. Use End for <a href="../images/control.webp">NR Control</a>. Confirm the optimized FP8 network, Quality, RenoDX and placement before the upscaler.</li>
+<li>Inspect Status and Diagnostics over time. Check one pass, actual input size and an increasing count of completed evaluations. Compare the same view with F6 off and on. F5 can temporarily change placement.</li>
+<li>Exercise the camera, HUD, dialogue, save reload, menu return, clean exit and relaunch. Use a separate prefix and a copied save for controlled tests. The <a href="../data-guide/">data guide</a> explains the counters and the <a href="../adaptation/">adaptation guide</a> covers controls. Verifying the files cannot confirm live performance.</li>
+<li>If a check fails, consult <a href="../troubleshooting/">troubleshooting</a>. Limit each failed stage to two evidence-based changes. Restore that stage if both fail.</li>
+</ol>
+<h2 id="6-roll-back">6. Roll back</h2>
+<p>Close the game, allow synchronization to finish and run</p>
+<pre><code class="language-bash">scripts/tow2 rollback --steamapps &quot;$APPS&quot;
+scripts/tow2 rollback --steamapps &quot;$APPS&quot; --apply
+scripts/tow2 status --steamapps &quot;$APPS&quot;
+</code></pre>
+<p>The preview names the transaction. Applying rollback validates ownership and backup hashes, deactivates the proxy, removes recorded files and restores graphics values still at the installed settings. It archives modified managed INIs and known generated logs or caches. Later user changes and unrecognized files remain. A changed binary or linked target blocks removal for review. Reconcile that file against your backup before retrying.</p>
+<p>The private original deployment and the public CLI have separate journals. The original operator should keep using the tool that installed the live copy. The public CLI was rehearsed separately against a disposable copy.</p>
+</article>
+<aside class="toc"><h2>On this page</h2><div class="toc">
+<ul>
+<li><a href="#1-establish-a-baseline">1. Establish a baseline</a></li>
+<li><a href="#2-back-up-before-modifying">2. Back up before modifying</a></li>
+<li><a href="#3-prepare-a-private-kit">3. Prepare a private kit</a></li>
+<li><a href="#4-preview-apply-and-verify">4. Preview, apply and verify</a></li>
+<li><a href="#5-validate-in-gameplay">5. Validate in gameplay</a></li>
+<li><a href="#6-roll-back">6. Roll back</a></li>
+</ul>
+</div>
+<a href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/blob/main/RUNBOOK.md">Read on GitHub ↗</a></aside>
+<section id="reading"><h2>Project guides</h2><div class="guides"><a href="../report/"><strong>Technical report <span aria-hidden="true">↗</span></strong><span>How the processing order and frame rates were verified.</span></a><a href="../runbook/"><strong>Setup and rollback <span aria-hidden="true">↗</span></strong><span>Stage private inputs, preview the changes and verify the install.</span></a><a href="../data-guide/"><strong>Data and methods <span aria-hidden="true">↗</span></strong><span>Download observations and reproduce the numbers.</span></a><a href="../journal/"><strong>Test journal <span aria-hidden="true">↗</span></strong><span>Follow the seven controls and two pacing experiments.</span></a><a href="../troubleshooting/"><strong>Troubleshooting <span aria-hidden="true">↗</span></strong><span>Check misleading counters, missing modes and failed stages.</span></a><a href="../adaptation/"><strong>Adaptation guide <span aria-hidden="true">↗</span></strong><span>What carried over from Cyberpunk and what changed for UE5.</span></a><a href="../sources/"><strong>Component references <span aria-hidden="true">↗</span></strong><span>Upstream projects, file hashes and attribution.</span></a></div></section>
+</main>
+<footer class="wrap">
+<div><a href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux">gprocunier / GitHub</a><a href="../sources/">Third-party notes</a><a href="../data-guide/">Data guide</a><a href="#top">Back to top ↑</a></div>
+<p>The Outer Worlds 2 © Microsoft Corporation. This independent Linux graphics report was created under Microsoft's <a href="https://www.xbox.com/en-US/developers/rules">Game Content Usage Rules</a> using assets from The Outer Worlds 2. Microsoft does not endorse this report and has no affiliation with it.</p>
+</footer>
+</body>
+</html>

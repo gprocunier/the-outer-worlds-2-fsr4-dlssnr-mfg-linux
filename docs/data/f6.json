@@ -1,0 +1,41 @@
+{
+  "off_gpu_samples": 0,
+  "restored_gpu_samples": 60,
+  "regions": {
+    "barrels": {
+      "off_off": 0.533,
+      "off_restored": 6.02,
+      "on_off": 6.138,
+      "on_restored": 2.303,
+      "restored_restored": 0.703
+    },
+    "deck_vents": {
+      "off_off": 0.725,
+      "off_restored": 5.149,
+      "on_off": 6.071,
+      "on_restored": 2.741,
+      "restored_restored": 0.803
+    },
+    "health_fill": {
+      "off_off": 4.958,
+      "off_restored": 8.536,
+      "on_off": 8.704,
+      "on_restored": 5.604,
+      "restored_restored": 4.105
+    },
+    "light_bar": {
+      "off_off": 0.411,
+      "off_restored": 12.292,
+      "on_off": 11.241,
+      "on_restored": 1.807,
+      "restored_restored": 0.513
+    },
+    "tank_no_animated_screen": {
+      "off_off": 0.38,
+      "off_restored": 9.79,
+      "on_off": 9.778,
+      "on_restored": 1.488,
+      "restored_restored": 0.492
+    }
+  }
+}

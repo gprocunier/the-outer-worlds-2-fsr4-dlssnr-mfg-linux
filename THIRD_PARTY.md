@@ -1,0 +1,31 @@
+# Third-party material and tested versions
+
+This is a noncommercial technical report. The Outer Worlds 2 © Microsoft Corporation. This independent Linux graphics report was created under Microsoft's [Game Content Usage Rules](https://www.xbox.com/en-US/developers/rules) using assets from The Outer Worlds 2. Microsoft does not endorse this report and has no affiliation with it.
+
+The screenshots show the game, mod interfaces and diagnostic overlays captured during the tests. All game art, marks and third-party interfaces belong to their respective owners. The screenshots are included for visual comparison. No game content was extracted to create them.
+
+## Component references
+
+- [The Outer Worlds 2 on Steam](https://store.steampowered.com/app/1449110/) supplied the game and its Streamline integration.
+- [DLSSNR-AMD v0.1.1-alpha-hotfix](https://gitlab.com/mochizuki0323/DLSSNR-AMD/-/releases/v0.1.1-alpha-hotfix) supplied the Linux Vulkan x86_64 package and [model extraction tools](https://gitlab.com/mochizuki0323/DLSSNR-AMD/-/tree/94190508acf079c8aa330c7bd2d778fdc0ca24b9/linux/package/model-tools). The 310.9.16 model source was verified against the upstream DLL digest. The public kit requires a user-supplied source. The DLL is read as data during staging.
+- [OptiScaler source at a1e0e193](https://github.com/optiscaler/OptiScaler/tree/a1e0e19335c1da2366d12ee2fdb9276daec7d080) corresponds to the host bundled with that Linux release. Its release text identifies the 20261127 nightly. The host provided AMD FidelityFX 4.1.2.
+- [OptiPatcher](https://github.com/optiscaler/OptiPatcher/tree/4acc9a65a67d71c36c54a738682b0fcab8b73340) was reviewed against its [rolling ASI](https://github.com/optiscaler/OptiPatcher/releases/tag/rolling). Rolling downloads can change.
+- [Artur's DLSS Enabler](https://github.com/artur-graniszewski/DLSS-Enabler) and its [implementation](https://github.com/artur-graniszewski/dlss-enabler-main/tree/62d32511805396d284bf5d60478f964d0ba8d228) provide the generation backend. The test used the 4.9.0.15 headless payload. A byte match against the version.dll member of a [third-party stable archive](https://github.com/Optiscaler-Client/OptiScaler-DlssEnabler/releases/tag/v4.9.0.15) was verified. That match identifies the bytes. It does not establish the publisher's identity.
+- [GE-Proton](https://github.com/GloriousEggroll/proton-ge-custom), [VKD3D-Proton](https://github.com/HansKristian-Work/vkd3d-proton) and [Mesa RADV](https://docs.mesa3d.org/drivers/radv.html) supplied the compatibility and Vulkan layers.
+- [Cyberpunk 2077 FSR4 + MFG on Linux](https://github.com/gprocunier/cyberpunk-2077-fsr4-mfg-linux/tree/a89dfb3833e520d01b6031bb6b4754d42a55f236) provided the engineering precedent for backups, staged installation and evidence checks.
+
+## Recorded SHA-256 digests
+
+| Input or deployed file | SHA-256 |
+| --- | --- |
+| Linux Vulkan hotfix archive | `d68af89d679b77299e7554256717c7a66b256a7e439983c9b2631f5022764b13` |
+| 310.9.16 model source DLL | `2bc19bc09a7b89dd44f73e2ac0108fcc586e2154bdd0830f242f4f040e28789f` |
+| CC_SMALL_FP8_OPTIMIZED.bin | `af5190597f1b5765d19b5d5881e23d3727ba0e0e2a0217d84778d90b932ac4f4` |
+| dxgi.dll | `233dc14e359d48aee3c4f1a71434a23d2b46e80440535e58e53a9d891df03a6c` |
+| dlssnr-amd.asi | `7ddfe880e02ada2477f5de0802ba76c9d0844219bd523a04bd64fbcbc4d16ab5` |
+| amd_fidelityfx_upscaler_dx12.dll | `aad4fccccb29084a655f9a4f9f613bd22c8c03fb4a0f8840148cc6543b4ccace` |
+| OptiPatcher.asi | `c8fc02b5d0a43cb1c7701d207127b8d303d802b8a3e0c0b4e8e12158233dbd90` |
+| Enabler 4.9.0.15 stable ZIP | `6ff1ff8fab240557cbee48a7ae67e08264d42b435b3b0bd24bcdea9903ade9f7` |
+| Headless Enabler payload | `f131734e9bf1fd191a9f60fad54231cd88e45ada3c957bd02c8763f8e9ad4440` |
+
+The operator supplies licensed inputs separately. This project contains no game installation, vendor DLLs, ASIs, shader binaries, weights, save files, private Steam manifests, Proton prefix or raw application logs. Publishing a checksum confers no rights to the identified material.

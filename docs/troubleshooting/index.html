@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#09131a">
+<meta name="description" content="Check misleading counters, missing modes and failed stages.">
+<meta property="og:title" content="Troubleshooting · The Outer Worlds 2 on Linux">
+<meta property="og:description" content="Check misleading counters, missing modes and failed stages.">
+<meta property="og:image" content="https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/thumbs/nr-on.webp">
+<meta property="og:type" content="article">
+<link rel="canonical" href="https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/troubleshooting/">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<title>Troubleshooting · The Outer Worlds 2 on Linux</title>
+<link rel="stylesheet" href="../assets/site.css">
+
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Report navigation"><div class="wrap top">
+<a class="brand" href="../"><img src="../assets/mark.svg" alt="" width="30" height="30"> Linux graphics</a>
+<div class="links"><a href="../">Overview</a><a href="../report/">Report</a><a href="../runbook/">Runbook</a><a href="../data-guide/">Data</a><a href="#reading">All guides</a></div>
+<a class="repo" href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux">GitHub <span aria-hidden="true">↗</span></a>
+</div></nav>
+<main id="main" class="wrap reading">
+<article><p class="eyebrow"><a href="../">The Outer Worlds 2</a> &nbsp; / &nbsp; Troubleshooting</p>
+<h1>Troubleshooting by observation</h1>
+<p>Use the <a href="../runbook/">runbook</a> for exact versions and rollback. Change one variable at a time, with a maximum of two evidence-based repairs for a failed stage. Restore that stage before testing an independent alternative.</p>
+<h2 id="the-preview-refuses-to-install">The preview refuses to install</h2>
+<ul>
+<li><strong>Different build or GPU.</strong> Check the Steam library, build 27313734, shipping executable and the physical device in <code>vulkaninfo --summary</code>. A newer build needs a fresh compatibility check. Never bypass the payload fingerprint to silence a mismatch.</li>
+<li><strong>Existing proxy.</strong> Inspect the named Win64 files. Another loader may own DXGI, Vulkan, version.dll or an ASI directory. Restore through its own journal or reproduce in an isolated copy before changing anything.</li>
+<li><strong>Hash or layer mismatch.</strong> Recreate an empty kit using the pinned archive. Check for an unintended LayerN section and verify the default INI as well as the live copy. A previously booted staging directory may contain logs or caches.</li>
+<li><strong>Missing FP8 network.</strong> The old 310.8.0 input lacks the required small model. Use the upstream extractor with a verified 310.9.16 source. A DLL filename cannot establish its contents.</li>
+</ul>
+<h2 id="the-game-lists-dlss-instead-of-fsr4">The game lists DLSS instead of FSR4</h2>
+<p>This is expected for this route. UE supplies the DLSS input. Check the <a href="../images/optiscaler.webp">active model in OptiScaler</a> with Insert. The reference run showed AMD FSR 4.1.2 FP8 at preset 1. Steam's existing FSR4 upgrade hint was 4.1.1. The <a href="../images/watermark.webp">Quality control</a> identified the effective local version.</p>
+<h2 id="nr-control-reports-zero-layers-or-fg-off">NR Control reports zero layers or FG off</h2>
+<p>Open End, then inspect Diagnostics over time and check Status for the effective resolution. Generated presents may have no NR evaluation. Initial model and plan construction also produced eight skips. A settled interval should show increasing completions and nonzero GPU time. Toggle F6 off and on, keep the view steady and check both changes. Avoid F5 during placement tests. If timing stays at zero, leave the combined stack unconfirmed.</p>
+<h2 id="dlss-g-is-missing-or-the-multiplier-is-wrong">DLSS-G is missing or the multiplier is wrong</h2>
+<p>Check OptiPatcher loading, the game's own Streamline files, the single headless Enabler path and the <a href="../images/rt-settings.webp">game's generation method</a>. Confirm 3× in OptiScaler. Disable other frame-generation providers in the test profile. Interpolation count 2 requests two intermediate frames. A 3× menu label still requires a measured ratio.</p>
+<p>The test logs contained a FidelityFX version-descriptor warning, an OptiScaler output initialization warning, optional DeepDVC warnings and a missing standalone Enabler INI. Later replacement feature creation, the provider watermark, query timings and moving-frame evidence established operation here. Treat any warning without corresponding runtime evidence as unresolved.</p>
+<h2 id="high-fps-still-feels-uneven">High FPS still feels uneven</h2>
+<p>Look at the <a href="../data/display.csv">display observations</a> and base rendering separately. At 60 base FPS, 3× submits 180 frames every second to a 144 Hz panel. The measured bursts can cost visible updates. Forced synchronization and a 186/s cap were tested and reverted. Results depend on the game, compositor, display and load. The report makes no claim of 120–144 distinct visible frames/s.</p>
+<h2 id="uninstall-encounters-a-modified-file">Uninstall encounters a modified file</h2>
+<p>Keep the journal. Confirm whether a game update, manual edit or another mod owns the changed file. Preserve a copy of the changed file outside the game, reconcile it with the matching private kit and repeat the rollback preview. A rollback should leave unrelated settings, saves and untracked mods intact. Avoid restoring an old prefix over newer saves.</p>
+</article>
+<aside class="toc"><h2>On this page</h2><div class="toc">
+<ul>
+<li><a href="#the-preview-refuses-to-install">The preview refuses to install</a></li>
+<li><a href="#the-game-lists-dlss-instead-of-fsr4">The game lists DLSS instead of FSR4</a></li>
+<li><a href="#nr-control-reports-zero-layers-or-fg-off">NR Control reports zero layers or FG off</a></li>
+<li><a href="#dlss-g-is-missing-or-the-multiplier-is-wrong">DLSS-G is missing or the multiplier is wrong</a></li>
+<li><a href="#high-fps-still-feels-uneven">High FPS still feels uneven</a></li>
+<li><a href="#uninstall-encounters-a-modified-file">Uninstall encounters a modified file</a></li>
+</ul>
+</div>
+<a href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/blob/main/TROUBLESHOOTING.md">Read on GitHub ↗</a></aside>
+<section id="reading"><h2>Project guides</h2><div class="guides"><a href="../report/"><strong>Technical report <span aria-hidden="true">↗</span></strong><span>How the processing order and frame rates were verified.</span></a><a href="../runbook/"><strong>Setup and rollback <span aria-hidden="true">↗</span></strong><span>Stage private inputs, preview the changes and verify the install.</span></a><a href="../data-guide/"><strong>Data and methods <span aria-hidden="true">↗</span></strong><span>Download observations and reproduce the numbers.</span></a><a href="../journal/"><strong>Test journal <span aria-hidden="true">↗</span></strong><span>Follow the seven controls and two pacing experiments.</span></a><a href="../troubleshooting/"><strong>Troubleshooting <span aria-hidden="true">↗</span></strong><span>Check misleading counters, missing modes and failed stages.</span></a><a href="../adaptation/"><strong>Adaptation guide <span aria-hidden="true">↗</span></strong><span>What carried over from Cyberpunk and what changed for UE5.</span></a><a href="../sources/"><strong>Component references <span aria-hidden="true">↗</span></strong><span>Upstream projects, file hashes and attribution.</span></a></div></section>
+</main>
+<footer class="wrap">
+<div><a href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux">gprocunier / GitHub</a><a href="../sources/">Third-party notes</a><a href="../data-guide/">Data guide</a><a href="#top">Back to top ↑</a></div>
+<p>The Outer Worlds 2 © Microsoft Corporation. This independent Linux graphics report was created under Microsoft's <a href="https://www.xbox.com/en-US/developers/rules">Game Content Usage Rules</a> using assets from The Outer Worlds 2. Microsoft does not endorse this report and has no affiliation with it.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,155 @@
+"""Known inputs for this Steam build. Patches only live keys in the named section."""
+
+import hashlib
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CONFIG = ROOT / "config"
+GE = "/Script/Arkansas.IndianaGameUserSettings"
+ENABLER_HASH = "f131734e9bf1fd191a9f60fad54231cd88e45ada3c957bd02c8763f8e9ad4440"
+PATCHER_HASH = "c8fc02b5d0a43cb1c7701d207127b8d303d802b8a3e0c0b4e8e12158233dbd90"
+MODEL_HASH = "af5190597f1b5765d19b5d5881e23d3727ba0e0e2a0217d84778d90b932ac4f4"
+
+
+def sha(path):
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def parse(data):
+    section = ""
+    for index, line in enumerate(data.decode("utf-8-sig").splitlines()):
+        if m := re.match(r"^\s*\[([^\]]+)\]", line):
+            section = m[1].strip()
+            yield index, section, None, None
+        elif m := re.match(r"^\s*([.A-Za-z_0-9]+)\s*=\s*(.*)$", line):
+            yield index, section, m[1], m[2].strip()
+
+
+def patch(data, settings, *, nr=False):
+    lines = data.splitlines(keepends=True)
+    needed = {(s, k): str(v) for s, values in settings.items() for k, v in values.items()}
+    seen = set()
+    for i, s, k, value in parse(data):
+        if nr and re.fullmatch(r"Layer\s*\d+", s, re.IGNORECASE):
+            raise ValueError(f"Layer override [{s}] would supersede RenoDX")
+        if (s, k) not in needed:
+            continue
+        if (s, k) in seen:
+            raise ValueError(f"Duplicate [{s}] {k}")
+        seen.add((s, k))
+        ending = lines[i][len(lines[i].rstrip(b"\r\n")) :]
+        lines[i] = (
+            re.sub(
+                rb"^(\s*[^=]+?\s*=\s*).*?$",
+                lambda m, val=needed[s, k]: m[1] + val.encode(),
+                lines[i].rstrip(b"\r\n"),
+            )
+            + ending
+        )
+    missing = set(needed) - seen
+    # This key is parsed by nr_pe_config.cpp:652 but absent from the packaged template.
+    if nr and missing == {("RenoDX", "NRFrameReuse")}:
+        (pos,) = (i for i, s, k, v in parse(data) if (s, k) == ("RenoDX", "NRPasses"))
+        sep = b"\r\n" if b"\r\n" in data else b"\n"
+        lines.insert(pos + 1, b"NRFrameReuse = 0" + sep)
+    elif missing:
+        raise ValueError(f"Missing settings {sorted(missing)}")
+    new = b"".join(lines)
+    actual = {(s, k): v for _, s, k, v in parse(new)}
+    if any(actual.get(key) != val for key, val in needed.items()):
+        raise ValueError("Settings failed to round-trip")
+    return new
+
+
+def read_options(name):
+    settings = {}
+    for _, group, key, value in parse((CONFIG / (name + ".ini")).read_bytes()):
+        if key is None:
+            if group in settings:
+                raise ValueError(f"Duplicate group {group}")
+            settings[group] = {}
+            continue
+        if key in settings[group]:
+            raise ValueError(f"Duplicate key {key}")
+        settings[group][key] = value
+    return settings
+
+
+def game_options(stage):
+    if stage != "full":
+        raise ValueError("Only the verified full profile is supported")
+    return read_options("game")
+
+
+def changed_settings(before, after):
+    """Keep repeated, unrelated UE array entries out of the change preview."""
+    keys = game_options("full")
+    original = {(s, k): v for _, s, k, v in parse(before) if k in keys.get(s, {})}
+    for _, section, key, value in parse(after):
+        if key in keys.get(section, {}) and original.get((section, key)) != value:
+            yield section, key, value
+
+
+def payload(kit):
+    """Build the tested Win64 layout in memory from private, operator-supplied inputs."""
+    stage = kit / "staged-nr"
+    required = (
+        stage / "dxgi.dll",
+        stage / "vulkan-1.dll",
+        stage / "OptiScaler.ini",
+        stage / "dlssnr-amd.ini",
+        kit / "OptiPatcher.asi",
+        kit / "version.dll",
+    )
+    for path in required:
+        if path.resolve() != path or not path.is_file():
+            raise ValueError(f"Missing or linked input {path}")
+    if sha(kit / "version.dll") != ENABLER_HASH or sha(kit / "OptiPatcher.asi") != PATCHER_HASH:
+        raise ValueError("Unexpected Enabler or OptiPatcher release")
+    paths = {}
+    for folder in ("OptiScaler", "dlssnr-amd"):
+        base = stage / folder
+        if base.resolve() != base or not base.is_dir():
+            raise ValueError(f"Missing or linked directory {base}")
+        for f in sorted(base.rglob("*")):
+            if f.is_symlink() or not (f.is_file() or f.is_dir()):
+                raise ValueError(f"Unsupported staged path {f}")
+            if f.is_dir() or f.name in ("dlssg_to_fsr3_amd_is_better.dll", "Streamlined_fetcher_windows.bat"):
+                continue
+            paths[str(f.relative_to(stage))] = f
+    if sha(stage / "dlssnr-amd/CC_SMALL_FP8_OPTIMIZED.bin") != MODEL_HASH:
+        raise ValueError("Unexpected NR model")
+    paths["dxgi.dll"] = stage / "dxgi.dll"
+    paths["vulkan-1.dll"] = stage / "vulkan-1.dll"
+    paths["OptiScaler/plugins/OptiPatcher.asi"] = kit / "OptiPatcher.asi"
+    paths["OptiScaler/dlss-enabler-headless.dll"] = kit / "version.dll"
+    paths["OptiScaler.ini"] = patch((stage / "OptiScaler.ini").read_bytes(), read_options("optiscaler"))
+    config = patch((stage / "dlssnr-amd.ini").read_bytes(), read_options("dlssnr-amd"), nr=True)
+    paths["dlssnr-amd.ini"] = config
+    paths["dlssnr-amd/dlssnr-amd.default.ini"] = config
+    return paths
+
+
+def merge_rollback(current, original, installed, settings):
+    """Revert only the graphics values we changed and that the player hasn't since edited."""
+    if current == installed:
+        return original
+
+    def read(data):
+        out = {}
+        for _, s, k, v in parse(data):
+            if k not in settings.get(s, {}):
+                continue
+            if (s, k) in out:
+                raise ValueError(f"Duplicate [{s}] {k} during restore")
+            out[s, k] = v
+        return out
+
+    before, after, now = map(read, (original, installed, current))
+    restore = {}
+    for (s, k), v in before.items():
+        if after[s, k] != v and now.get((s, k)) == after[s, k]:
+            restore.setdefault(s, {})[k] = v
+    return patch(current, restore)

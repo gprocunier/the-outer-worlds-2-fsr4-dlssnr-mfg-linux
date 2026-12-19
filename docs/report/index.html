@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#09131a">
+<meta name="description" content="How the processing order and frame rates were verified.">
+<meta property="og:title" content="Technical report · The Outer Worlds 2 on Linux">
+<meta property="og:description" content="How the processing order and frame rates were verified.">
+<meta property="og:image" content="https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/thumbs/nr-on.webp">
+<meta property="og:type" content="article">
+<link rel="canonical" href="https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/report/">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<title>Technical report · The Outer Worlds 2 on Linux</title>
+<link rel="stylesheet" href="../assets/site.css">
+
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Report navigation"><div class="wrap top">
+<a class="brand" href="../"><img src="../assets/mark.svg" alt="" width="30" height="30"> Linux graphics</a>
+<div class="links"><a href="../">Overview</a><a href="../report/">Report</a><a href="../runbook/">Runbook</a><a href="../data-guide/">Data</a><a href="#reading">All guides</a></div>
+<a class="repo" href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux">GitHub <span aria-hidden="true">↗</span></a>
+</div></nav>
+<main id="main" class="wrap reading">
+<article><p class="eyebrow"><a href="../">The Outer Worlds 2</a> &nbsp; / &nbsp; Technical report</p>
+<h1>The Outer Worlds 2 · Graphics validation on Linux</h1>
+<p><strong>19 December 2026 · Steam 1449110 · Build 27313734 · Side Effects Guaranteed</strong></p>
+<p>The installed build ran <strong>FSR 4.1.2 Quality, DLSS 5 Neural Rendering through DLSSNR-AMD, static 3× generation and hardware ray tracing simultaneously</strong>. Two measured launches of the installed executable, F6 comparisons and an independent pre-compositor motion test support this conclusion.</p>
+<p><strong>The 120–144 visible FPS goal remains unmet.</strong> In the main 30-second sample, the RX 9070 XT rendered about 68.42 frames/s. The application issued 205.26 successful Vulkan presents/s. At the 143.91 Hz DP-2 output the primary framebuffer ID changed 70.22 times/s. The display estimate has limitations explained below.</p>
+<p><a href="../#compare">Compare captures</a> · <a href="../runbook/">Runbook</a> · <a href="../data/matrix.csv">Matrix</a> · <a href="../data/segments.csv">Gameplay intervals</a> · <a href="../data-guide/">Data guide</a></p>
+<h2 id="what-was-installed">What was installed</h2>
+<ul>
+<li>The test PC paired a Ryzen 9 9950X3D2 with an RX 9070 XT 16 GB and 96 GB DDR5. It ran Fedora 45 KDE Wayland, GE-Proton11-17-x86_64, Steam Linux Runtime 4, VKD3D-Proton and Mesa RADV 26.3.2. The measured swapchain was on the RX 9070 XT, GFX1201, PCI 1002:7550. The driver meets the 26.2 floor. The host also enumerated an integrated GPU.</li>
+<li><a href="../images/very-high.webp">Very High</a>, <a href="../images/graphics.webp">2560 × 1440 with 0% blur</a>, <a href="../images/rt-settings.webp">hardware RT enabled</a>, RT shadows disabled, unlimited FPS and the existing VSync setting off. The game shows DLSS Quality and DLSS-G 3× as inputs. The mod supplies the actual reconstruction and generation.</li>
+<li><a href="https://gitlab.com/mochizuki0323/DLSSNR-AMD/-/releases/v0.1.1-alpha-hotfix">DLSSNR-AMD Linux x86_64 v0.1.1-alpha-hotfix</a> at <code>94190508</code> supplied the Vulkan ASI route and matching <a href="https://github.com/optiscaler/OptiScaler/tree/a1e0e19335c1da2366d12ee2fdb9276daec7d080">OptiScaler host</a> v10.0.0-dev. The host's local FidelityFX implementation reported 4.1.2 FP8 preset 1. Steam's existing 4.1.1 upgrade hint was left in place.</li>
+<li>The earlier Cyberpunk setup used 4.8.13.5 TRUNK. That cached version was unavailable. This run used <strong>Artur 4.9.0.15</strong> after checking <a href="https://github.com/artur-graniszewski/dlss-enabler-main/tree/62d32511805396d284bf5d60478f964d0ba8d228">the source</a> and matching the payload byte-for-byte against the version.dll member of the <a href="https://github.com/Optiscaler-Client/OptiScaler-DlssEnabler/releases/tag/v4.9.0.15">4.9.0.15 stable mirror</a>. The matching hashes identify the files, without independently authenticating mirror ownership.</li>
+<li><a href="https://github.com/optiscaler/OptiPatcher/releases/tag/rolling">OptiPatcher</a> was loaded as an ASI alongside NR. Its source checkout is <code>4acc9a65</code>. The working route exposed DLSS-G 3× on this Radeon without replacing the game's Streamline libraries. A separate test without OptiPatcher was not run, so its necessity remains unverified.</li>
+<li>The private source for the model was NVIDIA 310.9.16. The upstream Linux extractor read the DLL <strong>as data</strong> and matched its pinned SHA-256 <code>2bc19bc09a7b89dd44f73e2ac0108fcc586e2154bdd0830f242f4f040e28789f</code>. It verified 599 and 255 model entries and built the optimized networks. The selected optimized FP8 model SHA-256 is <code>af5190597f1b5765d19b5d5881e23d3727ba0e0e2a0217d84778d90b932ac4f4</code>. The <a href="../sources/">component inventory</a> records the other hashes. No DLLs or weights were published.</li>
+</ul>
+<p>The <a href="../adaptation/">adaptation</a> follows the <a href="https://github.com/gprocunier/cyberpunk-2077-fsr4-mfg-linux/tree/a89dfb3833e520d01b6031bb6b4754d42a55f236">Cyberpunk runbook, adaptation notes, journal and scripts</a>. It reuses the private-cache approach, checksum checks, collision checks and restore journal while using UE's Win64 directory and existing native Streamline integration. The installed tests succeeded with no extra DXGI override.</p>
+<h2 id="processing-order-and-evidence">Processing order and evidence</h2>
+<ol>
+<li><strong>UE5 renders with hardware RT.</strong> The installed interval in the <a href="../data/presents.csv">Vulkan event series</a> contains 4,104 top-level acceleration-structure builds and 2,051 direct trace-ray calls in the measured interval. The no-FG Quality control established two TLAS builds per game frame. The shadow test doubled the direct ray calls per frame. These are application command-recording counters. Independent neural GPU timestamps support the rendered-frame estimate.</li>
+<li><strong>RenoDX runs before reconstruction.</strong> The NR log reports OptiScaler's D3D12 evaluation, Wine Vulkan, the optimized Quality network serving and completed 1705 × 960 evaluations. <a href="../images/control.webp">NR Control</a> and <a href="../images/placement.webp">Status</a> confirm effective placement. The pinned parser accepts NRFrameReuse, which was absent from the supplied template. Both Layers values are 0 for Quality. Enabled and NeuralUplift are 1, hook point 1, passes 1 and frame reuse 0. No LayerN section was active at launch or exit.</li>
+<li><strong>FSR4 reconstructs to 2560 × 1440.</strong> The <a href="../images/watermark.webp">independent Quality control</a> showed AMD's own local 4.1.2 Quality watermark. The <a href="../images/optiscaler.webp">installed live OptiScaler panel</a> shows the active FP8 model, preset, ratio, resolution and Enabler ON 3× in the same scene.</li>
+<li><strong>Artur supplies the two intermediate frames.</strong> The instrumented host log confirms Artur initialization and a replacement DLSS-G feature. The installed Enabler log identifies its headless path. Dx12Upscaler is ffx, FGInput nvngxfg, FGOutput auto, FGNvngxReplacement Arturs, interpolation count 2, forced dynamic MFG false. The competing replacement was excluded. UE's AMD interpolation thread was observed on the original baseline and absent from the installed trace. There was one effective generator.</li>
+<li><strong>Presentation is the limiting step.</strong> The successful presents gave 6,156 intervals over 2,052 inferred renders, exactly 3.000×. The separate <a href="../data/motion-proof.json">motion test</a> read the same 1536 × 16 strip before presentation in the disposable game copy. All 320 strips had distinct SHA-256 hashes. Every consecutive transition moved left, 282 by 3 px and 37 by 4 px. The interval contained 106 ray calls, 212 TLAS builds and 106 neural evaluations. This rules out simple duplicate frames in the sampled moving region. GPU readback disturbed timing, so that run was excluded from the performance table.</li>
+</ol>
+<p>The processing order follows the observed hooks, resolutions, GPU timestamps, selected providers and changing image content. It does not establish the precise scheduling of every asynchronous GPU instruction.</p>
+<h2 id="test-matrix">Test matrix</h2>
+<p>Each row uses the first uninterrupted 30 seconds after its stable marker at the same save on the Incognito. The stock input used Native FSR, AMD interpolation, 20% blur and RT shadows. Its exact active FSR version was unconfirmed. Subsequent Quality rows used 1705 × 960 input. Native used DLAA input at 2560 × 1440. NR times include routing. GiB is peak adapter-wide VRAM, sampled every 250 ms.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Run</th>
+<th style="text-align: right;">Render FPS</th>
+<th style="text-align: right;">Presents/s</th>
+<th style="text-align: right;">Ratio</th>
+<th style="text-align: right;">DP-2 changes/s</th>
+<th style="text-align: right;">NR ms</th>
+<th style="text-align: right;">GiB</th>
+<th style="text-align: right;">Present p50 / p95 ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 Original</td>
+<td style="text-align: right;">43.19</td>
+<td style="text-align: right;">86.35</td>
+<td style="text-align: right;">2.00</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">8.78</td>
+<td style="text-align: right;">11.49 / 12.14</td>
+</tr>
+<tr>
+<td>2 FSR4 Quality</td>
+<td style="text-align: right;">95.08</td>
+<td style="text-align: right;">95.08</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">7.81</td>
+<td style="text-align: right;">10.51 / 12.90</td>
+</tr>
+<tr>
+<td>3 Quality + NR</td>
+<td style="text-align: right;">76.71</td>
+<td style="text-align: right;">76.71</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">2.34</td>
+<td style="text-align: right;">8.10</td>
+<td style="text-align: right;">13.02 / 15.42</td>
+</tr>
+<tr>
+<td>4 Quality + 3×</td>
+<td style="text-align: right;">82.87</td>
+<td style="text-align: right;">248.67</td>
+<td style="text-align: right;">3.00</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">8.44</td>
+<td style="text-align: right;">1.23 / 11.19</td>
+</tr>
+<tr>
+<td>5 Quality + NR + 3×</td>
+<td style="text-align: right;">68.49</td>
+<td style="text-align: right;">205.51</td>
+<td style="text-align: right;">3.00</td>
+<td style="text-align: right;">70.07</td>
+<td style="text-align: right;">2.33</td>
+<td style="text-align: right;">8.79</td>
+<td style="text-align: right;">1.42 / 13.56</td>
+</tr>
+<tr>
+<td>6 Full + RT shadows</td>
+<td style="text-align: right;">65.18</td>
+<td style="text-align: right;">195.53</td>
+<td style="text-align: right;">3.00</td>
+<td style="text-align: right;">65.92</td>
+<td style="text-align: right;">2.34</td>
+<td style="text-align: right;">8.90</td>
+<td style="text-align: right;">1.48 / 14.33</td>
+</tr>
+<tr>
+<td>7 Full at Native</td>
+<td style="text-align: right;">38.91</td>
+<td style="text-align: right;">116.73</td>
+<td style="text-align: right;">3.00</td>
+<td style="text-align: right;">39.81</td>
+<td style="text-align: right;">4.92</td>
+<td style="text-align: right;">9.65</td>
+<td style="text-align: right;">2.79 / 24.57</td>
+</tr>
+<tr>
+<td>Full, NR after FSR</td>
+<td style="text-align: right;">57.35</td>
+<td style="text-align: right;">172.10</td>
+<td style="text-align: right;">3.00</td>
+<td style="text-align: right;">58.42</td>
+<td style="text-align: right;">4.99</td>
+<td style="text-align: right;">8.94</td>
+<td style="text-align: right;">1.43 / 16.38</td>
+</tr>
+<tr>
+<td>186/s cap</td>
+<td style="text-align: right;">62.00</td>
+<td style="text-align: right;">185.99</td>
+<td style="text-align: right;">3.00</td>
+<td style="text-align: right;">59.22</td>
+<td style="text-align: right;">2.37</td>
+<td style="text-align: right;">8.75</td>
+<td style="text-align: right;">5.35 / 13.53</td>
+</tr>
+<tr>
+<td>Forced sync</td>
+<td style="text-align: right;">35.98</td>
+<td style="text-align: right;">107.80</td>
+<td style="text-align: right;">3.00</td>
+<td style="text-align: right;">107.70</td>
+<td style="text-align: right;">3.69</td>
+<td style="text-align: right;">8.69</td>
+<td style="text-align: right;">6.95 / 13.96</td>
+</tr>
+<tr>
+<td><strong>Installed</strong></td>
+<td style="text-align: right;"><strong>68.42</strong></td>
+<td style="text-align: right;"><strong>205.26</strong></td>
+<td style="text-align: right;"><strong>3.00</strong></td>
+<td style="text-align: right;"><strong>70.22</strong></td>
+<td style="text-align: right;"><strong>2.33</strong></td>
+<td style="text-align: right;"><strong>8.75</strong></td>
+<td style="text-align: right;"><strong>2.58 / 13.71</strong></td>
+</tr>
+<tr>
+<td>Installed relaunch</td>
+<td style="text-align: right;">68.48</td>
+<td style="text-align: right;">205.55</td>
+<td style="text-align: right;">3.00</td>
+<td style="text-align: right;">69.32</td>
+<td style="text-align: right;">2.33</td>
+<td style="text-align: right;">8.81</td>
+<td style="text-align: right;">1.28 / 13.70</td>
+</tr>
+</tbody>
+</table></div>
+<p>The first baseline process received SIGTERM and was excluded. The completed repeat used a transient user unit and its later idle-camera interruption occurred after 56 seconds. The DP-2 probe began at run 5. Missing display observations are left blank. The shadow and Native scans missed six and one vblanks respectively. The installed scans had zero missing vblanks. The CSV uses a common analyzer across all cases and supersedes early summary formats.</p>
+<h2 id="neural-ab-stability-and-responsiveness">Neural A/B, stability and responsiveness</h2>
+<p>The <a href="../images/diagnostics.webp">expanded diagnostics</a> counted 7,379 of 7,387 enabled evaluations. Eight initial frames waited for model or plan construction. The instantaneous NR sidebar sometimes showed FG off or zero layers and Status could show no run on a particular present. The panel's own diagnostic history reported game DLSS-G 3×. Its per-present count alone is unreliable for the replacement route.</p>
+<p>The 30-second installed sample contained 2,052 calibrated GPU query records for layer 1, pass index 0. <a href="../data/neural.csv">Network timing</a> median was 2.251 ms, routing 0.084 ms, total 2.335 ms and total p95 2.350 ms. With F6 off there were zero records in the settled interval, then 60 in the one-second window after restoring. F5 was never used. The <a href="../data/f6.json">stationary A/B/A comparison</a> showed mean absolute RGB changes on the barrel region of 6.14/255 between on and off versus 2.30 between two on captures. The tank patch changed by 9.78 versus 1.49. Animated screens were excluded from that patch.</p>
+<p>The installed run averaged 66.36 rendered FPS during camera movement, 63.41 walking through the door, 63.13 during <a href="../images/face-on.webp">Niles Abara dialogue</a> and 68.46 after <a href="../images/reload.webp">reloading</a>. The red health area remained present in all 530 HUD samples. Subtitles and choices stayed legible. The actor moved across F6 captures, so they only support visual review. No sustained HUD loss was seen. Brief ghosting or errors elsewhere remain possible.</p>
+<p>During dialogue, the display-side estimate fell to 33.66 changes/s with five missed vblank samples. The GPU render rate alone would miss this behavior. See the <a href="../data/segments.csv">gameplay data</a>.</p>
+<p>Both installed runs used the Steam game files and unchanged launch hint with a cloned prefix, cloned saves and independent shader cache. The title, main menu, gameplay, dialogue, manual reload, return to menu, clean exits and relaunch were exercised. The Proton trace shows ARX1pakchunk15-Windows.pak mounted. No DLC-specific mission or late-game combat benchmark was performed. Steam's ordinary Play button and the live save directory were deliberately left out of the instrumented tests.</p>
+<h2 id="why-the-pre-upscaling-profile-was-retained">Why the pre-upscaling profile was retained</h2>
+<ul>
+<li>The full-resolution pass gave more pronounced scratches and a coarser surface appearance at 57.35 rendered FPS. Running it before FSR saved about 2.66 ms. Native cost too much response headroom. Shadows looked subtly different at a cost of 3.31 FPS. They remain off for heavier scenes.</li>
+<li>Static 3× at 60 rendered FPS produces 180 submissions/s, exceeding the panel rate. The installed present gaps had a 13.99 ms p99. Across 4,317 DP-2 vblanks there were 2,106 framebuffer ID changes. The median gap was 13.90 ms and p95 was 20.85 ms. XWayland image sampling on relaunch independently found 319 distinct strips in 4.5 seconds. Neither framebuffer IDs nor XWayland images directly count unique game frames reaching the panel. Compositor work, repeated images and reused buffers can affect both estimates.</li>
+<li>Two pacing changes were tested and reverted. An upper limit of 186/s gave 62.00 rendered FPS and 59.22 framebuffer changes/s. Forced sync gave 35.98 rendered FPS and 107.70 changes/s, with a 2.27× ratio during movement. The median software camera-input to XWayland image response grew from 85.46 ms to 139.16 ms. This probe excludes panel and physical input latency. No pacing override remains.</li>
+<li>The logs include an FSR API descriptor warning, a separate OptiScaler FG-output initialization warning, optional DeepDVC warnings and no standalone Enabler INI. The successful provider-specific watermark, runtime panels, replacement feature creation, GPU queries and motion capture informed the assessment. No matching AMD GPU reset, timeout or fault was found in the checked kernel journal.</li>
+</ul>
+<h2 id="preservation">Preservation</h2>
+<p>A real rollback restored the original Win64 tree before reinstalling the final profile. File integrity checks covered the snapshot, 28 original game/integration files, 58 Cyberpunk references, 16 save-related files and three registry files. A recursive comparison of the original and current live prefix differed only at GameUserSettings.ini. Its seven edited keys are MotionBlurScale, UpscalingMethod, FSR3QualityMode, DLSSQualityMode, DLSSFrameGenerationMode, FrameGenerationMethod and bHardwareRayTracedShadows. Normal Steam activity can update last-played metadata. No Steam launch configuration, OS or global driver settings were edited.</p>
+</article>
+<aside class="toc"><h2>On this page</h2><div class="toc">
+<ul>
+<li><a href="#what-was-installed">What was installed</a></li>
+<li><a href="#processing-order-and-evidence">Processing order and evidence</a></li>
+<li><a href="#test-matrix">Test matrix</a></li>
+<li><a href="#neural-ab-stability-and-responsiveness">Neural A/B, stability and responsiveness</a></li>
+<li><a href="#why-the-pre-upscaling-profile-was-retained">Why the pre-upscaling profile was retained</a></li>
+<li><a href="#preservation">Preservation</a></li>
+</ul>
+</div>
+<a href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/blob/main/REPORT.md">Read on GitHub ↗</a></aside>
+<section id="reading"><h2>Project guides</h2><div class="guides"><a href="../report/"><strong>Technical report <span aria-hidden="true">↗</span></strong><span>How the processing order and frame rates were verified.</span></a><a href="../runbook/"><strong>Setup and rollback <span aria-hidden="true">↗</span></strong><span>Stage private inputs, preview the changes and verify the install.</span></a><a href="../data-guide/"><strong>Data and methods <span aria-hidden="true">↗</span></strong><span>Download observations and reproduce the numbers.</span></a><a href="../journal/"><strong>Test journal <span aria-hidden="true">↗</span></strong><span>Follow the seven controls and two pacing experiments.</span></a><a href="../troubleshooting/"><strong>Troubleshooting <span aria-hidden="true">↗</span></strong><span>Check misleading counters, missing modes and failed stages.</span></a><a href="../adaptation/"><strong>Adaptation guide <span aria-hidden="true">↗</span></strong><span>What carried over from Cyberpunk and what changed for UE5.</span></a><a href="../sources/"><strong>Component references <span aria-hidden="true">↗</span></strong><span>Upstream projects, file hashes and attribution.</span></a></div></section>
+</main>
+<footer class="wrap">
+<div><a href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux">gprocunier / GitHub</a><a href="../sources/">Third-party notes</a><a href="../data-guide/">Data guide</a><a href="#top">Back to top ↑</a></div>
+<p>The Outer Worlds 2 © Microsoft Corporation. This independent Linux graphics report was created under Microsoft's <a href="https://www.xbox.com/en-US/developers/rules">Game Content Usage Rules</a> using assets from The Outer Worlds 2. Microsoft does not endorse this report and has no affiliation with it.</p>
+</footer>
+</body>
+</html>

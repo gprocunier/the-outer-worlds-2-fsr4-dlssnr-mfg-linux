@@ -34,7 +34,8 @@
 <li><a href="https://gitlab.com/mochizuki0323/DLSSNR-AMD/-/releases/v0.1.1-alpha-hotfix">DLSSNR-AMD v0.1.1-alpha-hotfix</a> supplied the Linux Vulkan x86_64 package and <a href="https://gitlab.com/mochizuki0323/DLSSNR-AMD/-/tree/94190508acf079c8aa330c7bd2d778fdc0ca24b9/linux/package/model-tools">model extraction tools</a>. The 310.9.16 model source was verified against the upstream DLL digest. The public kit requires a user-supplied source. The DLL is read as data during staging.</li>
 <li><a href="https://github.com/optiscaler/OptiScaler/tree/a1e0e19335c1da2366d12ee2fdb9276daec7d080">OptiScaler source at a1e0e193</a> corresponds to the host bundled with that Linux release. Its release text identifies the 20261127 nightly. The host provided AMD FidelityFX 4.1.2.</li>
 <li><a href="https://github.com/optiscaler/OptiPatcher/tree/4acc9a65a67d71c36c54a738682b0fcab8b73340">OptiPatcher</a> was reviewed against its <a href="https://github.com/optiscaler/OptiPatcher/releases/tag/rolling">rolling ASI</a>. Rolling downloads can change.</li>
-<li><a href="https://github.com/artur-graniszewski/DLSS-Enabler">Artur's DLSS Enabler</a> and its <a href="https://github.com/artur-graniszewski/dlss-enabler-main/tree/62d32511805396d284bf5d60478f964d0ba8d228">implementation</a> provide the generation backend. The test used the 4.9.0.15 headless payload. A byte match against the version.dll member of a <a href="https://github.com/Optiscaler-Client/OptiScaler-DlssEnabler/releases/tag/v4.9.0.15">third-party stable archive</a> was verified. That match identifies the bytes. It does not establish the publisher's identity.</li>
+<li><a href="https://github.com/artur-graniszewski/DLSS-Enabler">Artur's DLSS Enabler</a> and its <a href="https://github.com/artur-graniszewski/dlss-enabler-main/tree/62d32511805396d284bf5d60478f964d0ba8d228">implementation</a> provide the generation backend. The December 19 test used the 4.9.0.15 headless payload. A byte match against the version.dll member of a <a href="https://github.com/Optiscaler-Client/OptiScaler-DlssEnabler/releases/tag/v4.9.0.15">third-party stable archive</a> was verified. That match identifies the bytes. It does not establish the publisher's identity.</li>
+<li>The December 22 update used a privately supplied 4.11.0.25 TRUNK archive containing a single x86-64 <code>version.dll</code>. Its reported file and product versions matched. The unsigned DLL exposed the same 688 exports as the earlier payload, including the 11 D3D12 DLSS-G exports. These checks and the hashes below identify the test artifact. There was no independent publisher authentication. The linked older source does not establish TRUNK behavior.</li>
 <li><a href="https://github.com/GloriousEggroll/proton-ge-custom">GE-Proton</a>, <a href="https://github.com/HansKristian-Work/vkd3d-proton">VKD3D-Proton</a> and <a href="https://docs.mesa3d.org/drivers/radv.html">Mesa RADV</a> supplied the compatibility and Vulkan layers.</li>
 <li><a href="https://github.com/gprocunier/cyberpunk-2077-fsr4-mfg-linux/tree/a89dfb3833e520d01b6031bb6b4754d42a55f236">Cyberpunk 2077 FSR4 + MFG on Linux</a> provided the engineering precedent for backups, staged installation and evidence checks.</li>
 </ul>
@@ -80,8 +81,16 @@
 <td><code>6ff1ff8fab240557cbee48a7ae67e08264d42b435b3b0bd24bcdea9903ade9f7</code></td>
 </tr>
 <tr>
-<td>Headless Enabler payload</td>
+<td>Enabler 4.9.0.15 payload</td>
 <td><code>f131734e9bf1fd191a9f60fad54231cd88e45ada3c957bd02c8763f8e9ad4440</code></td>
+</tr>
+<tr>
+<td>Enabler 4.11.0.25 TRUNK ZIP</td>
+<td><code>8e12fb533a2990a1d3ab83a06d74a4566d8e2da020602f9c6c3f9c7570918101</code></td>
+</tr>
+<tr>
+<td>Enabler 4.11.0.25 payload</td>
+<td><code>1ba81a0922e11629217ce04caaca62d9148e84a8615d2d861dfb95c3fa623dfe</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -94,7 +103,7 @@
 </ul>
 </div>
 <a href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/blob/main/THIRD_PARTY.md">Read on GitHub ↗</a></aside>
-<section id="reading"><h2>Project guides</h2><div class="guides"><a href="../report/"><strong>Technical report <span aria-hidden="true">↗</span></strong><span>How the processing order and frame rates were verified.</span></a><a href="../runbook/"><strong>Setup and rollback <span aria-hidden="true">↗</span></strong><span>Stage private inputs, preview the changes and verify the install.</span></a><a href="../data-guide/"><strong>Data and methods <span aria-hidden="true">↗</span></strong><span>Download observations and reproduce the numbers.</span></a><a href="../journal/"><strong>Test journal <span aria-hidden="true">↗</span></strong><span>Follow the seven controls and two pacing experiments.</span></a><a href="../troubleshooting/"><strong>Troubleshooting <span aria-hidden="true">↗</span></strong><span>Check misleading counters, missing modes and failed stages.</span></a><a href="../adaptation/"><strong>Adaptation guide <span aria-hidden="true">↗</span></strong><span>What carried over from Cyberpunk and what changed for UE5.</span></a><a href="../sources/"><strong>Component references <span aria-hidden="true">↗</span></strong><span>Upstream projects, file hashes and attribution.</span></a></div></section>
+<section id="reading"><h2>Project guides</h2><div class="guides"><a href="../enabler/"><strong>DLSS Enabler 4.11 <span aria-hidden="true">↗</span></strong><span>What changed with GhostBuster 3.7 and how the two builds compare.</span></a><a href="../report/"><strong>Technical report <span aria-hidden="true">↗</span></strong><span>How the processing order and frame rates were verified.</span></a><a href="../runbook/"><strong>Setup and rollback <span aria-hidden="true">↗</span></strong><span>Stage private inputs, preview the changes and verify the install.</span></a><a href="../data-guide/"><strong>Data and methods <span aria-hidden="true">↗</span></strong><span>Download observations and reproduce the numbers.</span></a><a href="../journal/"><strong>Test journal <span aria-hidden="true">↗</span></strong><span>Follow the seven controls and two pacing experiments.</span></a><a href="../troubleshooting/"><strong>Troubleshooting <span aria-hidden="true">↗</span></strong><span>Check misleading counters, missing modes and failed stages.</span></a><a href="../adaptation/"><strong>Adaptation guide <span aria-hidden="true">↗</span></strong><span>What carried over from Cyberpunk and what changed for UE5.</span></a><a href="../sources/"><strong>Component references <span aria-hidden="true">↗</span></strong><span>Upstream projects, file hashes and attribution.</span></a></div></section>
 </main>
 <footer class="wrap">
 <div><a href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux">gprocunier / GitHub</a><a href="../sources/">Third-party notes</a><a href="../data-guide/">Data guide</a><a href="#top">Back to top ↑</a></div>

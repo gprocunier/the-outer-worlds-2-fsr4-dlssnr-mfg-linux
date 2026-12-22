@@ -33,3 +33,14 @@ Sampling the XWayland window alone could miss generated frames. An independent d
 Every adjacent strip moved in the same direction during the one-way pan. The [motion data](docs/data/motion.csv) support intermediate image generation before compositing. The diagnostic serialized readback, so it contributed no FPS estimates to the matrix.
 
 [Read the report](REPORT.md) · [Data guide](DATA.md) · [Troubleshooting](TROUBLESHOOTING.md)
+
+
+## December 22 UTC · DLSS Enabler 4.11.0.25 TRUNK
+
+Verified a privately supplied single-DLL archive. Checked PE architecture, file version, export compatibility and hashes. Preserved the working 4.9 state before changing either managed file. The updated public helper retains compatibility with original journals and recognizes both pinned releases for new installs.
+
+Repeated the same Incognito scene with 4.9, 4.11 defaults, an Overdrive request and explicit GhostBuster 3.7 antighosting. The first 4.9 orchestration stopped after collecting camera responses and was finished using the game controls. The initial GB run lost HUD data when its harness stopped. It exited through the game menu and was replaced with a full repeat. A later pair reversed the order of 4.9 and 4.11 with GB.
+
+The installed test changed the headless provider and OptiScaler flags. Both installed launches used cloned player data. The first included a walk through the ship, dialogue, an F6 comparison, loading a copied save and returning to the main menu. The second repeated the 30-second measurement, F6 check, camera pan and clean exit. The [update report](ENABLER.md) gives both results.
+
+A separate timer around 21 compute dispatches measured a reduction of 0.061 ms while stationary and about 0.050 ms during movement. The two follow-ups on the optional Overdrive request produced no matching warp dispatches. The retained profile has static 3× and antighosting. The original December 19 data stays available for comparison.

@@ -8,7 +8,7 @@ from html.parser import HTMLParser
 from urllib.parse import urlsplit
 
 from build_site import DOCS, PAIRS, ROOT, output
-from replay import replay, rows, supplemental
+from replay import check_enabler, replay, rows, supplemental
 
 
 class Page(HTMLParser):
@@ -54,7 +54,7 @@ class SiteTests(unittest.TestCase):
                 self.assertTrue(dest.is_file(), f"{file} -> {link}")
                 if url.fragment:
                     self.assertIn(url.fragment, pages[dest].ids, f"{file} -> {link}")
-        self.assertEqual(len(PAIRS), 5)
+        self.assertEqual(len(PAIRS), 6)
         css = DOCS / "assets/site.css"
         for path in re.findall(r"url\(([^)]+)\)", css.read_text()):
             self.assertTrue((css.parent / path).is_file())
@@ -67,7 +67,7 @@ class SiteTests(unittest.TestCase):
 
     def test_no_sidecar_metadata_or_unrecorded_screenshots(self):
         records = {r["capture"]: r for r in rows("captures")}
-        self.assertEqual(len(records), 32)
+        self.assertEqual(len(records), 40)
         self.assertEqual(set(records), {f.stem for f in (DOCS / "images").glob("*.webp")})
         for path in DOCS.rglob("*.webp"):
             data = path.read_bytes()
@@ -88,7 +88,9 @@ class SiteTests(unittest.TestCase):
                 self.assertEqual(hashlib.sha256(data).hexdigest(), records[path.stem]["webp_sha256"])
 
     def test_numeric_event_series_are_id_and_path_free(self):
-        for name in ("display", "gpu", "neural", "presents"):
+        for name in (
+            prefix + name for prefix in ("", "enabler/") for name in ("display", "gpu", "neural", "presents")
+        ):
             with (DOCS / "data" / (name + ".csv")).open(newline="") as stream:
                 reader = csv.reader(stream)
                 fields = next(reader)
@@ -124,3 +126,25 @@ class SiteTests(unittest.TestCase):
         self.assertLess(results["sync.pan"]["ratio"], 2.5)
         self.assertEqual(len(list(rows("segments"))), 16)
         supplemental()
+
+    def test_enabler_matrix_and_isolated_flow_timings(self):
+        updated = dict(replay("enabler/", 33))
+        self.assertEqual(len(list(rows("enabler/matrix"))), 15)
+        self.assertEqual(len(list(rows("enabler/segments"))), 18)
+        self.assertEqual(updated["trunk.stable"]["nr_evals"], 2073)
+        self.assertEqual(updated["trunk.stable"]["tlas_builds"], 4144)
+        self.assertEqual(updated["relaunch.stable"]["nr_evals"], 2071)
+        self.assertAlmostEqual(updated["trunk.stable"]["ratio"], 3, places=3)
+        self.assertAlmostEqual(updated["trunk.stable"]["display_fb_changes_per_s"], 70.18771, places=4)
+        self.assertNotIn("nr_evals", updated["mfg.stable"])
+        self.assertAlmostEqual(updated["quality.stable"]["ratio"], 1, places=2)
+        self.assertAlmostEqual(updated["shadows.stable"]["ray_calls_per_render"], 2, places=2)
+        self.assertGreater(updated["post.stable"]["nr_gpu_ms"], 2 * updated["trunk.stable"]["nr_gpu_ms"])
+        self.assertEqual(
+            list(check_enabler()),
+            [
+                ("stationary", 0.17748, 0.11648),
+                ("pan", 0.17848, 0.12888),
+                ("turn", 0.17852, 0.12814),
+            ],
+        )

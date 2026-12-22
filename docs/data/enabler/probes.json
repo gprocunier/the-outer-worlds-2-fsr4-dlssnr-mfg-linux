@@ -1,0 +1,102 @@
+{
+  "gb": {
+    "count": 20100,
+    "unique": 25,
+    "warp_ids": 8,
+    "warp": 0,
+    "hud": 670,
+    "optical": 1005,
+    "motion": {
+      "duration_s": 1.644487845,
+      "captured_bands": 320,
+      "unique_sha256": 320,
+      "transitions": 319,
+      "tlas_builds": 212,
+      "trace_rays_calls": 106,
+      "nr_evaluations": 107,
+      "shift_counts_px": {
+        "-4": 3,
+        "-3": 316
+      },
+      "median_aligned_green_mae": 0.8014455782312925,
+      "median_zero_shift_green_mae": 5.154620181405896,
+      "present_gaps_per_render": 3.009433962264151,
+      "readback_perturbs_timing": true
+    }
+  },
+  "default": {
+    "count": 17368,
+    "unique": 21,
+    "warp_ids": 8,
+    "warp": 0,
+    "hud": 668,
+    "optical": 1002,
+    "motion": {
+      "duration_s": 1.639518963,
+      "captured_bands": 320,
+      "unique_sha256": 320,
+      "transitions": 319,
+      "tlas_builds": 212,
+      "trace_rays_calls": 106,
+      "nr_evaluations": 106,
+      "shift_counts_px": {
+        "-6": 52,
+        "-5": 75,
+        "-2": 192
+      },
+      "median_aligned_green_mae": 1.1373299319727892,
+      "median_zero_shift_green_mae": 5.19203514739229,
+      "present_gaps_per_render": 3.009433962264151,
+      "readback_perturbs_timing": true
+    }
+  },
+  "warp": {
+    "count": 17420,
+    "unique": 21,
+    "warp_ids": 8,
+    "warp": 0,
+    "hud": 670,
+    "optical": 1005,
+    "motion": {
+      "duration_s": 1.632315139,
+      "captured_bands": 320,
+      "unique_sha256": 320,
+      "transitions": 319,
+      "tlas_builds": 212,
+      "trace_rays_calls": 106,
+      "nr_evaluations": 106,
+      "shift_counts_px": {
+        "-4": 2,
+        "-3": 317
+      },
+      "median_aligned_green_mae": 0.8168934240362812,
+      "median_zero_shift_green_mae": 5.102891156462585,
+      "present_gaps_per_render": 3.009433962264151,
+      "readback_perturbs_timing": true
+    }
+  },
+  "module": {
+    "count": 17368,
+    "unique": 21,
+    "warp_ids": 8,
+    "warp": 0,
+    "hud": 668,
+    "optical": 1002,
+    "motion": {
+      "duration_s": 1.637567905,
+      "captured_bands": 320,
+      "unique_sha256": 320,
+      "transitions": 319,
+      "tlas_builds": 212,
+      "trace_rays_calls": 106,
+      "nr_evaluations": 106,
+      "shift_counts_px": {
+        "-3": 319
+      },
+      "median_aligned_green_mae": 0.7929421768707483,
+      "median_zero_shift_green_mae": 5.15093537414966,
+      "present_gaps_per_render": 3.009433962264151,
+      "readback_perturbs_timing": true
+    }
+  }
+}

@@ -26,8 +26,47 @@
 <main id="main" class="wrap reading">
 <article><p class="eyebrow"><a href="../">The Outer Worlds 2</a> &nbsp; / &nbsp; Data and methods</p>
 <h1>Data and measurement guide</h1>
-<p>Run <code>python3 scripts/replay.py</code> from the repository root with Python 3.11 or newer. The <a href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/blob/main/scripts/replay.py">replay script</a> checks 28 intervals, the strip displacement summary, HUD sample coverage and camera response medians. It reads only the files published here.</p>
-<h2 id="download-the-observations">Download the observations</h2>
+<p>Run <code>python3 scripts/replay.py</code> from the repository root with Python 3.11 or newer. The <a href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/blob/main/scripts/replay.py">replay script</a> checks 28 original and 33 update intervals, the optical-flow timings, strip displacements, HUD coverage and camera response medians. It reads only the files published here.</p>
+<h2 id="december-22-update">December 22 update</h2>
+<p>The <a href="../enabler/">4.11 report</a> uses a separate set of measurements. All timestamps in the shared event files are relative to the start of each interval. Private paths, absolute times, game IDs, buffer handles and shader identifiers are excluded.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../data/enabler/matrix.csv">Matrix</a> and <a href="../data/enabler/segments.csv">gameplay</a></td>
+<td>15 stable windows and 18 movement, dialogue and reload intervals</td>
+</tr>
+<tr>
+<td><a href="../data/enabler/presents.csv">Vulkan</a>, <a href="../data/enabler/neural.csv">neural</a>, <a href="../data/enabler/gpu.csv">GPU</a> and <a href="../data/enabler/display.csv">display</a></td>
+<td>Inputs to the same replay used for December 19</td>
+</tr>
+<tr>
+<td><a href="../data/enabler/xpresent.csv">XWayland Present</a></td>
+<td>Relative completion times, counter deltas and skip flag for the original profile and two installed runs</td>
+</tr>
+<tr>
+<td><a href="../data/enabler/checks.json">Checks</a>, <a href="../data/enabler/response.csv">response</a> and <a href="../data/enabler/hud.csv">HUD</a></td>
+<td>Host options, F6 checks, accepted camera trials and red health-bar coverage</td>
+</tr>
+<tr>
+<td><a href="../data/enabler/motion.csv">Motion</a> and <a href="../data/enabler/probes.json">probe summaries</a></td>
+<td>Per-transition displacement with GhostBuster and aggregate dispatch observations from the diagnostic trials</td>
+</tr>
+<tr>
+<td><a href="../data/enabler/flow.csv">Optical-flow timings</a> and <a href="../data/enabler/flow.json">reference values</a></td>
+<td>Elapsed GPU nanoseconds, dispatch grid sequence, counts, median and p95 by segment and build</td>
+</tr>
+</tbody>
+</table></div>
+<p>The optical-flow probe used two bottom-of-pipe GPU timestamps around one labeled dispatch sequence in the same Vulkan command buffer. The timing period was 10 ns. A fresh query pair was used on each occurrence. Results were collected asynchronously with availability checks. All 2,060 and 2,054 pairs completed, respectively. The tables use only the stationary, alternating-pan and continuous-turn windows, with a 100 ms margin removed at each end. Elapsed time includes any intervening barriers and scheduling. The diagnostic runs were separate from the performance matrix.</p>
+<p>The probe summary counts Enabler compute labels followed by dispatches in the same command buffer. The optical, HUD and warp fields there are counts of labels associated with recognizable resources. They are neither pass durations nor an exhaustive classification. The GPU timer uses a separate, contiguous 21-dispatch sequence.</p>
+<p>On the original profile the display probe sampled 4,317 consecutive vblanks with 142 framebuffer ID changes, 4.73/s. The same window had 88.27 X Present completion events/s and 51.87 distinct completion counters/s. The installed runs had 137.10 and 137.43 distinct counters/s while primary framebuffer IDs changed 70.19 and 69.35 times/s. These observations describe different stages. Compositing and buffer reuse make both poor substitutes for an optical count of unique images. In particular, the original profile did not establish 4.73 visible FPS.</p>
+<h2 id="december-19-observations">December 19 observations</h2>
 <div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
 <thead>
 <tr>
@@ -101,19 +140,20 @@ measured ratio   = (present rows - 1) / inferred renders
 <p>Frame-time percentiles refer to present-call spacing. Framebuffer percentiles use only observed changes. NR GPU time includes routing unless labeled network. Peak GiB covers all adapter allocations visible at 250 ms sampling intervals. The camera probe used relative mouse events and the first XWayland image change above the noise threshold. It accepted trials below 250 ms with noise below 1.5. The endpoint excludes panel and peripheral hardware.</p>
 <h2 id="image-checks">Image checks</h2>
 <p>Full-size WebP images are 2560 × 1440. Their decoded RGB bytes matched the source captures before publication. Hash RGB as row-major 8-bit R, G, B samples with no alpha channel. Smaller preview images use lossy compression. Use the full-size pairs for inspection.</p>
-<p>The stationary <a href="../images/nr-on.webp">on</a>, <a href="../images/nr-off.webp">off</a> and <a href="../images/restored.webp">restored</a> frames were captured using F6. The barrel region spans (370, 508) to (885, 743) and the tank spans (1510, 446) to (1772, 670), with the upper limits excluded. The error is the mean absolute difference over RGB channels on a 0–255 scale. The off/off and restored/restored entries summarize additional repeat exposures. F5 was excluded because its comparison function can change placement.</p>
+<p>The stationary <a href="../images/nr-on.webp">on</a>, <a href="../images/nr-off.webp">off</a> and <a href="../images/restored.webp">restored</a> frames were captured using F6. The barrel region spans (370, 508) to (885, 743) and the tank spans (1510, 446) to (1772, 670), with the upper limits excluded. The error is the mean absolute difference over RGB channels on a 0–255 scale. The off/off and restored/restored entries summarize additional repeat exposures. The original F5 comparison shortcut was excluded because it can change placement. The update uses F7 for capture and F6 for A/B.</p>
 <p>The optional motion probe copied a 1536 × 16 strip beginning at (512, 592) on 320 successive presents during a one-direction pan. It compared six interior rows across shifts from −24 to +24 pixels. The reported shift minimizes mean absolute green-channel error. The exported pairs reproduce the displacement statistics. The raw strips and machine logs remain private, so the distinct hash count and original clock calibration are recorded observations. GPU readback was isolated from the performance tests.</p>
 </article>
 <aside class="toc"><h2>On this page</h2><div class="toc">
 <ul>
-<li><a href="#download-the-observations">Download the observations</a></li>
+<li><a href="#december-22-update">December 22 update</a></li>
+<li><a href="#december-19-observations">December 19 observations</a></li>
 <li><a href="#clock-and-interval-boundaries">Clock and interval boundaries</a></li>
 <li><a href="#recompute-the-rates">Recompute the rates</a></li>
 <li><a href="#image-checks">Image checks</a></li>
 </ul>
 </div>
 <a href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/blob/main/DATA.md">Read on GitHub ↗</a></aside>
-<section id="reading"><h2>Project guides</h2><div class="guides"><a href="../report/"><strong>Technical report <span aria-hidden="true">↗</span></strong><span>How the processing order and frame rates were verified.</span></a><a href="../runbook/"><strong>Setup and rollback <span aria-hidden="true">↗</span></strong><span>Stage private inputs, preview the changes and verify the install.</span></a><a href="../data-guide/"><strong>Data and methods <span aria-hidden="true">↗</span></strong><span>Download observations and reproduce the numbers.</span></a><a href="../journal/"><strong>Test journal <span aria-hidden="true">↗</span></strong><span>Follow the seven controls and two pacing experiments.</span></a><a href="../troubleshooting/"><strong>Troubleshooting <span aria-hidden="true">↗</span></strong><span>Check misleading counters, missing modes and failed stages.</span></a><a href="../adaptation/"><strong>Adaptation guide <span aria-hidden="true">↗</span></strong><span>What carried over from Cyberpunk and what changed for UE5.</span></a><a href="../sources/"><strong>Component references <span aria-hidden="true">↗</span></strong><span>Upstream projects, file hashes and attribution.</span></a></div></section>
+<section id="reading"><h2>Project guides</h2><div class="guides"><a href="../enabler/"><strong>DLSS Enabler 4.11 <span aria-hidden="true">↗</span></strong><span>What changed with GhostBuster 3.7 and how the two builds compare.</span></a><a href="../report/"><strong>Technical report <span aria-hidden="true">↗</span></strong><span>How the processing order and frame rates were verified.</span></a><a href="../runbook/"><strong>Setup and rollback <span aria-hidden="true">↗</span></strong><span>Stage private inputs, preview the changes and verify the install.</span></a><a href="../data-guide/"><strong>Data and methods <span aria-hidden="true">↗</span></strong><span>Download observations and reproduce the numbers.</span></a><a href="../journal/"><strong>Test journal <span aria-hidden="true">↗</span></strong><span>Follow the seven controls and two pacing experiments.</span></a><a href="../troubleshooting/"><strong>Troubleshooting <span aria-hidden="true">↗</span></strong><span>Check misleading counters, missing modes and failed stages.</span></a><a href="../adaptation/"><strong>Adaptation guide <span aria-hidden="true">↗</span></strong><span>What carried over from Cyberpunk and what changed for UE5.</span></a><a href="../sources/"><strong>Component references <span aria-hidden="true">↗</span></strong><span>Upstream projects, file hashes and attribution.</span></a></div></section>
 </main>
 <footer class="wrap">
 <div><a href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux">gprocunier / GitHub</a><a href="../sources/">Third-party notes</a><a href="../data-guide/">Data guide</a><a href="#top">Back to top ↑</a></div>

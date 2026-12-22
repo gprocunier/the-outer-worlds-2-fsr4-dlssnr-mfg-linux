@@ -1,8 +1,8 @@
 <header class="hero" aria-labelledby="title">
   <div class="wrap">
-    <p class="eyebrow"><span>Gameplay report</span> &nbsp; / &nbsp; 19 Dec 2026</p>
+    <p class="eyebrow"><span>Gameplay report</span> &nbsp; / &nbsp; 22 Dec 2026 UTC</p>
     <h1 id="title">The Outer Worlds 2</h1>
-    <p class="subhead">FSR 4.1.2, DLSS 5 Neural Rendering and static 3× frame generation ran together on a Radeon RX 9070 XT.</p>
+    <p class="subhead">FSR 4.1.2, DLSS 5 Neural Rendering and static 3× frame generation ran together with DLSS Enabler 4.11.0.25 on a Radeon RX 9070 XT.</p>
     <p class="platform">Side Effects Guaranteed &nbsp;·&nbsp; Fedora 45 &nbsp;·&nbsp; GE-Proton &nbsp;·&nbsp; 2560 × 1440</p>
     <div class="actions"><a class="primary" href="#compare">Compare captures <span aria-hidden="true">↓</span></a><a class="secondary" href="runbook/">Setup &amp; rollback</a></div>
   </div>
@@ -15,21 +15,32 @@
     <div><dt>Framebuffer changes</dt><dd>@@FB@@<small>/s</small></dd></div>
   </dl>
   <aside class="notice"><strong>The 120–144 visible FPS target remains unmet.</strong> The game submitted @@SUBMIT@@ Vulkan presents/s in bursts. The 143.91 Hz output showed @@FB@@ primary framebuffer changes/s. That count estimates display activity. <a href="#pacing">See the timing trace</a> for the difference.</aside>
+  <div class="release">
+    <div>
+    <h2>Did 4.11 improve performance?</h2>
+    <p>The measured optical-flow sequence took <strong>28% less GPU time during motion</strong>, saving about 0.05 ms per frame. Across two runs per version, rendering rose from 68.61 to 68.91 FPS. The response tests showed no consistent benefit. GhostBuster 3.7 is enabled and Overdrive remains off.</p>
+    <a href="enabler/">Read the matched comparison and GPU tests ↗</a>
+    </div>
+    <figure class="flow">
+      <figcaption>Optical-flow GPU time <span>Median · lower is better</span></figcaption>
+      @@OPTICAL@@
+    </figure>
+  </div>
   <section id="compare" aria-labelledby="pair-title">
     <div class="heading">
       <div><p class="eyebrow">01 &nbsp; / &nbsp; Visual test</p><h2 id="pair-title">Compare the captures</h2></div>
       <label class="picker"><span class="sr">Choose a pair of screenshots</span><select id="choice">@@OPTIONS@@</select></label>
     </div>
     <div class="frame" id="frame">
-      <img id="b" width="2560" height="1440" src="images/nr-on.webp" alt="Neural rendering enabled on the Incognito">
-      <img id="a" width="2560" height="1440" src="images/nr-off.webp" alt="Neural rendering disabled on the Incognito">
+      <img id="b" width="2560" height="1440" src="images/trunk-on.webp" alt="Neural rendering enabled on the Incognito">
+      <img id="a" width="2560" height="1440" src="images/trunk-off.webp" alt="Neural rendering disabled on the Incognito">
       <span class="tag" id="left">NR off</span><span class="tag" id="right">NR on</span>
       <span class="divider" aria-hidden="true"><span>‹ &nbsp; ›</span></span>
       <input type="range" id="divider" min="0" max="1000" value="500" aria-label="Comparison divider, amount of left image" aria-valuetext="50% left">
     </div>
     <div class="controls">
       <span class="muted" id="hint" role="status">Drag or use the arrow keys. Both sides use lossless 1440p captures.</span>
-      <span><a id="linka" href="images/nr-off.webp">Left image ↗</a> <a id="linkb" href="images/nr-on.webp">Right image ↗</a></span>
+      <span><a id="linka" href="images/trunk-off.webp">Left image ↗</a> <a id="linkb" href="images/trunk-on.webp">Right image ↗</a></span>
     </div>
     <p id="note" aria-live="polite">@@NOTE@@</p>
     <noscript><p>JavaScript enables comparison switching. <a href="report/">Read the report</a> or open the images individually.</p>@@PAIR_LINKS@@</noscript>
@@ -37,25 +48,36 @@
   <section id="matrix" aria-labelledby="matrix-title">
     <div class="heading">
       <div><p class="eyebrow">02 &nbsp; / &nbsp; Controlled tests</p><h2 id="matrix-title">Gameplay measurements</h2></div>
-      <a href="data/matrix.csv" download>Matrix CSV ↓</a>
+      <a href="data/enabler/matrix.csv" download>Matrix CSV ↓</a>
     </div>
-    <p>Each test used 30 seconds at the same save on the Incognito with hardware ray tracing. Select a profile to see the scene. The original used Native FSR, AMD frame interpolation, RT shadows and 20% motion blur.</p>
+    <p>Each test used 30 seconds at the same save on the Incognito with hardware ray tracing. The first seven rows repeat the original matrix. The remaining rows isolate placement, Enabler versions and launch conditions. The original used Native FSR, AMD frame interpolation, RT shadows and 20% motion blur.</p>
     <div class="scroll" role="region" tabindex="0" aria-label="Benchmark matrix, scroll sideways for timing percentiles">
       <table class="matrix">
-        <caption class="sr">Twelve benchmark runs at 2560 × 1440</caption>
+        <caption class="sr">Fifteen benchmark runs at 2560 × 1440</caption>
         <thead><tr><th scope="col">Profile</th><th scope="col">Render FPS</th><th scope="col">Presents/s</th><th scope="col">Ratio</th><th scope="col">FB/s</th><th scope="col">NR ms</th><th scope="col">GiB</th><th scope="col">p50 ms</th><th scope="col">p95 ms</th><th scope="col">p99 ms</th></tr></thead>
         <tbody>@@MATRIX@@</tbody>
       </table>
     </div>
-    <p class="muted">FB/s counts changes in the primary framebuffer ID. This probe began with test 5. NR ms includes neural inference and routing. GiB is peak device-wide VRAM. Percentiles measure Vulkan present gaps. A dash marks disabled or unmeasured features.</p>
+    <p class="muted">FB/s counts changes in the primary framebuffer ID. NR ms includes neural inference and routing. GiB is peak device-wide VRAM. Percentiles measure Vulkan present gaps. A dash marks disabled or unmeasured features.</p>
+    <details>
+      <summary>Original 4.9 report · 19 December</summary>
+      <p>Open a profile to see the original scene. The display probe began with test 5. <a href="report/">Read the original report</a> or <a href="data/matrix.csv" download>download its matrix</a>.</p>
+    <div class="scroll" role="region" tabindex="0" aria-label="Original benchmark matrix, scroll sideways for timing percentiles">
+      <table class="matrix">
+        <caption class="sr">Twelve benchmark runs at 2560 × 1440</caption>
+        <thead><tr><th scope="col">Profile</th><th scope="col">Render FPS</th><th scope="col">Presents/s</th><th scope="col">Ratio</th><th scope="col">FB/s</th><th scope="col">NR ms</th><th scope="col">GiB</th><th scope="col">p50 ms</th><th scope="col">p95 ms</th><th scope="col">p99 ms</th></tr></thead>
+        <tbody>@@ORIGINAL_MATRIX@@</tbody>
+      </table>
+    </div>
+    </details>
     <h3>Why keep neural rendering before FSR?</h3>
-    <p>At 1705 × 960 the neural pass took 2.33 ms. Processing after reconstruction sharpened small scratches, cost 4.99 ms and brought rendering down to 57.35 FPS. Native resolution reached 38.91 FPS. RT shadows changed this scene slightly and cost 3.31 FPS.</p>
+    <p>At 1705 × 960 the neural pass took @@PRE_MS@@ ms. Processing after reconstruction cost @@POST_MS@@ ms and brought rendering to @@POST_FPS@@ FPS. Native resolution reached @@NATIVE_FPS@@ FPS. With hardware ray-traced shadows enabled, Quality reached @@SHADOWS_FPS@@ FPS.</p>
     <p>The retained profile uses Very High, hardware RT on, RT shadows off and 0% blur. The game supplies DLSS Quality input. RenoDX applies one optimized FP8 pass before FSR4 reconstructs to 1440p. The headless Enabler generates two intermediate frames.</p>
   </section>
   <section id="pacing" aria-labelledby="pacing-title">
     <div class="heading">
       <div><p class="eyebrow">03 &nbsp; / &nbsp; Frame delivery</p><h2 id="pacing-title">Where frames bunch up</h2></div>
-      <label class="picker"><span class="sr">Select a pacing experiment</span><select id="trace-choice"><option value="installed">Installed profile</option><option value="cap">186/s cap</option><option value="sync">Forced sync</option></select></label>
+      <label class="picker"><span class="sr">Select a pacing experiment</span><select id="trace-choice"><option value="trunk">Installed 4.11</option><option value="legacy">4.9 control</option><option value="standard">4.11 defaults</option><option value="full">4.11 with GhostBuster</option><option value="installed">Installed 4.9 · Dec 19</option><option value="cap">186/s cap</option><option value="sync">Forced sync</option></select></label>
     </div>
     <p>Each mark is an event in a 300 ms window, ten seconds into a run. Compare the engine’s ray-tracing work, neural evaluations, Vulkan presents and changes observed on the DP-2 output.</p>
     <div class="chart">
@@ -64,25 +86,29 @@
       </div>
       <p class="summary" id="pacing-summary" aria-live="polite">@@PACE_INITIAL@@</p>
     </div>
-    <p>The cap reduced display updates. Forced synchronization increased updates but cut rendering to 35.98 FPS. Median time from a camera input to a changed XWayland image rose from 85.46 to 139.16 ms. Both experiments were reverted.</p>
-    <p><strong>Did the generated images actually move?</strong> A separate test sampled a 1536 × 16 strip on 320 consecutive presents before compositing. Every image differed. All 319 transitions shifted the scene left by three or four pixels during the pan. The interval contained 106 neural evaluations and 106 direct ray calls. <a href="data/motion-proof.json">View the motion counts</a>.</p>
+    <p>In the December 19 tests the cap reduced display updates. Forced synchronization increased updates but cut rendering to 35.98 FPS. Median time from a camera input to a changed XWayland image rose from 85.46 to 139.16 ms. Both experiments were reverted.</p>
+    <p><strong>Did the generated images actually move?</strong> A separate test sampled a 1536 × 16 strip on 320 consecutive presents before compositing. Every image differed. All 319 transitions shifted the scene left by three or four pixels during the pan. The interval contained 107 neural evaluations and 106 direct ray calls. <a href="data/enabler/probes.json">View the motion counts</a>.</p>
   </section>
   <section id="proof" aria-labelledby="proof-title">
     <div class="heading">
       <div><p class="eyebrow">04 &nbsp; / &nbsp; Runtime evidence</p><h2 id="proof-title">What ran in the game</h2></div>
-      <a href="data/segments.csv" download>Gameplay CSV ↓</a>
+      <a href="data/enabler/segments.csv" download>Gameplay CSV ↓</a>
     </div>
-    <p>The installed run recorded 2,052 timed neural evaluations over 30 seconds. F6 stopped the GPU samples and restored them. A single NR Control reading can show an idle layer during a generated frame. Open the captures for the full settings and diagnostic history.</p>
+    <p>The installed run recorded @@NR_COUNT@@ timed neural evaluations over 30 seconds. F6 stopped the GPU samples and restored them. A single NR Control reading can show an idle layer during a generated frame. Open the captures for the full settings and diagnostic history.</p>
     <div class="proof">@@PROOF@@</div>
+    <details>
+      <summary>Original screenshots and settings · 19 December</summary>
+      <div class="proof">@@ORIGINAL_PROOF@@</div>
+    </details>
     <h3>From the ship to dialogue and back</h3>
-    <p>The camera pan, <a href="images/hall.webp">walk through the ship</a>, dialogue and save reload all stayed above 60 rendered FPS on average. Display delivery varied sharply during dialogue. The expansion mounted successfully. These checks covered the ship interior and a conversation, with no expansion-specific mission benchmark.</p>
+    <p>The camera pan, walk through the ship, dialogue and save reload all stayed above 60 rendered FPS on average. Display delivery varied sharply during dialogue. The expansion mounted successfully. These checks covered the ship interior and a conversation, with no expansion-specific mission benchmark.</p>
     <div class="scroll" tabindex="0" role="region" aria-label="Installed profile gameplay segments">
       <table class="segments">
         <thead><tr><th scope="col">Activity</th><th scope="col">Seconds</th><th scope="col">Render FPS</th><th scope="col">Presents/s</th><th scope="col">FB/s</th><th scope="col">NR ms</th></tr></thead>
         <tbody>@@SEGMENTS@@</tbody>
       </table>
     </div>
-    <p class="muted">The display probe missed five vblanks during dialogue. Both full 30-second installed samples had complete vblank coverage. The installed tests used the actual Steam game files with cloned saves and an isolated prefix.</p>
+    <p class="muted">Both installed samples and all four gameplay intervals above had complete vblank coverage. The installed tests used the actual Steam game files with cloned saves and an isolated prefix.</p>
   </section>
   <section id="reading" aria-labelledby="reading-title">
     <p class="eyebrow">05 &nbsp; / &nbsp; Project files</p><h2 id="reading-title">Reproduce the test</h2>

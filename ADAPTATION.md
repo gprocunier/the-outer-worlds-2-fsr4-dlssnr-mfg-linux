@@ -7,7 +7,7 @@ Start with the [Cyberpunk 2077 implementation](https://github.com/gprocunier/cyb
 | Target | REDengine bin/x64 with existing loaders | Arkansas/Binaries/Win64 with local DXGI |
 | Host | Pinned OptiScaler 0.10 pre-release | Matching v10 development host from DLSSNR-AMD |
 | Reconstruction | FSR 4.1.1 | FSR 4.1.2 FP8, active preset 1 |
-| Generation | Enabler 4.8.13.5 TRUNK | Enabler 4.9.0.15, static 3× |
+| Generation | Enabler 4.8.13.5 TRUNK | Enabler 4.11.0.25 TRUNK, static 3× (original control 4.9.0.15) |
 | Streamline | Temporarily staged integration | Existing game libraries retained |
 | Neural stage | Outside the earlier test | Vulkan ASI before reconstruction |
 | Evidence | Built-in benchmark and lifecycle | Fixed save, GPU queries, motion and display probes |

@@ -1,8 +1,27 @@
 # Data and measurement guide
 
-Run `python3 scripts/replay.py` from the repository root with Python 3.11 or newer. The [replay script](scripts/replay.py) checks 28 intervals, the strip displacement summary, HUD sample coverage and camera response medians. It reads only the files published here.
+Run `python3 scripts/replay.py` from the repository root with Python 3.11 or newer. The [replay script](scripts/replay.py) checks 28 original and 33 update intervals, the optical-flow timings, strip displacements, HUD coverage and camera response medians. It reads only the files published here.
 
-## Download the observations
+## December 22 update
+
+The [4.11 report](ENABLER.md) uses a separate set of measurements. All timestamps in the shared event files are relative to the start of each interval. Private paths, absolute times, game IDs, buffer handles and shader identifiers are excluded.
+
+| File | Contents |
+| --- | --- |
+| [Matrix](docs/data/enabler/matrix.csv) and [gameplay](docs/data/enabler/segments.csv) | 15 stable windows and 18 movement, dialogue and reload intervals |
+| [Vulkan](docs/data/enabler/presents.csv), [neural](docs/data/enabler/neural.csv), [GPU](docs/data/enabler/gpu.csv) and [display](docs/data/enabler/display.csv) | Inputs to the same replay used for December 19 |
+| [XWayland Present](docs/data/enabler/xpresent.csv) | Relative completion times, counter deltas and skip flag for the original profile and two installed runs |
+| [Checks](docs/data/enabler/checks.json), [response](docs/data/enabler/response.csv) and [HUD](docs/data/enabler/hud.csv) | Host options, F6 checks, accepted camera trials and red health-bar coverage |
+| [Motion](docs/data/enabler/motion.csv) and [probe summaries](docs/data/enabler/probes.json) | Per-transition displacement with GhostBuster and aggregate dispatch observations from the diagnostic trials |
+| [Optical-flow timings](docs/data/enabler/flow.csv) and [reference values](docs/data/enabler/flow.json) | Elapsed GPU nanoseconds, dispatch grid sequence, counts, median and p95 by segment and build |
+
+The optical-flow probe used two bottom-of-pipe GPU timestamps around one labeled dispatch sequence in the same Vulkan command buffer. The timing period was 10 ns. A fresh query pair was used on each occurrence. Results were collected asynchronously with availability checks. All 2,060 and 2,054 pairs completed, respectively. The tables use only the stationary, alternating-pan and continuous-turn windows, with a 100 ms margin removed at each end. Elapsed time includes any intervening barriers and scheduling. The diagnostic runs were separate from the performance matrix.
+
+The probe summary counts Enabler compute labels followed by dispatches in the same command buffer. The optical, HUD and warp fields there are counts of labels associated with recognizable resources. They are neither pass durations nor an exhaustive classification. The GPU timer uses a separate, contiguous 21-dispatch sequence.
+
+On the original profile the display probe sampled 4,317 consecutive vblanks with 142 framebuffer ID changes, 4.73/s. The same window had 88.27 X Present completion events/s and 51.87 distinct completion counters/s. The installed runs had 137.10 and 137.43 distinct counters/s while primary framebuffer IDs changed 70.19 and 69.35 times/s. These observations describe different stages. Compositing and buffer reuse make both poor substitutes for an optical count of unique images. In particular, the original profile did not establish 4.73 visible FPS.
+
+## December 19 observations
 
 | File | What it records |
 | --- | --- |
@@ -46,6 +65,6 @@ Frame-time percentiles refer to present-call spacing. Framebuffer percentiles us
 
 Full-size WebP images are 2560 × 1440. Their decoded RGB bytes matched the source captures before publication. Hash RGB as row-major 8-bit R, G, B samples with no alpha channel. Smaller preview images use lossy compression. Use the full-size pairs for inspection.
 
-The stationary [on](docs/images/nr-on.webp), [off](docs/images/nr-off.webp) and [restored](docs/images/restored.webp) frames were captured using F6. The barrel region spans (370, 508) to (885, 743) and the tank spans (1510, 446) to (1772, 670), with the upper limits excluded. The error is the mean absolute difference over RGB channels on a 0–255 scale. The off/off and restored/restored entries summarize additional repeat exposures. F5 was excluded because its comparison function can change placement.
+The stationary [on](docs/images/nr-on.webp), [off](docs/images/nr-off.webp) and [restored](docs/images/restored.webp) frames were captured using F6. The barrel region spans (370, 508) to (885, 743) and the tank spans (1510, 446) to (1772, 670), with the upper limits excluded. The error is the mean absolute difference over RGB channels on a 0–255 scale. The off/off and restored/restored entries summarize additional repeat exposures. The original F5 comparison shortcut was excluded because it can change placement. The update uses F7 for capture and F6 for A/B.
 
 The optional motion probe copied a 1536 × 16 strip beginning at (512, 592) on 320 successive presents during a one-direction pan. It compared six interior rows across shifts from −24 to +24 pixels. The reported shift minimizes mean absolute green-channel error. The exported pairs reproduce the displacement statistics. The raw strips and machine logs remain private, so the distinct hash count and original clock calibration are recorded observations. GPU readback was isolated from the performance tests.

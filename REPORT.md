@@ -1,5 +1,7 @@
 # The Outer Worlds 2 · Graphics validation on Linux
 
+**December 22 UTC update.** The [4.11 comparison](ENABLER.md) covers the new installed profile. The December 19 results below preserve the original 4.9 validation.
+
 **19 December 2026 · Steam 1449110 · Build 27313734 · Side Effects Guaranteed**
 
 The installed build ran **FSR 4.1.2 Quality, DLSS 5 Neural Rendering through DLSSNR-AMD, static 3× generation and hardware ray tracing simultaneously**. Two measured launches of the installed executable, F6 comparisons and an independent pre-compositor motion test support this conclusion.

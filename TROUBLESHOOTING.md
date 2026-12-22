@@ -15,7 +15,7 @@ This is expected for this route. UE supplies the DLSS input. Check the [active m
 
 ## NR Control reports zero layers or FG off
 
-Open End, then inspect Diagnostics over time and check Status for the effective resolution. Generated presents may have no NR evaluation. Initial model and plan construction also produced eight skips. A settled interval should show increasing completions and nonzero GPU time. Toggle F6 off and on, keep the view steady and check both changes. Avoid F5 during placement tests. If timing stays at zero, leave the combined stack unconfirmed.
+Open End, then inspect Diagnostics over time and check Status for the effective resolution. Generated presents may have no NR evaluation. Initial model and plan construction also produced eight skips. A settled interval should show increasing completions and nonzero GPU time. Toggle F6 off and on, keep the view steady and check both changes. Use F6 for A/B. Avoid the NR paired screenshot key during placement tests. It is F7 in this profile and F5 in the original package. If timing stays at zero, leave the combined stack unconfirmed.
 
 ## DLSS-G is missing or the multiplier is wrong
 
@@ -30,3 +30,10 @@ Look at the [display observations](docs/data/display.csv) and base rendering sep
 ## Uninstall encounters a modified file
 
 Keep the journal. Confirm whether a game update, manual edit or another mod owns the changed file. Preserve a copy of the changed file outside the game, reconcile it with the matching private kit and repeat the rollback preview. A rollback should leave unrelated settings, saves and untracked mods intact. Avoid restoring an old prefix over newer saves.
+
+
+## Enabler loads and Overdrive appears inactive
+
+Check the OptiScaler panel for DE 4.11.0.25, GB 3.7 and static 3×. The headless adapter uses a subset of Enabler features. The tested antighosting flag is `0x00100000` alongside the host default `0x10000000` for ignoring the separate UI texture. The resulting `0x10100000` leaves HUD interpolation and debug tint off. A version label alone cannot prove the correction ran.
+
+The headless tests found no matching warp dispatches with either the executable directory or the module directory INI. Leave the optional latency preset out of this profile. Do not add a second proxy to force a feature. See the [Enabler update](ENABLER.md) for the measurements and limitations.

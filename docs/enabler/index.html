@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#09131a">
+<meta name="description" content="What changed with GhostBuster 3.7 and how the two builds compare.">
+<meta property="og:title" content="DLSS Enabler 4.11 · The Outer Worlds 2 on Linux">
+<meta property="og:description" content="What changed with GhostBuster 3.7 and how the two builds compare.">
+<meta property="og:image" content="https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/thumbs/nr-on.webp">
+<meta property="og:type" content="article">
+<link rel="canonical" href="https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/enabler/">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<title>DLSS Enabler 4.11 · The Outer Worlds 2 on Linux</title>
+<link rel="stylesheet" href="../assets/site.css">
+
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Report navigation"><div class="wrap top">
+<a class="brand" href="../"><img src="../assets/mark.svg" alt="" width="30" height="30"> Linux graphics</a>
+<div class="links"><a href="../">Overview</a><a href="../report/">Report</a><a href="../runbook/">Runbook</a><a href="../data-guide/">Data</a><a href="#reading">All guides</a></div>
+<a class="repo" href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux">GitHub <span aria-hidden="true">↗</span></a>
+</div></nav>
+<main id="main" class="wrap reading">
+<article><p class="eyebrow"><a href="../">The Outer Worlds 2</a> &nbsp; / &nbsp; DLSS Enabler 4.11</p>
+<h1>DLSS Enabler 4.11.0.25 TRUNK on the RX 9070 XT</h1>
+<p><strong>December 22, 2026 UTC · Steam build 27313734 · 2560 × 1440</strong></p>
+<p>The update reduced the GPU time of the measured optical-flow sequence by <strong>28% during camera movement</strong> and <strong>34% in a stationary view</strong>. It saved about 0.05–0.06 ms per rendered frame. The complete game averaged <strong>68.91 rendered FPS</strong> with 4.11 and GhostBuster 3.7 against <strong>68.61 FPS</strong> with the previous 4.9 profile. That small difference gives little reason to expect a perceptible speedup.</p>
+<p>The installed build passed simultaneous gameplay validation with FSR 4.1.2 FP8 Quality, DLSSNR-AMD running one neural pass before reconstruction, static 3× generation and hardware ray tracing. <strong>120–144 visible FPS remains unconfirmed.</strong> The 143.91 Hz display recorded about 70 primary framebuffer changes per second. Vulkan submissions arrived in bursts.</p>
+<h2 id="what-changed-in-the-game">What changed in the game</h2>
+<p>Only two managed files changed in the existing installation. The new headless DLL replaced 4.9.0.15 and the host configuration enabled antighosting. Save files, the installed Proton prefix and the game's own graphics preferences were outside this update. The capture key was already F7. The helper for new installations now uses the same mapping.</p>
+<ul>
+<li><a href="../images/trunk-host.webp">OptiScaler</a> reported FSR 4.1.2, active FP8, preset 1 and 1705 × 960 input reconstructed to 2560 × 1440. The native DLSS-G input fed Enabler 4.11.0.25 at 3×.</li>
+<li><a href="../images/trunk-flags.webp">Active dispatch flags</a> showed GhostBuster 3.7 antighosting enabled. The host's existing Ignore UI texture bit (<code>0x10000000</code>) plus antighosting (<code>0x00100000</code>) gave <code>0x10100000</code>. Debug tint and HUD interpolation stayed off. The <a href="https://github.com/optiscaler/OptiScaler/blob/a1e0e19335c1da2366d12ee2fdb9276daec7d080/OptiScaler/menu/menu_common.cpp#L6816-L6834">host menu source</a> identifies these bits.</li>
+<li><a href="../images/trunk-status.webp">NR Status</a> showed RenoDX before the upscaler, optimized FP8 at Quality, one pass and 2.34 ms on a rendered frame. <a href="../images/trunk-diagnostics.webp">Diagnostics</a> counted 5,791 completed evaluations in 5,799 enabled attempts. Network startup accounted for seven skips and plan creation for one.</li>
+<li>The game mounted Side Effects Guaranteed. The route covered the Incognito and <a href="../images/trunk-dialogue.webp">dialogue</a>, followed by <a href="../images/trunk-reload.webp">reloading the copied save</a>, title return and clean exit. There was no expansion-specific mission benchmark.</li>
+</ul>
+<h2 id="the-two-installed-launches">The two installed launches</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>30-second gameplay window</th>
+<th style="text-align: right;">First launch</th>
+<th style="text-align: right;">Relaunch</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rendered FPS</td>
+<td style="text-align: right;">69.10</td>
+<td style="text-align: right;">69.04</td>
+</tr>
+<tr>
+<td>Vulkan presents/s</td>
+<td style="text-align: right;">207.33</td>
+<td style="text-align: right;">207.16</td>
+</tr>
+<tr>
+<td>Presents per render</td>
+<td style="text-align: right;">3.000</td>
+<td style="text-align: right;">3.000</td>
+</tr>
+<tr>
+<td>DP-2 framebuffer changes/s</td>
+<td style="text-align: right;">70.19</td>
+<td style="text-align: right;">69.35</td>
+</tr>
+<tr>
+<td>Timed neural evaluations</td>
+<td style="text-align: right;">2,073</td>
+<td style="text-align: right;">2,071</td>
+</tr>
+<tr>
+<td>Median neural GPU time, ms</td>
+<td style="text-align: right;">2.343</td>
+<td style="text-align: right;">2.340</td>
+</tr>
+<tr>
+<td>Peak device VRAM, GiB</td>
+<td style="text-align: right;">8.78</td>
+<td style="text-align: right;">8.76</td>
+</tr>
+<tr>
+<td>Present gap p50 / p99, ms</td>
+<td style="text-align: right;">1.20 / 13.77</td>
+<td style="text-align: right;">1.25 / 13.76</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both launches used the installed Steam game and isolated player data. The first had 4,144 top-level acceleration structure builds, 2,072 direct ray calls and 2,073 neural query pairs. The calibrated game-frame estimate uses two builds per render. The named RX 9070 XT swapchain, module trace, timed evaluations, frame counts and images independently support the processing order. They cannot specify every asynchronous GPU scheduling detail.</p>
+<p>The F6 off interval recorded zero neural samples on both launches. Each subsequent one-second interval recorded 61. The <a href="../images/trunk-off.webp">off</a> and <a href="../images/trunk-on.webp">restored</a> captures show the lighting change. The first run's tank region differed by 10.03 RGB levels from on to off, versus 1.67 between on and restored. The camera pan kept the sampled area of the red health bar filled in all 523 readings and all 496 on relaunch. Text and choices stayed legible in the reviewed dialogue captures. Those observations cannot rule out ghosting elsewhere.</p>
+<h2 id="why-keep-the-neural-pass-before-fsr4">Why keep the neural pass before FSR4?</h2>
+<p>In the disposable copy, Quality with the neural pass at 1705 × 960 delivered <strong>68.96 rendered FPS</strong>. Moving the same pass after reconstruction raised its median GPU time from 2.34 to 5.00 ms and reduced rendering to 57.87 FPS. Native reached 39.22 FPS. Both full-resolution options fell below the 60 FPS goal in this interior. In a 1:1 crop the post-upscale image gave a few worn edges more contrast. Both placements resolved the vent slots and console fasteners. The small visual difference in this scene did not justify the extra GPU time.</p>
+<p>Ray-traced shadows were viable at 65.67 FPS. They doubled direct ray calls from one to two per render. We kept them off for additional headroom during movement. Hardware ray tracing stayed on throughout these four tests.</p>
+<h2 id="matched-comparisons">Matched comparisons</h2>
+<p>These four complete trials kept the cloned save, host configuration apart from the two Enabler settings, timing setup and scripted actions fixed. Their chronological order was 4.9, 4.11, 4.11, 4.9. The means below average two independent 30-second runs per version. The two installed launches above used normal host logging settings and were excluded from these means.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Test</th>
+<th style="text-align: right;">4.9.0.15</th>
+<th style="text-align: right;">4.11.0.25 with GB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rendered FPS</td>
+<td style="text-align: right;">68.61</td>
+<td style="text-align: right;">68.91</td>
+</tr>
+<tr>
+<td>Vulkan presents/s</td>
+<td style="text-align: right;">205.88</td>
+<td style="text-align: right;">206.74</td>
+</tr>
+<tr>
+<td>DP-2 changes/s</td>
+<td style="text-align: right;">69.46</td>
+<td style="text-align: right;">70.15</td>
+</tr>
+<tr>
+<td>Present gap p99, ms</td>
+<td style="text-align: right;">13.65</td>
+<td style="text-align: right;">13.65</td>
+</tr>
+<tr>
+<td>Peak device VRAM, GiB</td>
+<td style="text-align: right;">8.28</td>
+<td style="text-align: right;">8.75</td>
+</tr>
+<tr>
+<td>Input response medians by run, ms</td>
+<td style="text-align: right;">76.07, 86.28</td>
+<td style="text-align: right;">81.02, 86.11</td>
+</tr>
+<tr>
+<td>Pan changes/s by run</td>
+<td style="text-align: right;">32.25, 61.03</td>
+<td style="text-align: right;">68.60, 62.17</td>
+</tr>
+</tbody>
+</table></div>
+<p>The response probe measured camera input to a changed XWayland image. There were 20 accepted inputs per run. Pooling 40 readings per version gave medians of 76.53 and 86.09 ms. The second pair nearly coincided. Neither input latency nor the initial pan difference showed a repeatable benefit. Each instrumented GB run included a single worst gap around 48–50 ms. Both installed runs stayed below 15 ms. Peak VRAM covers the whole device.</p>
+<p>An earlier 4.11 run lost its HUD trace when the test harness stopped after the pan. That run exited normally after manual menu navigation. Its complete repeat supplies the data above. The first 4.9 control finished through the same menu controls after an orchestration interruption. Its measurement files were intact.</p>
+<h2 id="responsiveness-at-the-same-save">Responsiveness at the same save</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Profile</th>
+<th style="text-align: right;">Rendered FPS</th>
+<th style="text-align: right;">DP-2 changes/s</th>
+<th style="text-align: right;">Median response</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FSR 4.1.2 Quality</td>
+<td style="text-align: right;">96.33</td>
+<td style="text-align: right;">96.30</td>
+<td style="text-align: right;">50.34 ms</td>
+</tr>
+<tr>
+<td>Quality plus neural rendering</td>
+<td style="text-align: right;">76.77</td>
+<td style="text-align: right;">76.79</td>
+<td style="text-align: right;">64.29 ms</td>
+</tr>
+<tr>
+<td>Installed Quality, neural rendering and 3×</td>
+<td style="text-align: right;">69.10</td>
+<td style="text-align: right;">70.19</td>
+<td style="text-align: right;">85.98 ms</td>
+</tr>
+<tr>
+<td>Installed relaunch</td>
+<td style="text-align: right;">69.04</td>
+<td style="text-align: right;">69.35</td>
+<td style="text-align: right;">80.35 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p>For this scene the neural pass without frame generation was the more responsive high-fidelity option. Static 3× remains the selected profile for the simultaneous rendering test. The software probe excludes physical mouse and panel delays. These comparisons use 20 accepted camera inputs per row and are sensitive to frame timing. <a href="../data/enabler/response.csv">Inspect the individual samples</a>.</p>
+<h2 id="where-the-optical-flow-speedup-appears">Where the optical-flow speedup appears</h2>
+<p>The optical-flow timing tests used identical settings, including the default antighosting flags, in a disposable game copy. Only the headless provider changed between those two runs. A temporary Vulkan layer timed a matching sequence of 21 dispatches inside a single command buffer. It started at the optical-flow input pyramid and ended after the seventh level. The provider shader identities were matched locally to VKD3D compute labels. Both builds used the same grid dimensions in the same order. This bounds a specific section of GPU work, including intervening barriers. It does not measure all Enabler work or the full cost of a generated frame.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Camera action</th>
+<th style="text-align: right;">4.9 median</th>
+<th style="text-align: right;">4.11 median</th>
+<th style="text-align: right;">Time saved</th>
+<th style="text-align: right;">Samples, old / new</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stationary</td>
+<td style="text-align: right;">0.17748 ms</td>
+<td style="text-align: right;">0.11648 ms</td>
+<td style="text-align: right;">34.4%</td>
+<td style="text-align: right;">958 / 957</td>
+</tr>
+<tr>
+<td>Alternating pan</td>
+<td style="text-align: right;">0.17848 ms</td>
+<td style="text-align: right;">0.12888 ms</td>
+<td style="text-align: right;">27.8%</td>
+<td style="text-align: right;">348 / 347</td>
+</tr>
+<tr>
+<td>Continuous turn</td>
+<td style="text-align: right;">0.17852 ms</td>
+<td style="text-align: right;">0.12814 ms</td>
+<td style="text-align: right;">28.2%</td>
+<td style="text-align: right;">325 / 324</td>
+</tr>
+</tbody>
+</table></div>
+<p>The stationary sequence took 1.52 times as long on 4.9. During motion the ratio was about 1.39. Each version had one isolated timing run. Multiple samples within one run do not establish performance in other scenes or on other GPUs. <a href="../data/enabler/flow.csv">Download the per-interval timings</a> and <a href="../data/enabler/flow.json">the dispatch dimensions</a>.</p>
+<h2 id="ghostbuster-motion-and-overdrive">GhostBuster, motion and Overdrive</h2>
+<p>The headless path reported GB 3.7 even at its default settings. Explicitly enabling antighosting changed the observed set of Enabler compute shaders from 21 to 25 during a pan. This is evidence that the flag changed execution. It cannot quantify how much ghosting it removed. The 4.11 default trial rendered 68.86 FPS. The saved profile keeps antighosting enabled.</p>
+<p>In a separate image test with the retained flags, every one of 320 consecutive 1536 × 16 strips captured before compositing had a different hash. Motion shifted left 3 pixels on 316 transitions and 4 pixels on 3 transitions. That interval contained 212 top-level structure builds, 106 ray calls and 107 neural evaluations. The local motion rules out repeated identical pictures in this region. The readback perturbs timing and was excluded from the performance results.</p>
+<p>The new low-latency mode could not be confirmed through this host. The first test requested <code>OverdriveMode=3</code> in the executable directory. The two follow-ups tried the textual <code>Overdrive=latency</code> request alongside the numeric key there, then the numeric setting in the module directory. The two instrumented attempts showed the same 21 Enabler shader identities as the default and no matches among eight warp-specific candidates. The latency trial rendered 68.84 FPS and had an 86.46 ms response median. A missing label cannot prove every possible implementation inactive. No warp setting or second loader was installed.</p>
+<p>The release notes also describe camera matrix, HUD, NVAPI and CPU changes. The observations here cover this GPU, the headless route and this game. No isolated CPU or NVAPI improvement was established.</p>
+<h2 id="reproduce-and-inspect">Reproduce and inspect</h2>
+<p>Use the <a href="../runbook/">runbook</a> and <a href="../sources/">component hashes</a> to identify private inputs. F5 is the game quicksave. F6 toggles neural rendering. F7 requests the screenshot pair and can change placement temporarily. End opens NR Control. Insert opens OptiScaler. Check the Status and Diagnostics tabs after comparison.</p>
+<p>The <a href="../data/enabler/matrix.csv">new matrix</a>, <a href="../data/enabler/segments.csv">gameplay intervals</a>, <a href="../data/enabler/probes.json">motion evidence</a> and <a href="../data-guide/">method notes</a> accompany the report. Run <code>python3 scripts/replay.py</code> from a checkout to recalculate the measurements without the game.</p>
+</article>
+<aside class="toc"><h2>On this page</h2><div class="toc">
+<ul>
+<li><a href="#what-changed-in-the-game">What changed in the game</a></li>
+<li><a href="#the-two-installed-launches">The two installed launches</a></li>
+<li><a href="#why-keep-the-neural-pass-before-fsr4">Why keep the neural pass before FSR4?</a></li>
+<li><a href="#matched-comparisons">Matched comparisons</a></li>
+<li><a href="#responsiveness-at-the-same-save">Responsiveness at the same save</a></li>
+<li><a href="#where-the-optical-flow-speedup-appears">Where the optical-flow speedup appears</a></li>
+<li><a href="#ghostbuster-motion-and-overdrive">GhostBuster, motion and Overdrive</a></li>
+<li><a href="#reproduce-and-inspect">Reproduce and inspect</a></li>
+</ul>
+</div>
+<a href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/blob/main/ENABLER.md">Read on GitHub ↗</a></aside>
+<section id="reading"><h2>Project guides</h2><div class="guides"><a href="../enabler/"><strong>DLSS Enabler 4.11 <span aria-hidden="true">↗</span></strong><span>What changed with GhostBuster 3.7 and how the two builds compare.</span></a><a href="../report/"><strong>Technical report <span aria-hidden="true">↗</span></strong><span>How the processing order and frame rates were verified.</span></a><a href="../runbook/"><strong>Setup and rollback <span aria-hidden="true">↗</span></strong><span>Stage private inputs, preview the changes and verify the install.</span></a><a href="../data-guide/"><strong>Data and methods <span aria-hidden="true">↗</span></strong><span>Download observations and reproduce the numbers.</span></a><a href="../journal/"><strong>Test journal <span aria-hidden="true">↗</span></strong><span>Follow the seven controls and two pacing experiments.</span></a><a href="../troubleshooting/"><strong>Troubleshooting <span aria-hidden="true">↗</span></strong><span>Check misleading counters, missing modes and failed stages.</span></a><a href="../adaptation/"><strong>Adaptation guide <span aria-hidden="true">↗</span></strong><span>What carried over from Cyberpunk and what changed for UE5.</span></a><a href="../sources/"><strong>Component references <span aria-hidden="true">↗</span></strong><span>Upstream projects, file hashes and attribution.</span></a></div></section>
+</main>
+<footer class="wrap">
+<div><a href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux">gprocunier / GitHub</a><a href="../sources/">Third-party notes</a><a href="../data-guide/">Data guide</a><a href="#top">Back to top ↑</a></div>
+<p>The Outer Worlds 2 © Microsoft Corporation. This independent Linux graphics report was created under Microsoft's <a href="https://www.xbox.com/en-US/developers/rules">Game Content Usage Rules</a> using assets from The Outer Worlds 2. Microsoft does not endorse this report and has no affiliation with it.</p>
+</footer>
+</body>
+</html>

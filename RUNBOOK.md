@@ -43,12 +43,14 @@ The helper also journals the exact game settings before and after deployment. Le
 
 ## 3. Prepare a private kit
 
-Use the [component references and hashes](THIRD_PARTY.md). The procedure requires Bash, GNU coreutils, tar, unzip and Python 3.11+. Obtain the Linux Vulkan hotfix package, OptiPatcher ASI and the pinned Enabler ZIP from sources you trust. Supply your own valid `nvngx_dlssnr.dll` 310.9.16 or its ZIP. Keep all four outside the repository. Adjust the four input paths as required.
+Use the [component references and hashes](THIRD_PARTY.md). The procedure requires Bash, GNU coreutils, tar, unzip and Python 3.11+. Obtain the Linux Vulkan hotfix package, OptiPatcher ASI and the pinned Enabler ZIP from sources you trust. Supply your own valid `nvngx_dlssnr.dll` 310.9.16 or its ZIP. Keep all four outside the repository. Adjust the four input paths as required. The tested 4.11.0.25 TRUNK archive was supplied privately. The DLL was unsigned. Inspect its origin before use. This repository does not host it.
+
+The helper also accepts the earlier 4.9.0.15 stable kit. For that profile, use the [stable ZIP and payload hashes](THIRD_PARTY.md) in the two Enabler checks below. Both versions reserve F5 for quicksave and use F7 for the NR screenshot pair. The stable version keeps the original Enabler dispatch defaults.
 
 ```bash
 NR="$HOME/Downloads/DLSSNR-AMD-Vulkan-Linux-0.1.1-alpha-hotfix-x86_64.tar.gz"
 PATCH="$HOME/Downloads/OptiPatcher.asi"
-FG="$HOME/Downloads/DLSS.Enabler.4.9.0.STABLE.zip"
+FG="$HOME/Downloads/DLSS Enabler 4.11.0.25 TRUNK.zip"
 MODEL="$HOME/Downloads/nvngx_dlssnr.dll"
 
 check_tow2_digest() {
@@ -56,11 +58,11 @@ check_tow2_digest() {
 }
 check_tow2_digest d68af89d679b77299e7554256717c7a66b256a7e439983c9b2631f5022764b13 "$NR"
 check_tow2_digest c8fc02b5d0a43cb1c7701d207127b8d303d802b8a3e0c0b4e8e12158233dbd90 "$PATCH"
-check_tow2_digest 6ff1ff8fab240557cbee48a7ae67e08264d42b435b3b0bd24bcdea9903ade9f7 "$FG"
+check_tow2_digest 8e12fb533a2990a1d3ab83a06d74a4566d8e2da020602f9c6c3f9c7570918101 "$FG"
 tar -xzf "$NR" -C "$WORK/package"
 cp "$PATCH" "$WORK/kit/OptiPatcher.asi"
 unzip -p "$FG" version.dll > "$WORK/kit/version.dll"
-check_tow2_digest f131734e9bf1fd191a9f60fad54231cd88e45ada3c957bd02c8763f8e9ad4440 "$WORK/kit/version.dll"
+check_tow2_digest 1ba81a0922e11629217ce04caaca62d9148e84a8615d2d861dfb95c3fa623dfe "$WORK/kit/version.dll"
 (
     cd "$WORK/package"
     TMPDIR="$WORK" bash install.sh "$WORK/kit/staged-nr" optiscaler \
@@ -79,6 +81,8 @@ scripts/tow2 status --steamapps "$APPS"
 scripts/tow2 install --steamapps "$APPS" --kit "$WORK/kit"
 ```
 
+For an existing deployment, `install` verifies the active version. To change versions with this helper, first verify that both kits are available and that the original deployment belongs to this helper. Use the rollback instructions below, then preview the new installation. An older journal that predates the F7 remap remains verifiable and reversible. Other deployment tools keep their own journals.
+
 The preview checks the combined hashes of all 1,135 managed files after applying [OptiScaler settings](config/optiscaler.ini) and [NR settings](config/dlssnr-amd.ini). It checks collisions and shows the changes to [game settings](config/game.ini). The reference system changed seven values. Other baselines can differ. These are partial INI sections and must be merged into matching templates. Do not overwrite a full settings file with a snippet.
 
 If the preview matches your intended setup and the backup is verified, apply it with the game closed.
@@ -93,8 +97,8 @@ Keep the journal path printed by the helper. It lives under `$XDG_STATE_HOME/tow
 ## 5. Validate in gameplay
 
 1. Launch through Steam. Check 2560 × 1440, Very High, hardware RT on, ray-traced shadows off, motion blur 0%, DLSS Quality and DLSS-G 3×. The DLSS selections supply the inputs for the modded path. Keep the game's separate FSR frame interpolation disabled.
-2. Load a save. Use Insert for [OptiScaler](docs/images/optiscaler.webp). Check FSR 4.1.2, FP8 active, preset 1, 1705 × 960 to 2560 × 1440, Enabler on and 3×. Use End for [NR Control](docs/images/control.webp). Confirm the optimized FP8 network, Quality, RenoDX and placement before the upscaler.
-3. Inspect Status and Diagnostics over time. Check one pass, actual input size and an increasing count of completed evaluations. Compare the same view with F6 off and on. F5 can temporarily change placement.
+2. Load a save. Use Insert for [OptiScaler](docs/images/trunk-host.webp). Check FSR 4.1.2, FP8 active, preset 1, 1705 × 960 to 2560 × 1440, Enabler on and 3×. For TRUNK, check DE 4.11.0.25, GB 3.7 and raw flags `10100000` in hexadecimal. Antighosting is enabled. The debug overlays and Overdrive warp are off. Use End for [NR Control](docs/images/control.webp). Confirm the optimized FP8 network, Quality, RenoDX and placement before the upscaler.
+3. Inspect Status and Diagnostics over time. Check one pass, actual input size and an increasing count of completed evaluations. Compare the same view with F6 off and on. F5 remains quicksave. F7 captures an NR off/on pair and may temporarily change placement. The original December 19 recording used F5 for that pair. Check Status again after taking paired screenshots.
 4. Exercise the camera, HUD, dialogue, save reload, menu return, clean exit and relaunch. Use a separate prefix and a copied save for controlled tests. The [data guide](DATA.md) explains the counters and the [adaptation guide](ADAPTATION.md) covers controls. Verifying the files cannot confirm live performance.
 5. If a check fails, consult [troubleshooting](TROUBLESHOOTING.md). Limit each failed stage to two evidence-based changes. Restore that stage if both fail.
 

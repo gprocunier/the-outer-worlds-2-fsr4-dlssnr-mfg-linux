@@ -7,7 +7,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "config"
 GE = "/Script/Arkansas.IndianaGameUserSettings"
-ENABLER_HASH = "f131734e9bf1fd191a9f60fad54231cd88e45ada3c957bd02c8763f8e9ad4440"
+ENABLERS = {
+    "1ba81a0922e11629217ce04caaca62d9148e84a8615d2d861dfb95c3fa623dfe": "4.11.0.25",
+    "f131734e9bf1fd191a9f60fad54231cd88e45ada3c957bd02c8763f8e9ad4440": "4.9.0.15",
+}
+PAYLOADS = {
+    "4.11.0.25": "94fb06b4f1439f772fb412c93d9bb3519dd0aa2180b246270d850880a9654f56",
+    "4.9.0.15": "052b187b8d7f406c68056388fb0203d0580165b3bc98705b21c42df8ec800bde",
+}
+# The original public build used the packaged F5 capture key. Keep its journal reversible.
+ORIGINAL = "9f698e1316f86874e664a2475f3fd6cb86ac05e9464a6b357ebfa6cf2e8af1f9"
+PROVIDER = "OptiScaler/dlss-enabler-headless.dll"
 PATCHER_HASH = "c8fc02b5d0a43cb1c7701d207127b8d303d802b8a3e0c0b4e8e12158233dbd90"
 MODEL_HASH = "af5190597f1b5765d19b5d5881e23d3727ba0e0e2a0217d84778d90b932ac4f4"
 
@@ -92,6 +102,15 @@ def changed_settings(before, after):
             yield section, key, value
 
 
+def opti_options(version):
+    if version not in PAYLOADS:
+        raise ValueError("Unsupported Enabler version")
+    settings = read_options("optiscaler")
+    if version == "4.9.0.15":
+        del settings["NvngxFG"]
+    return settings
+
+
 def payload(kit):
     """Build the tested Win64 layout in memory from private, operator-supplied inputs."""
     stage = kit / "staged-nr"
@@ -106,7 +125,8 @@ def payload(kit):
     for path in required:
         if path.resolve() != path or not path.is_file():
             raise ValueError(f"Missing or linked input {path}")
-    if sha(kit / "version.dll") != ENABLER_HASH or sha(kit / "OptiPatcher.asi") != PATCHER_HASH:
+    version = ENABLERS.get(sha(kit / "version.dll"))
+    if version is None or sha(kit / "OptiPatcher.asi") != PATCHER_HASH:
         raise ValueError("Unexpected Enabler or OptiPatcher release")
     paths = {}
     for folder in ("OptiScaler", "dlssnr-amd"):
@@ -124,8 +144,8 @@ def payload(kit):
     paths["dxgi.dll"] = stage / "dxgi.dll"
     paths["vulkan-1.dll"] = stage / "vulkan-1.dll"
     paths["OptiScaler/plugins/OptiPatcher.asi"] = kit / "OptiPatcher.asi"
-    paths["OptiScaler/dlss-enabler-headless.dll"] = kit / "version.dll"
-    paths["OptiScaler.ini"] = patch((stage / "OptiScaler.ini").read_bytes(), read_options("optiscaler"))
+    paths[PROVIDER] = kit / "version.dll"
+    paths["OptiScaler.ini"] = patch((stage / "OptiScaler.ini").read_bytes(), opti_options(version))
     config = patch((stage / "dlssnr-amd.ini").read_bytes(), read_options("dlssnr-amd"), nr=True)
     paths["dlssnr-amd.ini"] = config
     paths["dlssnr-amd/dlssnr-amd.default.ini"] = config

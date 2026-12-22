@@ -87,11 +87,14 @@ def derive(present, neural, display, gpu):
     return result
 
 
-def replay():
-    series = [samples(name) for name in ("presents", "neural", "display", "gpu")]
-    recorded = [*rows("matrix"), *rows("segments")]
+def replay(prefix="", expected_count=28):
+    series = [samples(prefix + name) for name in ("presents", "neural", "display", "gpu")]
+    recorded = [*rows(prefix + "matrix"), *rows(prefix + "segments")]
     expected = {f"{r['run']}.{r['segment']}" for r in recorded}
-    check(len(expected) == len(recorded) == 28 and set(series[0]) == expected, "Incomplete capture set")
+    check(
+        len(expected) == len(recorded) == expected_count and set(series[0]) == expected,
+        "Incomplete capture set",
+    )
     check(all(set(g) <= expected for g in series), "Unexpected samples")
     for row in recorded:
         key = f"{row['run']}.{row['segment']}"
@@ -131,11 +134,89 @@ def supplemental():
         check(len(times) == count and isclose(st.median(times), expected), f"{name} response changed")
 
 
-if __name__ == "__main__":
-    for key, m in replay():
-        print(
-            f"{key:24} {m['render_fps']:6.2f} render FPS   {m['presents_per_s']:6.2f} presents/s   "
-            f"{m['ratio']:.3f}×"
+def check_enabler():
+    """Check the matched second dataset and the independent optical-flow timings."""
+    prefix = "enabler/"
+    report = json.loads((DATA / prefix / "checks.json").read_text())
+    observations = defaultdict(list)
+    controls = {row["run"] for row in rows(prefix + "matrix")}
+    check(len(controls) == 15 and controls == set(report), "Incomplete 4.11 report")
+    for row in rows(prefix + "response"):
+        valid = float(row["noise"]) < 1.5 and float(row["first_new_ms"]) < 250
+        check(valid == bool(int(row["accepted"])), "Inconsistent response filter")
+        if valid:
+            observations[row["run"]].append(float(row["first_new_ms"]))
+    hud = defaultdict(list)
+    for row in rows(prefix + "hud"):
+        red = float(row["red_fraction"])
+        check(0 <= red <= 1, "Invalid health-bar reading")
+        hud[row["run"]].append(red)
+    check(controls == set(hud) and set(observations) <= controls, "Missing or unmatched run")
+    for name, record in report.items():
+        times = observations.get(name, [])
+        if "response" in record:
+            expected = record["response"]
+            check(len(times) == expected["samples"], f"{name} input sample count")
+            check(st.median(times) == expected["median_ms"], f"{name} response median")
+            check(st.quantiles(times, n=10)[8] == expected["p90_ms"], f"{name} response p90")
+        values = hud[name]
+        check(
+            record["hud"] == {"count": len(values), "min": min(values), "median": st.median(values)},
+            f"{name} HUD",
         )
+    for name in ("trunk", "relaunch", "full", "repeat"):
+        r = report[name]
+        check(r["f6"]["off"] == 0 and r["f6"]["restored"] > 20, "F6 state")
+        check(r["dispatch_flags"] == "0x10100000" and r["version"] == "4.11.0.25", "Unexpected provider")
+    proof = json.loads((DATA / prefix / "probes.json").read_text())
+    motion = proof["gb"]["motion"]
+    displacements = list(rows(prefix + "motion"))
+    check(len(displacements) == motion["transitions"] == motion["unique_sha256"] - 1 == 319, "Motion count")
+    check(Counter(r["shift_px"] for r in displacements) == motion["shift_counts_px"], "Motion changed")
+    for col, ref in (
+        ("static_mae", "median_zero_shift_green_mae"),
+        ("aligned_mae", "median_aligned_green_mae"),
+    ):
+        check(st.median(float(r[col]) for r in displacements) == motion[ref], "Mismatch in strip error")
+    completions = defaultdict(set)
+    for row in rows(prefix + "xpresent"):
+        if not int(row["skipped"]):
+            completions[row["sample"]].add(int(row["counter"]))
+    for name, expected in (("baseline", 1556), ("trunk", 4113), ("relaunch", 4123)):
+        check(len(completions[name + ".stable"]) == expected, f"{name} completion counters")
+    flow = json.loads((DATA / prefix / "flow.json").read_text())
+    timings = defaultdict(list)
+    for row in rows(prefix + "flow"):
+        values = timings[(row["version"], row["segment"])]
+        check(int(row["n"]) == len(values) and int(row["elapsed_ns"]) > 0, "Invalid GPU timing")
+        values.append(int(row["elapsed_ns"]))
+    check(len(timings) == 6 and len(flow["dispatch_shapes"]) == 21, "Missing flow segments")
+    for (version, segment), values in timings.items():
+        expected = flow["versions"][version][segment]
+        check(
+            [len(values), st.median(values), st.quantiles(values, n=100)[94]] == expected,
+            "Optical-flow mismatch",
+        )
+    for segment in ("stationary", "pan", "turn"):
+        before, after = [st.median(timings[(v, segment)]) / 1e6 for v in ("4.9.0.15", "4.11.0.25")]
+        yield segment, before, after
+
+
+def main():
+    for name, prefix, count in (("December 19", "", 28), ("December 22", "enabler/", 33)):
+        print(name)
+        for key, m in replay(prefix, count):
+            print(
+                f"{key:24} {m['render_fps']:6.2f} render FPS   {m['presents_per_s']:6.2f} presents/s   "
+                f"{m['ratio']:.3f}×"
+            )
     supplemental()
-    print("All 28 intervals matched. Motion, HUD and camera response summaries matched.")
+    for segment, before, after in check_enabler():
+        print(
+            f"Optical flow {segment:11}  {before:.5f} → {after:.5f} ms  ({100 * (after / before - 1):+.1f}%)"
+        )
+    print("All 61 intervals matched. Optical flow, motion, HUD and camera responses matched.")
+
+
+if __name__ == "__main__":
+    main()

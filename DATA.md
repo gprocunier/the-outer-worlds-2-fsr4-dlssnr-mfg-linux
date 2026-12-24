@@ -2,6 +2,23 @@
 
 Run `python3 scripts/replay.py` from the repository root with Python 3.11 or newer. The [replay script](scripts/replay.py) checks 94 intervals across the three dates, the optical-flow and interpolation timings, strip displacements, HUD coverage and camera response medians. It reads only the files published here.
 
+## Repeating the test and tracing a launch
+
+The [portable benchmark prompt](BENCHMARK.md) explains how to select a different game, calibrate a scene and publish a new report. The [example route](docs/benchmark/route-example.json) records the requested camera deltas. The four pan legs requested 5.32 seconds of delays. The [December 24 segments](docs/data/trunk26/segments.csv) give measured elapsed time, which includes input and scheduling overhead.
+
+The [versioned Enabler logs](ENABLER_LOGS.md) preserve startup messages from 33 gameplay launches and 19 other attempts. Join by date, build and run, since aliases such as `trunk` recur across dates. The [CSV index](docs/data/enabler-logs/index.csv) lists the exact dataset and key. The [log verifier](scripts/enabler_logs.py) checks the redacted records and versions separately from numerical replay. Raw application logs and private identities stay off GitHub.
+
+## What the camera script actually did
+
+The [leg timings CSV](docs/data/route-legs.csv) contains 201 commands across 63 movement intervals. Join by UTC date, run alias and segment. Forty gameplay pans correspond to the published pan rows. Six isolated GPU timing launches each contributed a pan and a turn. Eleven motion probes each contributed a forward sweep. Diagnostic aliases match the [log index](docs/data/enabler-logs/index.csv). No desktop input or wall-clock times appear in the export.
+
+- Each row records one group of relative input updates. `dx` and `dy` are requested counts per update. `updates` is the requested repeat count and `delay_ms` is the requested pause per update.
+- `command_ns` measures time from the segment start marker to the group command. `next_marker_ns` locates the next command or the segment end. The last value divided by a billion gives the measured interval in seconds. The first command can begin after zero. The logs did not record the delivery time of every individual update or the realized camera angle.
+- The reference script slept after each relative movement. Its overhead varied with the workload. For example, the December 24 gameplay pans took 5.673 to 7.958 seconds for 5.32 seconds of requested delays. Check actual motion before comparing profiles. For the .25 and .26 comparison the mean gameplay duration differed by 1.07%, while the GPU probe pan differed by 0.05%.
+- For a new run, calibrate travel with landmark captures and publish both requested and measured timing. Prefer an absolute schedule with bounded lateness. Reject a missed route or timing tolerance under the same rule for every build.
+
+The numerical replay checks each command against the reference recipe and every gameplay pan duration against its exported segment. It recomputes the differences between builds without modifying the original performance data.
+
 ## December 24 update
 
 The [4.11.0.26 report](TRUNK26.md) compares the new DLL with 4.11.0.25 on the same day. The first four complete measurements were .25, .26, .26, .25. In the data these runs are `control`, `full`, `repeat` and `controlrepeat`. The two runs using the installed files have their own rows, `trunk` and `relaunch`. All rates for a paired comparison give the two runs on each build equal weight. For the response distribution we also report pooled readings. A single run contains correlated observations, so sample counts do not represent independent launches.

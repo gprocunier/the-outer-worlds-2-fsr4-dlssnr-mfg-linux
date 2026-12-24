@@ -1,5 +1,7 @@
 # The Outer Worlds 2 · Graphics validation on Linux
 
+[Installed 4.9.0.15 log](docs/data/enabler-logs/4.9.0.15/2026-12-19/installed/dlss-enabler.log) · [Relaunch log](docs/data/enabler-logs/4.9.0.15/2026-12-19/relaunch/dlss-enabler.log) · [All redacted logs](ENABLER_LOGS.md)
+
 **December 24 update** · [Read the 4.11.0.26 measurements](TRUNK26.md) for the latest comparison and GPU timings.
 
 **December 22 UTC update.** The [4.11 comparison](ENABLER.md) covers the previous installed profile. The December 19 results below preserve the original 4.9 validation.

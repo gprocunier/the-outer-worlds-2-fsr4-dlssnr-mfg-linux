@@ -1,8 +1,10 @@
 # DLSS Enabler 4.11.0.26 on the RX 9070 XT
 
+[Installed 4.11.0.26 log](docs/data/enabler-logs/4.11.0.26/2026-12-24/trunk/dlss-enabler.log) · [Relaunch log](docs/data/enabler-logs/4.11.0.26/2026-12-24/relaunch/dlss-enabler.log) · [All redacted logs](ENABLER_LOGS.md)
+
 **24 December 2026 UTC · The Outer Worlds 2 · 2560 × 1440 · 143.91 Hz**
 
-The update reduced interpolation time by **21.3% during camera movement**. That saved about **0.21 ms** in a frame that took roughly 15 ms to render. In the game, the camera pan went from **66.09 to 66.87 rendered FPS**. Stationary performance was effectively unchanged. Neither camera response nor display delivery showed a clear benefit.
+The update reduced interpolation time by **21.3% during camera movement**. That saved about **0.21 ms** in a frame that took roughly 15 ms to render. In the game, the camera pan went from **66.09 to 66.87 rendered FPS**. Stationary performance was effectively unchanged. The scripted pans differed slightly in duration, which limits the gameplay comparison. Neither camera response nor display delivery showed a clear benefit.
 
 The comparison uses the previous installed build, 4.11.0.25 TRUNK. The supplied release notes describe gains relative to 4.10.2. These measurements isolate the newer change from .25 to .26. They cannot test the claim against 4.10.2 or establish a speedup for other games.
 
@@ -25,6 +27,7 @@ The order was .25, .26, .26, .25. Each fresh process loaded the same copied save
 | --- | ---: | ---: |
 | Stationary rendered FPS | 68.84 | 68.96 |
 | Pan rendered FPS | 66.09 | 66.87 |
+| Pan duration, s | 5.749 | 5.687 |
 | Pan FPS in each run | 66.10, 66.08 | 66.84, 66.89 |
 | Stationary Vulkan presents/s | 206.56 | 206.89 |
 | Stationary DP-2 framebuffer changes/s | 69.90 | 70.16 |
@@ -34,11 +37,15 @@ The order was .25, .26, .26, .25. Each fresh process loaded the same copied save
 | Peak whole-device VRAM, GiB | 9.21 | 9.25 |
 | Camera response median by run, ms | 85.56, 76.36 | 85.79, 75.92 |
 
-The stationary mean rose by 0.18%, less than the spread between the .25 runs. Panning gained 1.17% and both .26 passes were faster. Two runs per build in one interior give limited evidence about other scenes. The camera response probe measured the time from injected input to a changed XWayland image. The first pair differed by +0.24 ms and the second by −0.44 ms. Pooling 37 accepted inputs per version gives medians of 76.42 and 85.33 ms. Two .25 readings were unusually short at 3.75 and 4.32 ms. Excluding both gives 76.43 ms. These results are sensitive to which frame is sampled and exclude physical input and panel delay.
+The stationary mean rose by 0.18%, less than the spread between the .25 runs. The measured pan rate was 1.17% higher on .26. Both .26 passes had higher FPS than either .25 pass. Two runs per build in one interior give limited evidence about other scenes.
+
+**The pan duration also changed.** The [recorded leg times](docs/data/route-legs.csv) show that the same 380 requested inputs took 5.749 seconds on .25 and 5.687 seconds on .26, a 1.07% reduction. Both .25 runs covered 379 inferred render intervals. The .26 runs covered 380 and 379. The script waited after each input and its overhead varied. The rate difference is descriptive. We cannot separate a version effect from changes in the delivered camera motion with this comparison alone.
+
+The camera response probe measured the time from injected input to a changed XWayland image. The first pair differed by +0.24 ms and the second by −0.44 ms. Pooling 37 accepted inputs per version gives medians of 76.42 and 85.33 ms. Two .25 readings were unusually short at 3.75 and 4.32 ms. Excluding both gives 76.43 ms. These results are sensitive to which frame is sampled and exclude physical input and panel delay.
 
 ## Where the GPU time went
 
-In four more launches, a diagnostic Vulkan layer timed three compute sequences per game frame. The 21 optical-flow dispatches retained their dimensions and order. The two interpolation sequences went from 19 + 16 labeled dispatches to 16 + 13. Each table entry averages two independent run medians. The interpolation medians use the sum of the two intervals for each rendered frame.
+In four more launches, a diagnostic Vulkan layer timed three compute sequences per game frame. In this separate test the mean pan durations were 5.420 and 5.418 seconds. Continuous turns took 4.943 and 4.942 seconds. The two builds differed in mean duration by less than 0.06% for both movements. The 21 optical-flow dispatches retained their dimensions and order. The two interpolation sequences went from 19 + 16 labeled dispatches to 16 + 13. Each table entry averages two independent run medians. The interpolation medians use the sum of the two intervals for each rendered frame.
 
 | GPU work | .25, ms | .26, ms | Change |
 | --- | ---: | ---: | ---: |

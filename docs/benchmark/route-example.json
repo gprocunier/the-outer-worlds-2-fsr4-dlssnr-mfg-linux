@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "status": "reference-only",
+  "scope": "A starting recipe for an offline first-person camera. Calibrate every game and input device.",
+  "reference": "The Outer Worlds 2, Incognito, 2560 x 1440, December 24",
+  "scene": {
+    "alias": null,
+    "reset_steps": [],
+    "expected_state": "unpaused gameplay",
+    "landmarks_normalized_xywh": [],
+    "hud_region_normalized_xywh": null,
+    "pilot_reloads": 3,
+    "max_axis_drift_fraction_example": 0.005,
+    "max_travel_error_fraction_example": 0.02,
+    "max_duration_error_fraction": null,
+    "warmup_seconds": null
+  },
+  "camera": {
+    "backend": null,
+    "units": "relative input counts",
+    "sensitivity": null,
+    "acceleration": null,
+    "field_of_view_degrees": null,
+    "endpoint_landmarks": [],
+    "abort_key": null
+  },
+  "segments": [
+    {"id": "stable", "study": "gameplay", "duration_ms": 30000, "action": "hold"},
+    {
+      "id": "pan",
+      "study": "gameplay",
+      "action": "relative",
+      "legs": [
+        {"to": "right", "dx": 5, "dy": 0, "steps": 95, "delay_ms": 14},
+        {"to": "center", "dx": -5, "dy": 0, "steps": 95, "delay_ms": 14},
+        {"to": "left", "dx": -5, "dy": 0, "steps": 95, "delay_ms": 14},
+        {"to": "center", "dx": 5, "dy": 0, "steps": 95, "delay_ms": 14}
+      ]
+    },
+    {
+      "id": "turn",
+      "study": "diagnostic only",
+      "action": "relative",
+      "legs": [{"to": "sweep end", "dx": 4, "dy": 0, "steps": 440, "delay_ms": 11}]
+    }
+  ],
+  "reset": "Mark the measured end before returning. Check the landmarks again or reload.",
+  "timing": "Each step includes one requested delay. Record actual monotonic times separately. Never use these nominal times as measured durations."
+}

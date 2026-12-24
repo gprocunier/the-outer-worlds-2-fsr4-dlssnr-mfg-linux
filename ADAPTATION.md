@@ -12,6 +12,8 @@ Start with the [Cyberpunk 2077 implementation](https://github.com/gprocunier/cyb
 | Neural stage | Outside the earlier test | Vulkan ASI before reconstruction |
 | Evidence | Built-in benchmark and lifecycle | Fixed save, GPU queries, motion and display probes |
 
+For a new title, start with the [portable benchmark prompt](BENCHMARK.md) and [example route](docs/benchmark/route-example.json). The [versioned startup logs](ENABLER_LOGS.md) illustrate how to link a launch to its results without publishing the player's private paths.
+
 ## Establish ownership first
 
 Identify the Steam build and library, shipping executable, actual Proton tool, renderer, upscaler input, supported FG modes, game configuration path and every existing proxy. Back up prefix and saves separately. Review launcher options before assuming a DLL override is needed. Use the same source files and hardware for the control and the candidate.

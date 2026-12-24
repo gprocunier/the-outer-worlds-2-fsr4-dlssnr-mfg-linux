@@ -8,6 +8,7 @@ from html.parser import HTMLParser
 from urllib.parse import urlsplit
 
 from build_site import DOCS, PAIRS, ROOT, output
+from enabler_logs import ARCHIVE, BUILDS, read_archive
 from replay import check_enabler, check_trunk26, replay, rows, supplemental
 
 
@@ -107,11 +108,15 @@ class SiteTests(unittest.TestCase):
                     self.assertEqual(len(line), len(fields))
                     self.assertRegex(line[0], r"^[a-z]+\.[a-z]+$")
                     self.assertTrue(all(cell.isdecimal() for cell in line[1:]))
+        accepted_text = {ARCHIVE / r["path"] for r in read_archive()}
+        accepted_text.update(ARCHIVE / version / "all.txt" for version in BUILDS)
+        accepted_text.add(DOCS / "benchmark/prompt.txt")
         for f in DOCS.rglob("*"):
             self.assertFalse(f.is_symlink())
             if f.is_file():
                 self.assertTrue(
-                    f.name == ".nojekyll"
+                    f in accepted_text
+                    or f.name == ".nojekyll"
                     or f.suffix in {".webp", ".csv", ".json", ".css", ".js", ".svg", ".html"}
                 )
                 if f.suffix != ".webp":

@@ -20,14 +20,15 @@
 <a class="skip" href="#main">Skip to content</a>
 <nav aria-label="Report navigation"><div class="wrap top">
 <a class="brand" href="../"><img src="../assets/mark.svg" alt="" width="30" height="30"> Linux graphics</a>
-<div class="links"><a href="../">Overview</a><a href="../report/">Report</a><a href="../runbook/">Runbook</a><a href="../data-guide/">Data</a><a href="#reading">All guides</a></div>
+<div class="links"><a href="../">Overview</a><a href="../benchmark/">Benchmark</a><a href="../enabler-logs/">Logs</a><a href="../runbook/">Runbook</a><a href="../data-guide/">Data</a><a href="#reading">All guides</a></div>
 <a class="repo" href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux">GitHub <span aria-hidden="true">↗</span></a>
 </div></nav>
 <main id="main" class="wrap reading">
 <article><p class="eyebrow"><a href="../">The Outer Worlds 2</a> &nbsp; / &nbsp; 4.11.0.26 benchmark</p>
 <h1>DLSS Enabler 4.11.0.26 on the RX 9070 XT</h1>
+<p><a href="../data/enabler-logs/4.11.0.26/2026-12-24/trunk/dlss-enabler.log">Installed 4.11.0.26 log</a> · <a href="../data/enabler-logs/4.11.0.26/2026-12-24/relaunch/dlss-enabler.log">Relaunch log</a> · <a href="../enabler-logs/">All redacted logs</a></p>
 <p><strong>24 December 2026 UTC · The Outer Worlds 2 · 2560 × 1440 · 143.91 Hz</strong></p>
-<p>The update reduced interpolation time by <strong>21.3% during camera movement</strong>. That saved about <strong>0.21 ms</strong> in a frame that took roughly 15 ms to render. In the game, the camera pan went from <strong>66.09 to 66.87 rendered FPS</strong>. Stationary performance was effectively unchanged. Neither camera response nor display delivery showed a clear benefit.</p>
+<p>The update reduced interpolation time by <strong>21.3% during camera movement</strong>. That saved about <strong>0.21 ms</strong> in a frame that took roughly 15 ms to render. In the game, the camera pan went from <strong>66.09 to 66.87 rendered FPS</strong>. Stationary performance was effectively unchanged. The scripted pans differed slightly in duration, which limits the gameplay comparison. Neither camera response nor display delivery showed a clear benefit.</p>
 <p>The comparison uses the previous installed build, 4.11.0.25 TRUNK. The supplied release notes describe gains relative to 4.10.2. These measurements isolate the newer change from .25 to .26. They cannot test the claim against 4.10.2 or establish a speedup for other games.</p>
 <h2 id="what-changed-between-builds">What changed between builds</h2>
 <p>The tests used the same save aboard the Incognito on Steam build 27313734 with Side Effects Guaranteed mounted. Each run used Fedora 45 KDE Wayland, kernel 7.3.10, Mesa RADV 26.3.2, GE-Proton11-17, a Ryzen 9 9950X3D2, 96 GB DDR5 and the same 16 GiB RX 9070 XT. The gameplay comparisons kept all of the following byte-identical across the two versions.</p>
@@ -58,6 +59,11 @@
 <td>Pan rendered FPS</td>
 <td style="text-align: right;">66.09</td>
 <td style="text-align: right;">66.87</td>
+</tr>
+<tr>
+<td>Pan duration, s</td>
+<td style="text-align: right;">5.749</td>
+<td style="text-align: right;">5.687</td>
 </tr>
 <tr>
 <td>Pan FPS in each run</td>
@@ -101,9 +107,11 @@
 </tr>
 </tbody>
 </table></div>
-<p>The stationary mean rose by 0.18%, less than the spread between the .25 runs. Panning gained 1.17% and both .26 passes were faster. Two runs per build in one interior give limited evidence about other scenes. The camera response probe measured the time from injected input to a changed XWayland image. The first pair differed by +0.24 ms and the second by −0.44 ms. Pooling 37 accepted inputs per version gives medians of 76.42 and 85.33 ms. Two .25 readings were unusually short at 3.75 and 4.32 ms. Excluding both gives 76.43 ms. These results are sensitive to which frame is sampled and exclude physical input and panel delay.</p>
+<p>The stationary mean rose by 0.18%, less than the spread between the .25 runs. The measured pan rate was 1.17% higher on .26. Both .26 passes had higher FPS than either .25 pass. Two runs per build in one interior give limited evidence about other scenes.</p>
+<p><strong>The pan duration also changed.</strong> The <a href="../data/route-legs.csv">recorded leg times</a> show that the same 380 requested inputs took 5.749 seconds on .25 and 5.687 seconds on .26, a 1.07% reduction. Both .25 runs covered 379 inferred render intervals. The .26 runs covered 380 and 379. The script waited after each input and its overhead varied. The rate difference is descriptive. We cannot separate a version effect from changes in the delivered camera motion with this comparison alone.</p>
+<p>The camera response probe measured the time from injected input to a changed XWayland image. The first pair differed by +0.24 ms and the second by −0.44 ms. Pooling 37 accepted inputs per version gives medians of 76.42 and 85.33 ms. Two .25 readings were unusually short at 3.75 and 4.32 ms. Excluding both gives 76.43 ms. These results are sensitive to which frame is sampled and exclude physical input and panel delay.</p>
 <h2 id="where-the-gpu-time-went">Where the GPU time went</h2>
-<p>In four more launches, a diagnostic Vulkan layer timed three compute sequences per game frame. The 21 optical-flow dispatches retained their dimensions and order. The two interpolation sequences went from 19 + 16 labeled dispatches to 16 + 13. Each table entry averages two independent run medians. The interpolation medians use the sum of the two intervals for each rendered frame.</p>
+<p>In four more launches, a diagnostic Vulkan layer timed three compute sequences per game frame. In this separate test the mean pan durations were 5.420 and 5.418 seconds. Continuous turns took 4.943 and 4.942 seconds. The two builds differed in mean duration by less than 0.06% for both movements. The 21 optical-flow dispatches retained their dimensions and order. The two interpolation sequences went from 19 + 16 labeled dispatches to 16 + 13. Each table entry averages two independent run medians. The interpolation medians use the sum of the two intervals for each rendered frame.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
 <thead>
 <tr>
@@ -483,7 +491,7 @@
 </ul>
 </div>
 <a href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/blob/main/TRUNK26.md">Read on GitHub ↗</a></aside>
-<section id="reading"><h2>Project guides</h2><div class="guides"><a href="../trunk-26/"><strong>4.11.0.26 benchmark <span aria-hidden="true">↗</span></strong><span>Matched gameplay, interpolation timing, motion and delivery with the new build.</span></a><a href="../enabler/"><strong>4.11.0.25 benchmark <span aria-hidden="true">↗</span></strong><span>What changed with GhostBuster 3.7 and how the two builds compare.</span></a><a href="../report/"><strong>Technical report <span aria-hidden="true">↗</span></strong><span>How the processing order and frame rates were verified.</span></a><a href="../runbook/"><strong>Setup and rollback <span aria-hidden="true">↗</span></strong><span>Stage private inputs, preview the changes and verify the install.</span></a><a href="../data-guide/"><strong>Data and methods <span aria-hidden="true">↗</span></strong><span>Download observations and reproduce the numbers.</span></a><a href="../journal/"><strong>Test journal <span aria-hidden="true">↗</span></strong><span>Follow the seven controls and two pacing experiments.</span></a><a href="../troubleshooting/"><strong>Troubleshooting <span aria-hidden="true">↗</span></strong><span>Check misleading counters, missing modes and failed stages.</span></a><a href="../adaptation/"><strong>Adaptation guide <span aria-hidden="true">↗</span></strong><span>What carried over from Cyberpunk and what changed for UE5.</span></a><a href="../sources/"><strong>Component references <span aria-hidden="true">↗</span></strong><span>Upstream projects, file hashes and attribution.</span></a></div></section>
+<section id="reading"><h2>Project guides</h2><div class="guides"><a href="../benchmark/"><strong>Run your own benchmark <span aria-hidden="true">↗</span></strong><span>Customize a portable prompt, establish a saved scene and compare builds in another game.</span></a><a href="../enabler-logs/"><strong>DLSS Enabler logs <span aria-hidden="true">↗</span></strong><span>Inspect 52 redacted startup logs by version, date and measurement.</span></a><a href="../trunk-26/"><strong>4.11.0.26 benchmark <span aria-hidden="true">↗</span></strong><span>Matched gameplay, interpolation timing, motion and delivery with the new build.</span></a><a href="../enabler/"><strong>4.11.0.25 benchmark <span aria-hidden="true">↗</span></strong><span>What changed with GhostBuster 3.7 and how the two builds compare.</span></a><a href="../report/"><strong>Technical report <span aria-hidden="true">↗</span></strong><span>How the processing order and frame rates were verified.</span></a><a href="../runbook/"><strong>Setup and rollback <span aria-hidden="true">↗</span></strong><span>Stage private inputs, preview the changes and verify the install.</span></a><a href="../data-guide/"><strong>Data and methods <span aria-hidden="true">↗</span></strong><span>Download observations and reproduce the numbers.</span></a><a href="../journal/"><strong>Test journal <span aria-hidden="true">↗</span></strong><span>Follow the seven controls and two pacing experiments.</span></a><a href="../troubleshooting/"><strong>Troubleshooting <span aria-hidden="true">↗</span></strong><span>Check misleading counters, missing modes and failed stages.</span></a><a href="../adaptation/"><strong>Adaptation guide <span aria-hidden="true">↗</span></strong><span>What carried over from Cyberpunk and what changed for UE5.</span></a><a href="../sources/"><strong>Component references <span aria-hidden="true">↗</span></strong><span>Upstream projects, file hashes and attribution.</span></a></div></section>
 </main>
 <footer class="wrap">
 <div><a href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux">gprocunier / GitHub</a><a href="../sources/">Third-party notes</a><a href="../data-guide/">Data guide</a><a href="#top">Back to top ↑</a></div>

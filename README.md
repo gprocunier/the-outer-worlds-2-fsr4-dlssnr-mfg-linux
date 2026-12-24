@@ -2,9 +2,11 @@
 
 [**Open the interactive report**](https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/) · [Setup and rollback](RUNBOOK.md) · [4.11.0.26 benchmark](TRUNK26.md) · [Matrix CSV](docs/data/trunk26/matrix.csv)
 
+[**Run this benchmark in another game**](https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/benchmark/) · [Copy-ready TXT](docs/benchmark/prompt.txt) · [DLSS Enabler logs by version](ENABLER_LOGS.md) · [Log index CSV](docs/data/enabler-logs/index.csv)
+
 Can an RX 9070 XT run DLSS 5 Neural Rendering through DLSSNR-AMD, reconstruct with FSR 4.1.2 Quality and generate two intermediate frames at the same time? **Yes, in this 1440p gameplay test.** The three stages ran together with hardware ray tracing on Fedora 45 and GE-Proton. Side Effects Guaranteed was installed and its content mounted. The test scene was aboard the Incognito.
 
-**24 December 2026 UTC** · [DLSS Enabler 4.11.0.26 TRUNK](TRUNK26.md) passed two launches with the installed game. In matched camera pans, interpolation for two generated frames took **21.3% less GPU time** than on .25. That saved 0.21 ms. The game went from 66.09 to 66.87 rendered FPS during the pan, a **1.17% gain**. Stationary FPS changed by 0.18%. The camera response tests showed no consistent improvement.
+**24 December 2026 UTC** · [DLSS Enabler 4.11.0.26 TRUNK](TRUNK26.md) passed two launches with the installed game. In matched camera pans, interpolation for two generated frames took **21.3% less GPU time** than on .25. That saved 0.21 ms. The pan measured 66.09 and 66.87 rendered FPS, a **1.17% difference**. The [same input sequence](docs/data/route-legs.csv) also finished 1.07% sooner on .26, so this comparison cannot isolate a gameplay speedup. Stationary FPS changed by 0.18%. The camera response tests showed no consistent improvement.
 
 | Installed 4.11.0.26 profile · 30 seconds | Result | Observation |
 | --- | ---: | --- |
@@ -29,12 +31,21 @@ Can an RX 9070 XT run DLSS 5 Neural Rendering through DLSSNR-AMD, reconstruct wi
 
 Use **Insert** for OptiScaler and **End** for NR Control. **F6** toggles neural rendering. **F7** requests the screenshot pair and leaves **F5** available for quicksave. The [comparison viewer](https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/#compare) includes the F6 toggle, placement, shadows, Native and dialogue.
 
+## Test another game
+
+Open the [Astra-6.3 Persistent prompt builder](https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/benchmark/), fill in the game and versions, then copy the full prompt into a local session on the test machine. Publication is optional. The [standalone guide](BENCHMARK.md) covers save protection, three pilot resets, a [camera route](docs/benchmark/route-example.json), matched version trials, visual checks, data export and a new GitHub Pages report. Keep this repository’s game-specific installer out of other titles.
+
+## Inspect a DLSS Enabler launch
+
+The [log archive](https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/enabler-logs/) includes 52 redacted startup files. Download all logs for [4.11.0.26](docs/data/enabler-logs/4.11.0.26/all.txt), [4.11.0.25](docs/data/enabler-logs/4.11.0.25/all.txt) or [4.9.0.15](docs/data/enabler-logs/4.9.0.15/all.txt). The [index](docs/data/enabler-logs/index.csv) links each launch to its measurement or exclusion. The files preserve startup messages and warnings. The timing and motion data establish what executed after startup.
+
 ## Reproduce the analysis
 
 Python 3.11 or newer can recompute the numeric results with no game, GPU, credentials or network access. The replay uses the relative event series in [docs/data](docs/data/) for 42 benchmark runs and 52 additional gameplay intervals across three dates. It also checks the separate GPU times, motion strips, HUD and camera probes.
 
 ```bash
 python3 scripts/replay.py
+python3 scripts/enabler_logs.py
 ```
 
 For a pixel comparison with ImageMagick 7 and WebP support, run `python3 scripts/compare_captures.py --all`. This verifies the WebP and decoded RGB digests, then measures fixed regions of the new captures. The [data guide](DATA.md) explains the regions and timing measurements.
@@ -64,6 +75,8 @@ Install and rollback both default to previews. Only `--apply` writes changes. Th
 
 ## Develop the report
 
+The prompt source is the delimited section of `BENCHMARK.md`. Regenerating the site updates both the printed guide and the plain text. The local form uses `src/benchmark.html` and `docs/assets/benchmark.js`. The log guide combines `ENABLER_LOGS.md` and the checked index. The verifier `scripts/enabler_logs.py` accepts only the reviewed formats. [Redaction notes](ENABLER_LOGS.md) describe the limits.
+
 The static site starts at `docs/index.html`. Canonical guides live at the repository root. Edit `src/site.html`, `docs/assets/site.css`, `docs/assets/report.js` and the Markdown sources, then regenerate with `scripts/build_site.py`. Lossless 1440p screenshots live in `docs/images` and smaller previews live in `docs/thumbs`. The versioned data and assets are ready to serve from a checkout. Unit tests under `tests` create their own synthetic installation fixtures.
 
 From a clean checkout with Python 3.11+ and a Linux filesystem, run
@@ -75,6 +88,7 @@ python3 -m venv .venv
 .venv/bin/python scripts/build_site.py
 PYTHONPATH=src:scripts .venv/bin/python -m unittest discover -s tests -v
 .venv/bin/python scripts/replay.py
+.venv/bin/python scripts/enabler_logs.py
 .venv/bin/python -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
 

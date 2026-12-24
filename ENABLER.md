@@ -1,5 +1,7 @@
 # DLSS Enabler 4.11.0.25 TRUNK on the RX 9070 XT
 
+[Installed 4.11.0.25 log](docs/data/enabler-logs/4.11.0.25/2026-12-22/trunk/dlss-enabler.log) · [Relaunch log](docs/data/enabler-logs/4.11.0.25/2026-12-22/relaunch/dlss-enabler.log) · [All redacted logs](ENABLER_LOGS.md)
+
 **December 24 update** · [Read the 4.11.0.26 measurements](TRUNK26.md) for the latest comparison and GPU timings.
 
 **December 22, 2026 UTC · Steam build 27313734 · 2560 × 1440**

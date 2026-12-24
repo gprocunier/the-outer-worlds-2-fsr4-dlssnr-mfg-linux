@@ -389,6 +389,48 @@ def check_trunk26():
             yield f"{seg} {label} ms", a, b
 
 
+def check_routes():
+    """Join relative camera markers to scored intervals and separate diagnostic launches."""
+    recipe = json.loads((DATA.parent / "benchmark/route-example.json").read_text())
+    recipes = {r["id"]: r["legs"] for r in recipe["segments"] if "legs" in r}
+    targets = {}
+    for day, prefix in (("19", ""), ("22", "enabler/"), ("24", "trunk26/")):
+        for row in rows(prefix + "segments"):
+            if row["segment"] == "pan":
+                targets["2026-12-" + day, row["run"], "gameplay", "pan"] = float(row["seconds"])
+    for row in rows("enabler-logs/index"):
+        phases = {"timing": ("pan", "turn"), "motion": ("forward",)}.get(row["kind"], ())
+        for phase in phases:
+            targets[row["date_utc"], row["run"], row["kind"], phase] = None
+    legs = defaultdict(list)
+    for row in rows("route-legs"):
+        key = row["date_utc"], row["run"], row["kind"], row["segment"]
+        legs[key].append(row)
+    check(len(targets) == 63 and targets.keys() == legs.keys(), "Camera route coverage")
+    elapsed = {}
+    for key, group in legs.items():
+        commands = recipes["pan" if key[-1] == "pan" else "turn"]
+        check(len(commands) == len(group), "Missing camera leg")
+        end = None
+        for i, (row, cmd) in enumerate(zip(group, commands, strict=True), 1):
+            event = [int(row[f]) for f in ("leg", "dx", "dy", "updates", "delay_ms")]
+            check(event == [i, cmd["dx"], cmd["dy"], cmd["steps"], cmd["delay_ms"]], "Camera recipe changed")
+            start = int(row["command_ns"])
+            check(start >= 0 and (end is None or start == end), "Camera markers out of order")
+            end = int(row["next_marker_ns"])
+            check(end > start, "Camera leg duration")
+        elapsed[key] = end / 1e9
+        if targets[key] is not None:
+            check(isclose(elapsed[key], targets[key], abs_tol=0.00000501), "Pan duration mismatch")
+    for kind, phase, a, b in (
+        ("gameplay", "pan", ("control", "controlrepeat"), ("full", "repeat")),
+        ("timing", "pan", ("flow-25-a", "flow-25-b"), ("flow-26-a", "flow-26-b")),
+        ("timing", "turn", ("flow-25-a", "flow-25-b"), ("flow-26-a", "flow-26-b")),
+    ):
+        means = [st.mean(elapsed["2026-12-24", run, kind, phase] for run in pair) for pair in (a, b)]
+        yield f"{kind} {phase} duration s", *means
+
+
 def main():
     for name, prefix, count in (
         ("December 19", "", 28),
@@ -407,7 +449,7 @@ def main():
             f"Optical flow {segment:11}  {before:.5f} → {after:.5f} ms  ({100 * (after / before - 1):+.1f}%)"
         )
     print("Matched .25 → .26 trials")
-    for field, before, after in check_trunk26():
+    for field, before, after in (*check_routes(), *check_trunk26()):
         print(f"{field:28} {before:.5f} → {after:.5f}  ({100 * (after / before - 1):+.2f}%)")
     print("All 94 intervals matched. Dispatch timing, motion, HUD and response checks passed.")
 

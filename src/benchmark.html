@@ -1,0 +1,35 @@
+<p>Choose a game, copy the full prompt and paste it into <strong>Astra-6.3 Persistent</strong> on the test computer. The session needs local file and terminal access. If a game restricts instrumentation or input, use the supported manual route.</p>
+<div id="prompt-editor" class="builder" hidden>
+  <p class="eyebrow">Prepare your benchmark</p>
+  <p>Optional fields stay in this tab. Leave them blank for discovery. Keep private paths and credentials out of this form.</p>
+  <div class="builder-fields">
+    <label>Game and store<input type="text" data-field="Game" maxlength="140" placeholder="e.g. Cyberpunk 2077 on Steam" autocomplete="off"></label>
+    <label>System<input type="text" data-field="Environment" maxlength="200" placeholder="Detect GPU, OS and display" autocomplete="off"></label>
+    <label>DLSS Enabler versions<input type="text" data-field="Versions" maxlength="160" placeholder="e.g. A 4.11.0.25 vs B 4.11.0.26" autocomplete="off"></label>
+    <label>Graphics target<input type="text" data-field="Target" maxlength="200" placeholder="e.g. 1440p, 144 Hz, Quality, RT, 3×" autocomplete="off"></label>
+    <label class="wide">Scene or route<input type="text" data-field="Scene" maxlength="250" placeholder="e.g. A separate manual save at the garage entrance" autocomplete="off"></label>
+    <label>After testing<select id="finish" autocomplete="off">
+      <option value="">Restore original setup</option>
+      <option value="Leave the best verified configuration installed if stable and reversible. Otherwise restore the original.">Keep best verified setup</option>
+    </select></label>
+    <label>GitHub repository<input id="repository" type="text" maxlength="140" placeholder="owner/repository" autocapitalize="none" autocomplete="off" disabled></label>
+    <label class="wide permission"><input type="checkbox" id="publish" autocomplete="off"><span>Authorize publishing the reviewed report, data, captures and redacted logs to my named public GitHub repository and Pages site.</span></label>
+  </div>
+  <div class="builder-commands">
+    <button type="button" id="copy-prompt" class="primary">Copy full prompt</button>
+    <button type="button" id="download-prompt" class="secondary">Save as TXT</button>
+    <button type="button" id="clear-prompt" class="quiet">Reset</button>
+  </div>
+  <p role="status" id="prompt-status" aria-live="polite">Local only. No content is published from this page.</p>
+  <details id="prompt-preview">
+    <summary>Review the exact prompt</summary>
+    <textarea aria-label="Full benchmark prompt" id="prompt-source" readonly spellcheck="false" rows="15">@@PROMPT@@</textarea>
+  </details>
+</div>
+<p><a href="prompt.txt" download="graphics-benchmark-prompt.txt">Download the default prompt</a> · <a href="route-example.json">Motion recipe</a> · <a href="../enabler-logs/">Example logs</a></p>
+<p>The guide below shows the defaults. This portable procedure uses your game’s own save, measurements and artwork. The installation helper in this report is specific to The Outer Worlds 2.</p>
+<div class="cue-example">
+  <strong>Example camera path</strong>
+  <div><span>Center<small>0</small></span><span>Right<small>+475</small></span><span>Center<small>0</small></span><span>Left<small>−475</small></span><span>Center<small>0</small></span></div>
+  <p>These are cumulative input counts. Calibrate them against landmarks in your own scene. The four legs request 5.32 seconds of delays. The measured game pans varied by workload. <a href="../data/route-legs.csv" download>Download the actual timings</a>.</p>
+</div>

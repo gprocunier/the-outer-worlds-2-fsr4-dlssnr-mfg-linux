@@ -4,7 +4,7 @@
     <h1 id="title">The Outer Worlds 2</h1>
     <p class="subhead">FSR 4.1.2, DLSS 5 Neural Rendering and static 3× frame generation ran together with DLSS Enabler 4.11.0.26 on a Radeon RX 9070 XT.</p>
     <p class="platform">Side Effects Guaranteed &nbsp;·&nbsp; Fedora 45 &nbsp;·&nbsp; GE-Proton &nbsp;·&nbsp; 2560 × 1440</p>
-    <div class="actions"><a class="primary" href="#compare">Compare captures <span aria-hidden="true">↓</span></a><a class="secondary" href="runbook/">Setup &amp; rollback</a></div>
+    <div class="actions"><a class="primary" href="#compare">Compare captures <span aria-hidden="true">↓</span></a><a class="secondary" href="benchmark/">Run your own benchmark ↗</a></div>
   </div>
 </header>
 <main class="wrap" id="main">
@@ -18,9 +18,9 @@
   <div class="release">
     <div>
     <h2>How much faster is 4.11.0.26?</h2>
-    <p>In two matched trials per build, rendering averaged <strong>68.96 FPS on .26 and 68.84 on .25</strong>. During the camera pan, .26 averaged 66.87 FPS against 66.09. Both builds used the same save, neural model, GhostBuster 3.7 settings and graphics configuration.</p>
+    <p>In two matched trials per build, rendering averaged <strong>68.96 FPS on .26 and 68.84 on .25</strong>. During the pan, .26 averaged 66.87 FPS against 66.09. The same inputs finished 1.07% sooner on .26. The 1.17% FPS difference alone cannot isolate a gameplay speedup.</p>
     <p>@@GPU_RESULT@@</p>
-    <a href="trunk-26/">Read the full .25 vs .26 comparison ↗</a>
+    <div class="archive-actions"><a href="trunk-26/">Read the .25 vs .26 comparison ↗</a><a href="enabler-logs/">DLSS Enabler logs by version ↗</a></div>
     </div>
     <fieldset class="flow">
       <legend>Compare .25 and .26</legend>
@@ -52,6 +52,7 @@
       <a href="data/trunk26/matrix.csv" download>Matrix CSV ↓</a>
     </div>
     <p>Each test used 30 seconds at the same save on the Incognito with hardware ray tracing. The first seven rows repeat the original matrix. Select a linked profile for a full-size screenshot. The remaining rows isolate placement, Enabler versions and launch conditions. The latency row tests a request to enable Overdrive. Its activation could not be verified. The original used Native FSR, AMD frame interpolation, RT shadows and 20% motion blur.</p>
+    <p class="muted">The <strong>log ↓</strong> links download a redacted startup log for that launch. The <a href="enabler-logs/">log archive</a> also includes timing probes and excluded attempts. Controls without DLSS Enabler have no log.</p>
     <div class="scroll" role="region" tabindex="0" aria-label="Benchmark matrix, scroll sideways for timing percentiles">
       <table class="matrix">
         <caption class="sr">Fifteen benchmark runs at 2560 × 1440</caption>
@@ -107,6 +108,7 @@
       <a href="data/trunk26/segments.csv" download>Gameplay CSV ↓</a>
     </div>
     <p>The installed run recorded @@NR_COUNT@@ timed neural evaluations over 30 seconds. F6 stopped the GPU samples and restored them. A single NR Control reading can show an idle layer during a generated frame. Open the captures for the full settings and diagnostic history.</p>
+    <div class="archive-actions"><a href="data/enabler-logs/4.11.0.26/2026-12-24/trunk/dlss-enabler.log" download="4.11.0.26-trunk-dlss-enabler.log">Installed .26 log ↓</a><a href="data/enabler-logs/4.11.0.26/2026-12-24/relaunch/dlss-enabler.log" download="4.11.0.26-relaunch-dlss-enabler.log">Relaunch log ↓</a><a href="data/enabler-logs/index.csv" download>All log records ↓</a></div>
     <div class="proof">@@PROOF@@</div>
     <details>
       <summary>4.11.0.25 screenshots and settings · 22 December</summary>

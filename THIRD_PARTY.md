@@ -34,4 +34,4 @@ The screenshots show the game, mod interfaces and diagnostic overlays captured d
 | Enabler 4.11.0.25 TRUNK ZIP | `8e12fb533a2990a1d3ab83a06d74a4566d8e2da020602f9c6c3f9c7570918101` |
 | Enabler 4.11.0.25 payload | `1ba81a0922e11629217ce04caaca62d9148e84a8615d2d861dfb95c3fa623dfe` |
 
-The operator supplies licensed inputs separately. This project contains no game installation, vendor DLLs, ASIs, shader binaries, weights, save files, private Steam manifests, Proton prefix or raw application logs. Publishing a checksum confers no rights to the identified material.
+The [Enabler log archive](ENABLER_LOGS.md) contains only reviewed, redacted startup text and its index. The operator supplies licensed inputs separately. This project contains no game installation, vendor DLLs, ASIs, shader binaries, weights, save files, private Steam manifests, Proton prefix or raw application logs. Publishing a checksum confers no rights to the identified material.

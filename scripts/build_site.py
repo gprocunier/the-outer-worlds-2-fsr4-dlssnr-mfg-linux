@@ -10,6 +10,7 @@ from pathlib import Path
 
 import markdown
 
+from enabler_logs import ARCHIVE, read_archive
 from replay import rows
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,6 +18,16 @@ DOCS = ROOT / "docs"
 REPO = "https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux"
 SITE = "https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/"
 GUIDES = {
+    "BENCHMARK.md": (
+        "benchmark",
+        "Run your own benchmark",
+        "Customize a portable prompt, establish a saved scene and compare builds in another game.",
+    ),
+    "ENABLER_LOGS.md": (
+        "enabler-logs",
+        "DLSS Enabler logs",
+        "Inspect 52 redacted startup logs by version, date and measurement.",
+    ),
     "TRUNK26.md": (
         "trunk-26",
         "4.11.0.26 benchmark",
@@ -230,12 +241,14 @@ def page(title, desc, body, slug=""):
             ("#matrix", "Results"),
             ("#pacing", "Timing"),
             ("#proof", "Evidence"),
+            ("enabler-logs/", "Logs"),
             ("runbook/", "Runbook"),
         ]
         if not slug
         else [
             ("", "Overview"),
-            ("report/", "Report"),
+            ("benchmark/", "Benchmark"),
+            ("enabler-logs/", "Logs"),
             ("runbook/", "Runbook"),
             ("data-guide/", "Data"),
             ("#reading", "All guides"),
@@ -245,6 +258,8 @@ def page(title, desc, body, slug=""):
         f'<a href="{up + path if path != "#reading" else path}">{label}</a>' for path, label in links
     )
     script = '<script defer src="assets/report.js"></script>' if not slug else ""
+    if slug == "benchmark":
+        script = '<script defer src="../assets/benchmark.js"></script>'
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -300,16 +315,73 @@ def destination(link):
     return link
 
 
+def prompt_text():
+    source = (ROOT / "BENCHMARK.md").read_text()
+    start, end = "<!-- PROMPT START -->", "<!-- PROMPT END -->"
+    if source.count(start) != 1 or source.count(end) != 1:
+        raise ValueError("Missing or duplicated prompt delimiters")
+    return source.split(start)[1].split(end)[0].strip() + "\n"
+
+
+def archive_table(version, records):
+    selected = [r for r in records if r["version"] == version]
+    examples = []
+    lines = []
+    for r in selected:
+        path = "docs/data/enabler-logs/" + r["path"]
+        date = r["date_utc"]
+        identity = f"{version}-{date}-{r['run']}"
+        signal = "Missing INI" if r["ini_signal"] == "missing" else "Hybrid"
+        if r["run"] in {"installed", "trunk"} or r["run"] == "latency":
+            name = "installed run" if signal == "Missing INI" else "latency request"
+            payload = (ARCHIVE / r["path"]).read_text()
+            examples.append(
+                f'<details class="log-sample"><summary>Read the {name} log · {signal}</summary>'
+                f'<pre tabindex="0">{escape(payload)}</pre></details>'
+            )
+        href = f'<a href="docs/data/{r["dataset"]}">{escape(r["key"])}</a>' if r["dataset"] else "Excluded"
+        lines.append(
+            f'<tr><td>{date[-2:]} Dec</td><th scope="row"><a href="{path}" '
+            f'download="{identity}-dlss-enabler.log" aria-label="Download {identity} log">'
+            f"{escape(r['run'])} ↓</a></th><td>{r['kind'].title()} · {escape(r['label'])}"
+            f"<br><small>Flags {escape(r['dispatch_flags'])}</small></td>"
+            f"<td>{signal}</td><td>{href}</td></tr>"
+        )
+    return (
+        "".join(examples)
+        + f'<div class="scroll log-gallery" tabindex="0" role="region" aria-label="{version} launch records">'
+        + f'<table><caption class="sr">All {len(lines)} launches with {version} in December 2026</caption>'
+        + '<thead><tr><th scope="col">UTC</th><th scope="col">Log by run</th><th scope="col">Test</th>'
+        + '<th scope="col">Startup</th><th scope="col">Data key</th></tr></thead><tbody>'
+        + "".join(lines)
+        + "</tbody></table></div>"
+    )
+
+
 def article(filename):
     slug, label, description = GUIDES[filename]
     heading, content = (ROOT / filename).read_text().split("\n", 1)
     title = heading.removeprefix("# ")
+    if slug == "benchmark":
+        # The editor and the plain-text download must always carry the same complete instructions.
+        content = "<!-- BUILDER -->\n\n" + prompt_text().split("\n", 1)[1]
     converter = markdown.Markdown(extensions=["tables", "fenced_code", "toc", "sane_lists"])
     markup = converter.convert(content)
     markup = re.sub(r'href="([^"]+)"', lambda m: f'href="{escape(destination(m[1]))}"', markup)
     markup = markup.replace(
         "<table>", '<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>'
     ).replace("</table>", "</table></div>")
+    if slug == "benchmark":
+        editor = (ROOT / "src/benchmark.html").read_text().replace("@@PROMPT@@", escape(prompt_text()))
+        markup = markup.replace("<!-- BUILDER -->", editor)
+    if slug == "enabler-logs":
+        records = read_archive()
+        for version in sorted({r["version"] for r in records}):
+            tag = f"<!-- LOGS {version} -->"
+            if markup.count(tag) != 1:
+                raise ValueError("Missing log group " + version)
+            markup = markup.replace(tag, archive_table(version, records))
+        markup = re.sub(r'href="docs/data/', 'href="../data/', markup)
     body = f"""<main id="main" class="wrap reading">
 <article><p class="eyebrow"><a href="../">The Outer Worlds 2</a> &nbsp; / &nbsp; {label}</p>
 <h1>{escape(title)}</h1>
@@ -362,6 +434,7 @@ def table(records, segment=False, archived=False, current=False):
         "npc": "Dialogue",
         "reloaded": "Save reload",
     }
+    day = "2026-12-19" if archived else "2026-12-24" if current else "2026-12-22"
     markup = []
     for row in records:
         picked = (
@@ -372,6 +445,14 @@ def table(records, segment=False, archived=False, current=False):
             label = f'<a href="images/{row["run"]}.webp">{label}</a>'
         if current and (capture := CURRENT_CAPTURES.get(row["run"])):
             label = f'<a href="images/rev26-{capture}.webp">{label}</a>'
+        if not segment and row["frame_generation"].startswith("Artur "):
+            version = row["frame_generation"].removeprefix("Artur ")
+            run = row["run"]
+            path = f"data/enabler-logs/{version}/{day}/{run}/dlss-enabler.log"
+            name = f"{version}-{day}-{run}-dlss-enabler.log"
+            label += (
+                f' <a class="log-ref" href="{path}" download="{name}" aria-label="Download {name}">log ↓</a>'
+            )
         cells = "".join(f"<td>{num(row, k)}</td>" for k in fields)
         markup.append(f'<tr{picked}><th scope="row">{label}</th>{cells}</tr>')
     return "\n".join(markup)
@@ -540,7 +621,7 @@ def homepage():
             f"GPU time for the two interpolation sequences fell <strong>{-changes['pan']:.1f}% during the pan</strong>"
             f" and {-changes['turn']:.1f}% during a continuous turn. "
             f"The stationary saving was {-changes['stationary']:.1f}%. Optical flow changed by less than 1%. "
-            "Each rendered frame took about 15 ms, so the 0.21 ms saved in motion had a small effect on gameplay FPS."
+            "The 0.21 ms saving came from separate GPU tests. Their mean motion durations matched within 0.06%."
         ),
         "BASE": num(selected, "render_fps"),
         "RATIO": num(selected, "ratio"),
@@ -588,14 +669,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    for path, body in output():
+    files = [*output(), (DOCS / "benchmark/prompt.txt", prompt_text())]
+    for path, body in files:
         if args.check:
             if not path.is_file() or path.read_text() != body:
                 raise SystemExit(f"Regenerate {path.relative_to(ROOT)}")
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(body)
-    print("Checked" if args.check else "Built", len(GUIDES) + 1, "pages")
+    print("Checked" if args.check else "Built", len(GUIDES) + 1, "pages and the portable prompt")
 
 
 if __name__ == "__main__":

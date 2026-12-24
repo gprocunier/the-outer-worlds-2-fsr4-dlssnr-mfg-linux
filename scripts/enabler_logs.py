@@ -17,7 +17,15 @@ sys.path.insert(0, str(ROOT / "src"))
 from profiles import ENABLERS
 
 BUILDS = {version: digest for digest, version in ENABLERS.items()}
-SERIES = {"2026-12-24": "trunk26/", "2026-12-22": "enabler/", "2026-12-19": ""}
+# Multiple controlled studies can share the same UTC date and the same provider.
+# A run prefix keeps the new launch paths distinct from the original snapshots.
+SERIES = {
+    ("2026-12-24", "t40-"): "trunk40/",
+    ("2026-12-24", ""): "trunk26/",
+    ("2026-12-22", ""): "enabler/",
+    ("2026-12-19", ""): "",
+}
+DAYS = {day for day, _ in SERIES}
 COLUMNS = (
     "version",
     "date_utc",
@@ -131,7 +139,7 @@ def validate_public(payload, version):
 
 
 def filename(version, day, run):
-    if version not in BUILDS or day not in SERIES or not re.fullmatch("[a-z0-9-]+", run):
+    if version not in BUILDS or day not in DAYS or not re.fullmatch("[a-z0-9-]+", run):
         raise ValueError("Invalid version, date or run")
     return f"{version}/{day}/{run}/dlss-enabler.log"
 
@@ -152,18 +160,38 @@ def read_archive(root=ARCHIVE):
         records = list(reader)
     expected = {}
     game_flags = {}
-    for day, prefix in SERIES.items():
+    pilots = {}
+    exclusions = {}
+    diagnostic_keys = set()
+    for (day, scope), prefix in SERIES.items():
+        if prefix == "trunk40/":
+            for filename_ in ("dispatch.json", "probes.json"):
+                obj = json.loads((DATA / prefix / filename_).read_text())
+                diagnostic_keys.update((prefix + filename_, key) for key in obj)
+            with (DATA / prefix / "exclusions.csv").open(encoding="utf-8", newline="") as file:
+                exclusions = {
+                    r["run"]: (r["version"], r["reason"])
+                    for r in csv.DictReader(file)
+                    if r["version"] != "none"
+                }
+            with (DATA / prefix / "routes.csv").open(encoding="utf-8", newline="") as file:
+                pilots = {r["run"]: r["version"] for r in csv.DictReader(file) if r["kind"] == "pilot"}
         if prefix:
             checks = json.loads((DATA / prefix / "checks.json").read_text())
-            game_flags.update({(day, run): data["dispatch_flags"] for run, data in checks.items()})
+            game_flags.update({(day, scope + run): data["dispatch_flags"] for run, data in checks.items()})
         with (DATA / prefix / "matrix.csv").open(encoding="utf-8", newline="") as matrix:
             for row in csv.DictReader(matrix):
                 if row["frame_generation"].startswith("Artur "):
-                    expected[day, row["run"]] = row["frame_generation"].removeprefix("Artur ")
+                    expected[day, scope + row["run"]] = row["frame_generation"].removeprefix("Artur ")
     seen = set()
     for r in records:
         version, day, run = r["version"], r["date_utc"], r["run"]
         path = filename(version, day, run)
+        scope = "t40-" if run.startswith("t40-") else ""
+        prefix = SERIES.get((day, scope))
+        if prefix is None:
+            raise ValueError(f"Unknown study for {path}")
+        key = run.removeprefix(scope)
         if None in r or (day, run) in seen or r["path"] != path:
             raise ValueError("Missing, duplicate or mismatched log identity")
         if (r["game"], r["steam_build"]) != ("The Outer Worlds 2", "27313734"):
@@ -182,25 +210,41 @@ def read_archive(root=ARCHIVE):
         signal = validate_public(data, version)
         if hashlib.sha256(data).hexdigest() != r["sha256"] or str(data.count(b"\n")) != r["lines"]:
             raise ValueError(f"Log digest or line count differs for {path}")
-        if signal != r["ini_signal"] or r["provider_sha256"] != (BUILDS[version] if SERIES[day] else ""):
+        if signal != r["ini_signal"] or r["provider_sha256"] != (BUILDS[version] if prefix else ""):
             raise ValueError(f"Signal or provider mismatch for {path}")
-        prefix = SERIES[day]
         if r["kind"] == "gameplay":
             if expected.pop((day, run), None) != version or (r["dataset"], r["key"]) != (
                 prefix + "matrix.csv",
-                run,
+                key,
             ):
                 raise ValueError(f"Incorrect matrix join for {path}")
+        elif r["kind"] == "pilot":
+            if (prefix, r["dataset"], r["key"]) != ("trunk40/", "trunk40/routes.csv", key) or pilots.pop(
+                key, None
+            ) != version:
+                raise ValueError(f"Incorrect calibration join for {path}")
         elif r["kind"] == "excluded":
-            if r["dataset"] or r["key"]:
+            if scope:
+                if (r["dataset"], r["key"]) != (prefix + "exclusions.csv", key) or exclusions.pop(
+                    key, None
+                ) != (version, r["label"]):
+                    raise ValueError(f"Incorrect exclusion join for {path}")
+            elif r["dataset"] or r["key"]:
                 raise ValueError("Excluded attempts cannot supply measurements")
         else:
+            if r["kind"] not in ("motion", "timing"):
+                raise ValueError(f"Unknown diagnostic type for {path}")
             name = {
                 "motion": "probes.json" if prefix else "motion-proof.json",
-                "timing": "dispatch.json" if prefix == "trunk26/" else "flow.json",
+                "timing": "dispatch.json" if prefix in ("trunk26/", "trunk40/") else "flow.json",
             }[r["kind"]]
             if r["dataset"] != prefix + name:
                 raise ValueError(f"Wrong diagnostic dataset for {path}")
+            if scope:
+                stem = "proof-" if r["kind"] == "motion" else "flow-"
+                if key != stem + r["key"] or (r["dataset"], r["key"]) not in diagnostic_keys:
+                    raise ValueError(f"Missing or repeated diagnostic for {path}")
+                diagnostic_keys.remove((r["dataset"], r["key"]))
             obj = json.loads((DATA / r["dataset"]).read_text())
             if name == "flow.json":
                 if version != r["key"] or version not in obj["versions"]:
@@ -212,9 +256,14 @@ def read_archive(root=ARCHIVE):
                 item = obj[r["key"]]
                 if version != "4.11.0." + item.get("build", "25"):
                     raise ValueError(f"Unknown probe build for {path}")
-    if expected:
-        raise ValueError("An Enabler-enabled gameplay run has no log")
-    if Counter(r["version"] for r in records) != {"4.9.0.15": 14, "4.11.0.25": 21, "4.11.0.26": 17}:
+    if expected or diagnostic_keys or pilots or exclusions:
+        raise ValueError("A recorded Enabler launch has no startup log")
+    if Counter(r["version"] for r in records) != {
+        "4.9.0.15": 14,
+        "4.11.0.25": 21,
+        "4.11.0.26": 32,
+        "4.11.0.40": 28,
+    }:
         raise ValueError("Archive coverage changed")
     files = {root / r["path"] for r in records} | {root / "index.csv"}
     for version in BUILDS:

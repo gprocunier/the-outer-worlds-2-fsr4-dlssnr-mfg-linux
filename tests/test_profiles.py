@@ -6,8 +6,8 @@ from profiles import ENABLERS, ORIGINAL, PAYLOADS, opti_options, read_options
 
 
 class ProfileTests(unittest.TestCase):
-    def test_both_trunk_profiles_enable_ghostbuster(self):
-        for version in ("4.11.0.25", "4.11.0.26"):
+    def test_trunk_profiles_enable_ghostbuster(self):
+        for version in ("4.11.0.25", "4.11.0.26", "4.11.0.40"):
             self.assertEqual(
                 opti_options(version)["NvngxFG"], {"DispatchFlags": "0x10100000", "ShowDebug": "false"}
             )
@@ -17,7 +17,7 @@ class ProfileTests(unittest.TestCase):
 
     def test_all_providers_use_one_static_frame_generator(self):
         self.assertEqual(set(ENABLERS.values()), set(PAYLOADS))
-        self.assertEqual(len({ORIGINAL, *PAYLOADS.values()}), 4)
+        self.assertEqual(len({ORIGINAL, *PAYLOADS.values()}), 5)
         for version in PAYLOADS:
             config = opti_options(version)
             self.assertEqual(

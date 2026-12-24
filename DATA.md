@@ -1,25 +1,73 @@
 # Data and measurement guide
 
-Run `python3 scripts/replay.py` from the repository root with Python 3.11 or newer. The [replay script](scripts/replay.py) checks 94 intervals across the three dates, the optical-flow and interpolation timings, strip displacements, HUD coverage and camera response medians. It reads only the files published here.
+Run `python3 scripts/replay.py` from the repository root with Python 3.11 or newer. The [replay script](scripts/replay.py) checks 145 intervals across four studies on three dates, the optical-flow and interpolation timings, strip displacements, HUD coverage and camera response medians. It reads only the files published here.
 
 ## Repeating the test and tracing a launch
 
-The [portable benchmark prompt](BENCHMARK.md) explains how to select a different game, calibrate a scene and publish a new report. The [example route](docs/benchmark/route-example.json) records the requested camera deltas. The four pan legs requested 5.32 seconds of delays. The [December 24 segments](docs/data/trunk26/segments.csv) give measured elapsed time, which includes input and scheduling overhead.
+The [portable benchmark prompt](BENCHMARK.md) explains how to select a different game, calibrate a scene and publish a new report. The [example route](docs/benchmark/route-example.json) records the requested camera deltas. The four pan legs requested 5.32 seconds of delays. The [earlier December 24 segments](docs/data/trunk26/segments.csv) include input and scheduling overhead. The [later study](docs/data/trunk40/inputs.csv) used absolute deadlines for each camera input.
 
-The [versioned Enabler logs](ENABLER_LOGS.md) preserve startup messages from 33 gameplay launches and 19 other attempts. Join by date, build and run, since aliases such as `trunk` recur across dates. The [CSV index](docs/data/enabler-logs/index.csv) lists the exact dataset and key. The [log verifier](scripts/enabler_logs.py) checks the redacted records and versions separately from numerical replay. Raw application logs and private identities stay off GitHub.
+The [versioned Enabler logs](ENABLER_LOGS.md) map each provider launch to a measurement or an exclusion. Use `dataset` and `key` in the [index](docs/data/enabler-logs/index.csv) for joins. The later December 24 study uses a `t40-` prefix in log paths because both studies tested .26 on the same day. Calibration runs have route checks but no score. The controls without Enabler have no provider log.
 
-## What the camera script actually did
+## December 24 · .26 vs .40
+
+Read [the comparison](TRUNK40.md) for the results. The [matrix](docs/data/trunk40/matrix.csv) covers 24 separate launches, including two independent runs of the original settings. The [segments](docs/data/trunk40/segments.csv) add 24 camera pans plus traversal, dialogue and a reload. Each timed row identifies one launch and one segment. Join the streams below by `run.segment`. All times are relative to the corresponding measurement. A route and its stationary sample are dependent measurements from one process.
+
+| Data | How to read it |
+| --- | --- |
+| [Paired comparison](docs/data/trunk40/comparison.csv) | .40 minus .26 for each metric. Columns give the two means, change in the original unit, percentage of the .26 mean, and smallest and largest paired changes. |
+| [Presents](docs/data/trunk40/presents.csv) | Successful Vulkan presents in nanoseconds, cumulative TLAS builds and direct ray calls. Divide the change in builds by two in this calibrated scene. |
+| [Neural evaluations](docs/data/trunk40/neural.csv) | Aligned start times, layer and pass index, network time and total time in ns. Percentiles between evaluations describe the cadence of neural work. |
+| [Display](docs/data/trunk40/display.csv) · [XWayland](docs/data/trunk40/xpresent.csv) | Vblank sequence and primary framebuffer change flag on DP-2. Separate XWayland completion data uses relative microseconds, media stream counters and skip flags. Neither is an optical measurement. |
+| [Delivery checks](docs/data/trunk40/delivery.csv) | One row per still or pan. The short-gap fraction counts successful Vulkan present intervals shorter than the observed mean display period. The MSC rate counts distinct XWayland media stream counters among non-skipped completions, divided by the full marker window. The longest framebuffer gap is between successive measured changes, excluding the edges of the window. |
+| [GPU](docs/data/trunk40/gpu.csv) · [Game client](docs/data/trunk40/client.csv) | Whole-adapter readings and a separate 4 Hz sample of game-client buffers with the overlay off. Byte columns use 2³⁰ bytes per GiB. |
+| [Response](docs/data/trunk40/response.csv) · [HUD](docs/data/trunk40/hud.csv) | All 20 alternating input trials per launch, including rejected trials, and sampled health-bar coverage. A pixel change in XWayland is a response proxy. Per-launch estimates require at least 16 of 20 valid samples. The pooled response comparison includes every accepted input from the matched version trials. |
+| [Capture sources](docs/data/trunk40/captures.csv) | Each new screenshot links to exactly one launch, capture event and Enabler version. Match `capture` to the [image hashes](docs/data/captures.csv) and `run` to the matrix. |
+| [Checks](docs/data/trunk40/checks.json) | Provider, host flags, overlay and file logging, response distribution, F6 counts, and image checks from outside the performance windows. |
+| [Camera runs](docs/data/trunk40/routes.csv) · [Per-input trace](docs/data/trunk40/inputs.csv) · [Landmarks](docs/data/trunk40/landmarks.csv) | Launch order among accepted runs and pilots, requested deadlines, send and flush offsets, and measured image offsets. |
+| [GPU samples](docs/data/trunk40/dispatch.csv) · [Dispatch checks](docs/data/trunk40/dispatch.json) | Three query durations per accepted GPU sequence in ns. Each device timestamp pair must match the observed command buffer, dispatch order and dimensions. |
+| [Compute sequence](docs/data/trunk40/cycle.csv) | The observed repeating sequence for each motion probe. Kernel numbers are anonymous ordinals common to this study. Command buffer numbers start at zero within a cycle. A 0 × 0 × 0 entry represents an indirect dispatch. The warp flag identifies matches to the local resource-name filter. |
+| [Image strip transitions](docs/data/trunk40/motion.csv) · [Probe results](docs/data/trunk40/probes.json) | Displacement and green-channel differences for consecutive pre-compositor strips in separate launches. |
+| [Excluded launches](docs/data/trunk40/exclusions.csv) | Reasons and relevant measurements from rejected attempts. `replacement` links to the accepted profile. The comparison and profiles omit all rejected runs. The shared `launch_number` in the route and exclusion files gives the original sequence including retries. |
+
+### Matched trials and timing
+
+A is .26 and B is .40. The four adjacent pairs were A1/B1, B2/A2, B3/A3 and A4/B4. Pairing the nearest runs gives both versions equal coverage of the first and second positions. Each build gets four equally weighted launches in the main comparison. The overlay-off group uses A/B/B/A with two launches per build and is reported separately. Both groups retained the same external measurement probes. All four overlay-off runs used a 1.41-second pause between stationary sampling and the camera pan. The GPU timestamp and image readback experiments are separate again.
+
+The fixed scene was the ship interior on the Incognito. The saved settings reported vertical FOV 59 and mouse sensitivity 0.114850. Three pilot launches started on the same view. After loading and recognizing the live health bar, the game held the view for 32 seconds, with the first 30 scored. Camera movement followed. Response inputs, F6, End and Insert came later. The pan used 95 updates per leg with horizontal deltas +5, −5, −5 and +5. Absolute monotonic deadlines were 14 ms apart. The minimum spacing was 75% of the nominal period, to prevent a burst after a missed step.
+
+`window_ns` is the measured interval between the two game-event markers. It includes the small cost of logging the markers. `elapsed_ns` is the input loop duration, including the final delay. `deadline_ns`, `sent_ns` and `flushed_ns` are relative to that loop’s start. Flush records when Xlib sent the request. It does not identify when the game processed it. Lateness is send time minus deadline. The p99 uses sorted zero-based index `floor(0.99 × count)`. The pan gates were 380 events, less than 0.25% duration error, p99 lateness below 3 ms and maximum below 14 ms.
+
+The reference was the first pilot's pre-pan frame. For each image we located two rigid features by minimizing mean absolute grayscale error, first on a four-pixel search grid and then within three pixels of its best match. Coordinates are x, y, width, height in the 2560 × 1440 image. The window edge used (805, 354, 195, 273) and the crate (1280, 445, 178, 176), sampled every third pixel along each axis. The limits were 20 pixels horizontally, 10 vertically and 30 intensity levels. The end check followed 350 ms of settling. These tests constrain the view and input schedule. They cannot prove identical camera angles on every intermediate frame.
+
+The accepted FSR4-only and 3×-only controls also recorded a second endpoint one second later. On four retries (3× only, shadows, repeat of the original profile and default flags) the script waited an additional 1.41 seconds between the stationary sample and the first camera input. In these and several other single-profile runs, four region readbacks during the 350 ms settling period checked the XWayland image after the final input. All four overlay-off controls used those four reads during the 350 ms after the last camera input. None of the eight main matched runs used those extra readbacks. Both members of each version pair used the same timing procedure.
+
+### Timing markers in .26 and .40
+
+The motion probes located 54 labeled dispatches per complete cycle on each build with the explicit flags. Count from zero in the captured sequence. The [timestamped regions](docs/data/trunk40/dispatch.json) cover dispatches 0–20, 22–37 and 38–50 inclusive. The optical-flow region used identical dispatch grids. Both interpolation passes share an internal kernel that appeared on a 214 × 120 grid on .26 and a 40 × 23 grid on .40. The second pass starts with this kernel in a different command buffer. Looking only for the earlier 214 × 120 grid would miss that pass on .40.
+
+After a 23-pixel endpoint miss in the first timing attempt, all four scored timing launches used a 1.41-second pause between the stationary window and pan. No GPU samples from that pause enter the medians. The diagnostic layer matched the kernel identity and command buffer, then the validator checked every recorded dispatch against that build’s sequence. The first interpolation interval contained 16 dispatches and the second 13. Each ended at the indirect UI cache dispatch. Six dispatches changed grid size between builds across the two lists. A [raw sample](docs/data/trunk40/dispatch.csv) holds three durations, excluding gaps between command buffers and all work outside the markers. The two interpolation times are summed within a sample before computing the launch median. The table averages two medians per build.
+
+### Game-client VRAM
+
+The overlay-off launches sampled the instrumented game’s [DRM client counters](https://docs.kernel.org/gpu/drm-usage-stats.html) on the RX 9070 XT. The reader matched the PCI device, deduplicated file descriptors by client ID and checked for the same single client at the beginning and end. Integrated graphics were excluded. The client columns distinguish resident VRAM, total requested VRAM, shared memory and resident GTT. Shared memory can already be part of resident VRAM. Do not add the two columns. `device_vram_bytes` is a simultaneous whole-adapter reading. The main matrix reports peak adapter use. The separate comparison uses the mean of the per-run client medians.
+
+### Visual checks
+
+The game window sometimes returned repeated images across a toggle. The raw GPU query counts remain separate from screenshot interpretation. Each numerical check compares the initial on frame, the second off frame and the second restored frame in fixed regions. The tank, barrel and deck-vent differences must all exceed twice their on-to-restored difference for a clear result. The checks retain earlier differences as well. An inconclusive visual check is excluded from visual claims. It does not change frame counts recorded earlier in that process.
+
+
+## Camera timing in the first three studies
 
 The [leg timings CSV](docs/data/route-legs.csv) contains 201 commands across 63 movement intervals. Join by UTC date, run alias and segment. Forty gameplay pans correspond to the published pan rows. Six isolated GPU timing launches each contributed a pan and a turn. Eleven motion probes each contributed a forward sweep. Diagnostic aliases match the [log index](docs/data/enabler-logs/index.csv). No desktop input or wall-clock times appear in the export.
 
 - Each row records one group of relative input updates. `dx` and `dy` are requested counts per update. `updates` is the requested repeat count and `delay_ms` is the requested pause per update.
 - `command_ns` measures time from the segment start marker to the group command. `next_marker_ns` locates the next command or the segment end. The last value divided by a billion gives the measured interval in seconds. The first command can begin after zero. The logs did not record the delivery time of every individual update or the realized camera angle.
-- The reference script slept after each relative movement. Its overhead varied with the workload. For example, the December 24 gameplay pans took 5.673 to 7.958 seconds for 5.32 seconds of requested delays. Check actual motion before comparing profiles. For the .25 and .26 comparison the mean gameplay duration differed by 1.07%, while the GPU probe pan differed by 0.05%.
+- The reference script slept after each relative movement. Its overhead varied with the workload. For example, the earlier .26 gameplay pans took 5.673 to 7.958 seconds for 5.32 seconds of requested delays. Check actual motion before comparing profiles. For the .25 and .26 comparison the mean gameplay duration differed by 1.07%, while the GPU probe pan differed by 0.05%.
 - For a new run, calibrate travel with landmark captures and publish both requested and measured timing. Prefer an absolute schedule with bounded lateness. Reject a missed route or timing tolerance under the same rule for every build.
 
 The numerical replay checks each command against the reference recipe and every gameplay pan duration against its exported segment. It recomputes the differences between builds without modifying the original performance data.
 
-## December 24 update
+## December 24 · .25 vs .26
 
 The [4.11.0.26 report](TRUNK26.md) compares the new DLL with 4.11.0.25 on the same day. The first four complete measurements were .25, .26, .26, .25. In the data these runs are `control`, `full`, `repeat` and `controlrepeat`. The two runs using the installed files have their own rows, `trunk` and `relaunch`. All rates for a paired comparison give the two runs on each build equal weight. For the response distribution we also report pooled readings. A single run contains correlated observations, so sample counts do not represent independent launches.
 
@@ -107,7 +155,7 @@ Frame-time percentiles refer to present-call spacing. Framebuffer percentiles us
 
 ## Image checks
 
-For an optional pixel-level replay, install ImageMagick 7 with WebP support and run `python3 scripts/compare_captures.py --all` from the checkout. The [capture comparison script](scripts/compare_captures.py) verifies encoded files and decoded RGB hashes. Without `--all` it verifies just the seven images needed by the comparison.
+For an optional pixel-level replay, install ImageMagick 7 with WebP support and run `python3 scripts/compare_captures.py --build 26 --all` from the checkout. The [capture comparison script](scripts/compare_captures.py) verifies encoded files and decoded RGB hashes. Without `--all` it verifies just the seven images needed by the comparison.
 
 The December 24 stationary reference is [Quality before FSR4](docs/images/rev26-before.webp). Compare it with the [second Quality trial](docs/images/rev26-repeat.webp), [RT shadows](docs/images/rev26-shadows.webp), [Native](docs/images/rev26-native.webp) and [post-upscale processing](docs/images/rev26-after.webp). The barrel-base crop spans (302, 610) to (1162, 835), the tank spans (1510, 446) to (1772, 670), and the deck vents span (751, 1007) to (1800, 1150). Each crop excludes its right and bottom edges. The script also compares [F6 off](docs/images/rev26-off.webp) with [F6 restored](docs/images/rev26-on.webp) in the installed run. The average absolute channel difference describes how much pixels changed. It cannot measure artistic quality or estimate ghosting.
 

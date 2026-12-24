@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#09131a">
+<meta name="description" content="Compare .40 with .26 in matched gameplay, GPU timings and Radeon memory use.">
+<meta property="og:title" content="4.11.0.40 benchmark · The Outer Worlds 2 on Linux">
+<meta property="og:description" content="Compare .40 with .26 in matched gameplay, GPU timings and Radeon memory use.">
+<meta property="og:image" content="https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/thumbs/rev40-on.webp">
+<meta property="og:type" content="article">
+<link rel="canonical" href="https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/trunk-40/">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<title>4.11.0.40 benchmark · The Outer Worlds 2 on Linux</title>
+<link rel="stylesheet" href="../assets/site.css">
+
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Report navigation"><div class="wrap top">
+<a class="brand" href="../"><img src="../assets/mark.svg" alt="" width="30" height="30"> Linux graphics</a>
+<div class="links"><a href="../">Overview</a><a href="../benchmark/">Benchmark</a><a href="../enabler-logs/">Logs</a><a href="../runbook/">Runbook</a><a href="../data-guide/">Data</a><a href="#reading">All guides</a></div>
+<a class="repo" href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux">GitHub <span aria-hidden="true">↗</span></a>
+</div></nav>
+<main id="main" class="wrap reading">
+<article><p class="eyebrow"><a href="../">The Outer Worlds 2</a> &nbsp; / &nbsp; 4.11.0.40 benchmark</p>
+<h1>DLSS Enabler 4.11.0.40 on Radeon</h1>
+<p><strong>The clearest change was lower memory use.</strong> In four matched pairs on the RX 9070 XT, .40 used about <strong>0.49 GiB less peak adapter VRAM</strong> than .26. Rendering rose <strong>0.82%</strong> at rest and <strong>0.46%</strong> in a camera pan. Framebuffer changes during the pan averaged <strong>69.11/s on .26 and 69.13/s on .40</strong>. This test gives little reason to expect smoother display delivery from the version change alone.</p>
+<p><a href="../#compare">Compare the images</a> · <a href="../data/trunk40/comparison.csv">Paired data</a> · <a href="../data/enabler-logs/4.11.0.40/all.txt">All .40 startup logs</a> · <a href="../trunk-26/">Earlier .25 vs .26 test</a></p>
+<h2 id="what-was-tested">What was tested</h2>
+<p>The Outer Worlds 2, Steam build 27313734, ran under GE-Proton11-17 on Fedora 45, Plasma Wayland and Mesa RADV 26.3.2. The 16 GiB RX 9070 XT drove a 2560 × 1440 display at 143.91 Hz. The game mounted <strong>Side Effects Guaranteed</strong>. The route used a save aboard the Incognito, so this is a ship-interior test and does not cover an expansion mission.</p>
+<p>The matched profile used Very High, hardware ray tracing, RT shadows off and zero motion blur. The only provider file that changed between builds was <code>OptiScaler/dlss-enabler-headless.dll</code>. The <a href="../sources/">unsigned .40 ZIP and DLL</a> were supplied privately. This comparison uses fresh .26 controls from the same session. The Steam installation stayed on .26 throughout. Both builds ran from a separate game copy with a cloned prefix and saves.</p>
+<p>The <a href="../data/trunk40/routes.csv">launch record</a> and <a href="../data/trunk40/exclusions.csv">exclusions</a> account for all <strong>50 game processes</strong>. The analysis includes 24 gameplay runs, six motion probes and four GPU timing runs. Three pilots established the route. Of the 13 excluded attempts, 11 ended outside the camera tolerance, one had an open menu and one lacked image readback. All processes exited cleanly.</p>
+<h2 id="four-matched-pairs">Four matched pairs</h2>
+<p>A stands for .26 and B for .40. Fresh processes ran in the order <strong>A B B A · B A A B</strong>, after three calibration runs. Each process held the same view for 32 seconds, scoring the first 30. A pan followed in its own measurement window. Each mean below gives every launch equal weight. The <a href="../data/trunk40/matrix.csv">individual runs</a> and <a href="../data/trunk40/segments.csv">movement segments</a> include the controls. The overlay-off trials, GPU probes and readbacks are separate.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Metric</th>
+<th style="text-align: right;">.26</th>
+<th style="text-align: right;">.40</th>
+<th style="text-align: right;">Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rendered FPS · still</td>
+<td style="text-align: right;">69.00</td>
+<td style="text-align: right;">69.57</td>
+<td style="text-align: right;">+0.82%</td>
+</tr>
+<tr>
+<td>Rendered FPS · pan</td>
+<td style="text-align: right;">67.56</td>
+<td style="text-align: right;">67.87</td>
+<td style="text-align: right;">+0.46%</td>
+</tr>
+<tr>
+<td>Vulkan presents/s · still</td>
+<td style="text-align: right;">206.99</td>
+<td style="text-align: right;">208.73</td>
+<td style="text-align: right;">+0.84%</td>
+</tr>
+<tr>
+<td>Framebuffer changes/s · still</td>
+<td style="text-align: right;">70.23</td>
+<td style="text-align: right;">70.42</td>
+<td style="text-align: right;">+0.27%</td>
+</tr>
+<tr>
+<td>Framebuffer changes/s · pan</td>
+<td style="text-align: right;">69.11</td>
+<td style="text-align: right;">69.13</td>
+<td style="text-align: right;">+0.03%</td>
+</tr>
+<tr>
+<td>Peak adapter GiB · still</td>
+<td style="text-align: right;">9.31</td>
+<td style="text-align: right;">8.82</td>
+<td style="text-align: right;">-5.23%</td>
+</tr>
+<tr>
+<td>Peak adapter GiB · pan</td>
+<td style="text-align: right;">9.37</td>
+<td style="text-align: right;">8.89</td>
+<td style="text-align: right;">-5.18%</td>
+</tr>
+<tr>
+<td>p99 neural interval, ms · still</td>
+<td style="text-align: right;">14.93</td>
+<td style="text-align: right;">14.82</td>
+<td style="text-align: right;">-0.72%</td>
+</tr>
+<tr>
+<td>p99 neural interval, ms · pan</td>
+<td style="text-align: right;">15.85</td>
+<td style="text-align: right;">15.56</td>
+<td style="text-align: right;">-1.83%</td>
+</tr>
+<tr>
+<td>p99 Vulkan gap, ms · pan</td>
+<td style="text-align: right;">14.35</td>
+<td style="text-align: right;">14.29</td>
+<td style="text-align: right;">-0.40%</td>
+</tr>
+</tbody>
+</table></div>
+<p>All four pairs favored .40 by <strong>0.47–0.63 FPS</strong> while stationary and <strong>0.24–0.43 FPS</strong> in motion. The pan’s display-side difference ranged from <strong>−1.03 to +1.69 framebuffer changes/s</strong>. The p95 interval between framebuffer changes was approximately <strong>20.85 ms</strong> for both builds. A small, consistent render gain did not carry through to a consistent improvement in that output measure. Four pairs in one scene cannot establish a gain across other games or levels.</p>
+<h3 id="pair-differences">Pair differences</h3>
+<p>Each value is .40 minus its paired .26 control. The <a href="../data/trunk40/routes.csv">run keys</a> identify the original sequence. The peak GiB column uses the stationary interval.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>.26 / .40 launch</th>
+<th style="text-align: right;">Δ still FPS</th>
+<th style="text-align: right;">Δ pan FPS</th>
+<th style="text-align: right;">Δ pan FB/s</th>
+<th style="text-align: right;">Δ peak GiB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>control</code> / <code>full</code></td>
+<td style="text-align: right;">+0.474</td>
+<td style="text-align: right;">+0.240</td>
+<td style="text-align: right;">+1.693</td>
+<td style="text-align: right;">-0.489</td>
+</tr>
+<tr>
+<td><code>controlrepeat</code> / <code>repeat</code></td>
+<td style="text-align: right;">+0.632</td>
+<td style="text-align: right;">+0.426</td>
+<td style="text-align: right;">-0.474</td>
+<td style="text-align: right;">-0.457</td>
+</tr>
+<tr>
+<td><code>controlthird</code> / <code>third</code></td>
+<td style="text-align: right;">+0.598</td>
+<td style="text-align: right;">+0.323</td>
+<td style="text-align: right;">-0.098</td>
+<td style="text-align: right;">-0.507</td>
+</tr>
+<tr>
+<td><code>controlfourth</code> / <code>fourth</code></td>
+<td style="text-align: right;">+0.558</td>
+<td style="text-align: right;">+0.243</td>
+<td style="text-align: right;">-1.031</td>
+<td style="text-align: right;">-0.495</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <a href="../data/trunk40/inputs.csv">camera trace</a> records 380 relative updates per pan. Each of these eight pans lasted <strong>5.320135–5.320154 seconds</strong> between markers. This round used absolute deadlines to avoid accumulating the delay after each input. In this group the <a href="../data/trunk40/landmarks.csv">landmark checks</a> caught a menu covering the first control’s starting view and two endpoints outside the 20-pixel horizontal limit. We moved every menu and response check after the pan, then repeated the affected launches. For a sensitivity check, adding back the two endpoint misses gives <strong>+0.84%</strong> at rest and <strong>+0.45%</strong> in motion. The menu-obstructed run remains excluded. See <a href="../data/trunk40/exclusions.csv">rejected attempts</a>.</p>
+<h3 id="response-and-hud">Response and HUD</h3>
+<p>The median time from relative mouse input to a changed XWayland image was <strong>75.89 ms on .26</strong> and <strong>74.73 ms on .40</strong>. The p90 readings were 86.51 and 86.10 ms. The existing filter accepted 73 of 80 and 65 of 80 inputs respectively. Some early changes could be background animation. Excluding all accepted readings below 15 ms as a sensitivity check gave 76.27 and 75.06 ms. Different rejection rates, short readings and run-to-run variation make a latency improvement uncertain. This probe ends before the panel. <a href="../data/trunk40/response.csv">All response trials</a></p>
+<p>In <strong>1,698 samples</strong> inside the eight pan windows the red area in the health-bar patch remained at full coverage. The <a href="../images/rev40-pan26.webp">end frames on .26</a> and <a href="../images/rev40-pan40.webp">.40</a> show a legible HUD. The patch check can catch a missing bar. It cannot rule out brief trails around weapons, the compass or moving text.</p>
+<h2 id="evidence-for-simultaneous-operation">Evidence for simultaneous operation</h2>
+<p><a href="../images/rev40-host.webp"><img alt="The OptiScaler control panel on the fourth .40 launch" src="../thumbs/rev40-host.webp" /></a></p>
+<p>The fourth accepted .40 launch ties the <a href="../data/enabler-logs/4.11.0.40/2026-12-24/t40-fourth/dlss-enabler.log">provider log</a> to the <code>fourth.stable</code> samples. The validation used game settings, loaded modules, diagnostic output, GPU queries, ray-tracing counters and captures from that process.</p>
+<ol>
+<li>Unreal Engine rendered the scene with hardware RT. The 30-second interval had <strong>4,168 top-level acceleration structure builds</strong> and <strong>2,084 direct ray calls</strong>. The no-generation control calibrates two builds per rendered frame in this scene.</li>
+<li>DLSSNR-AMD v0.1.1-alpha-hotfix evaluated one optimized FP8 pass in the OptiScaler ASI route, using Vulkan through Wine. The model was <code>CC_SMALL_FP8_OPTIMIZED</code>, Quality, with frame reuse disabled. The one saved <code>Layer1</code> agreed with the base RenoDX settings. Runtime diagnostics placed the pass <strong>before reconstruction at 1705 × 960</strong>. The <a href="../data/trunk40/neural.csv">neural trace</a> contains <strong>2,085</strong> evaluations, with a median <strong>2.259 ms</strong> of network work and <strong>2.343 ms</strong> total. Counters can differ by a frame at interval boundaries.</li>
+<li><a href="../images/rev40-host.webp">OptiScaler</a> showed active FSR 4.1.2 FP8 reconstructing DLSS Quality input to 2560 × 1440. The local provider took precedence over the Proton environment setting.</li>
+<li>Native Streamline DLSS-G supplied the game input. One headless Artur provider reported .40 with GhostBuster 3.7. The primary profile requested two interpolated frames, with dynamic MFG disabled. The measured ratio was <strong>2.99952 Vulkan present intervals per inferred render</strong>. The module trace showed no second replacement or independent Unreal FSR interpolation thread.</li>
+</ol>
+<p>These observations support the processing order. They do not trace a single image through the display’s physical scanout. The <a href="../enabler-logs/">startup log</a> establishes initialization. It contains no performance measurements.</p>
+<h3 id="f6-image-check">F6 image check</h3>
+<p>In <code>fourth</code>, F6 reduced timed neural evaluations to <strong>zero</strong> and restored <strong>59</strong> in the first sampled second after re-enabling. Compare the <a href="../images/rev40-initial.webp">initial frame</a>, <a href="../images/rev40-off.webp">off frame</a> and <a href="../images/rev40-on.webp">restored frame</a>. The mean absolute RGB change on the tank was <strong>9.602 levels</strong> out of 255 between initial and off, versus <strong>0.516</strong> between initial and restored. The corresponding deck-vent values were 5.224 and 0.731. These differences establish a visible change. They do not score image preference.</p>
+<p>Every matched launch passed the GPU toggle check. Only <strong>three of eight</strong> also passed the fixed-region image check. XWayland sometimes returned identical pixels across a toggle or the view shifted after the response probe. The comparison consistently uses the second off and second restored capture. The <a href="../data/trunk40/checks.json">checks file</a> preserves earlier readings and flags inconclusive sets. Later diagnostic runs added intervening region reads after performance sampling. No F5 or F7 comparison capture was used.</p>
+<h2 id="does-the-memory-difference-survive-with-the-overlay-off">Does the memory difference survive with the overlay off?</h2>
+<p>The four controls below used the same host configuration as the installed .26 game. The OptiScaler FPS overlay and file logging were off. Measurement probes stayed active. We ran <strong>.26, .40, .40, .26</strong> and sampled a single AMDGPU client for the game at 4 Hz. Matching the RX 9070 XT by PCI address excluded the integrated GPU.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Overlay off</th>
+<th style="text-align: right;">Still FPS</th>
+<th style="text-align: right;">Pan FPS</th>
+<th style="text-align: right;">Peak card GiB</th>
+<th style="text-align: right;">Client still GiB</th>
+<th style="text-align: right;">Client pan GiB</th>
+<th style="text-align: right;">Pan FB/s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>.26 overlay off 1</td>
+<td style="text-align: right;">69.01</td>
+<td style="text-align: right;">67.54</td>
+<td style="text-align: right;">9.21</td>
+<td style="text-align: right;">6.633</td>
+<td style="text-align: right;">6.747</td>
+<td style="text-align: right;">69.69</td>
+</tr>
+<tr>
+<td>.40 overlay off</td>
+<td style="text-align: right;">69.59</td>
+<td style="text-align: right;">67.77</td>
+<td style="text-align: right;">8.72</td>
+<td style="text-align: right;">6.113</td>
+<td style="text-align: right;">6.234</td>
+<td style="text-align: right;">70.07</td>
+</tr>
+<tr>
+<td>.40 relaunch</td>
+<td style="text-align: right;">69.56</td>
+<td style="text-align: right;">67.86</td>
+<td style="text-align: right;">8.69</td>
+<td style="text-align: right;">6.105</td>
+<td style="text-align: right;">6.221</td>
+<td style="text-align: right;">70.26</td>
+</tr>
+<tr>
+<td>.26 overlay off 2</td>
+<td style="text-align: right;">68.97</td>
+<td style="text-align: right;">67.50</td>
+<td style="text-align: right;">9.22</td>
+<td style="text-align: right;">6.622</td>
+<td style="text-align: right;">6.746</td>
+<td style="text-align: right;">69.23</td>
+</tr>
+</tbody>
+</table></div>
+<p>The average of the two per-launch median resident VRAM readings was <strong>6.628 GiB on .26 and 6.109 GiB on .40</strong> (-0.519 GiB). During motion the readings averaged 6.746 and 6.228 GiB. The <a href="../data/trunk40/client.csv">client counter trace</a> and the separate <a href="../data/trunk40/gpu.csv">adapter readings</a> measure different scopes. These samples do not identify the individual buffers or establish a cause inside the provider.</p>
+<p>This group averaged <strong>68.99 → 69.58 rendered FPS</strong> stationary and <strong>67.52 → 67.81</strong> in the pan. The <a href="../data/trunk40/comparison.csv">comparison CSV</a> keeps both overlay states separate.</p>
+<h2 id="the-graphics-controls">The graphics controls</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Profile</th>
+<th style="text-align: right;">Still FPS</th>
+<th style="text-align: right;">Pan FPS</th>
+<th style="text-align: right;">Presents/s</th>
+<th style="text-align: right;">FB/s</th>
+<th style="text-align: right;">NR ms</th>
+<th style="text-align: right;">Card GiB</th>
+<th style="text-align: right;">Response ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Original</td>
+<td style="text-align: right;">43.36</td>
+<td style="text-align: right;">42.39</td>
+<td style="text-align: right;">86.75</td>
+<td style="text-align: right;">4.63</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">8.75</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>Original repeat</td>
+<td style="text-align: right;">43.45</td>
+<td style="text-align: right;">42.52</td>
+<td style="text-align: right;">86.94</td>
+<td style="text-align: right;">4.43</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">8.63</td>
+<td style="text-align: right;">111.52</td>
+</tr>
+<tr>
+<td>FSR4 Quality</td>
+<td style="text-align: right;">95.74</td>
+<td style="text-align: right;">93.66</td>
+<td style="text-align: right;">95.74</td>
+<td style="text-align: right;">95.74</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">7.69</td>
+<td style="text-align: right;">47.31</td>
+</tr>
+<tr>
+<td>Quality + NR</td>
+<td style="text-align: right;">76.72</td>
+<td style="text-align: right;">74.86</td>
+<td style="text-align: right;">76.72</td>
+<td style="text-align: right;">76.72</td>
+<td style="text-align: right;">2.334</td>
+<td style="text-align: right;">8.04</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>Quality + 3×</td>
+<td style="text-align: right;">84.60</td>
+<td style="text-align: right;">82.42</td>
+<td style="text-align: right;">253.77</td>
+<td style="text-align: right;">44.58</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">8.35</td>
+<td style="text-align: right;">57.62</td>
+</tr>
+<tr>
+<td>Quality + NR + 3×</td>
+<td style="text-align: right;">69.59</td>
+<td style="text-align: right;">67.95</td>
+<td style="text-align: right;">208.86</td>
+<td style="text-align: right;">70.52</td>
+<td style="text-align: right;">2.336</td>
+<td style="text-align: right;">8.82</td>
+<td style="text-align: right;">74.38</td>
+</tr>
+<tr>
+<td>Full + RT shadows</td>
+<td style="text-align: right;">66.28</td>
+<td style="text-align: right;">64.69</td>
+<td style="text-align: right;">198.86</td>
+<td style="text-align: right;">67.69</td>
+<td style="text-align: right;">2.351</td>
+<td style="text-align: right;">8.78</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>Full at Native</td>
+<td style="text-align: right;">39.55</td>
+<td style="text-align: right;">38.17</td>
+<td style="text-align: right;">118.68</td>
+<td style="text-align: right;">40.51</td>
+<td style="text-align: right;">4.937</td>
+<td style="text-align: right;">9.69</td>
+<td style="text-align: right;">135.95</td>
+</tr>
+<tr>
+<td>NR after FSR4</td>
+<td style="text-align: right;">58.17</td>
+<td style="text-align: right;">56.96</td>
+<td style="text-align: right;">174.49</td>
+<td style="text-align: right;">59.62</td>
+<td style="text-align: right;">5.010</td>
+<td style="text-align: right;">8.87</td>
+<td style="text-align: right;">94.78</td>
+</tr>
+</tbody>
+</table></div>
+<p>The first seven profiles in the <a href="../data/trunk40/matrix.csv">matrix</a> repeat the original study. Each is a separate launch. This table also shows a second run of the original and a placement change. The full row here is the first matched .40 run. Still FPS and pan FPS count renders. The remaining columns are stationary measurements except for the separate input response probe. A dash in that column means fewer than 16 of 20 inputs passed the fixed filter. All trials remain in the <a href="../data/trunk40/response.csv">response data</a>. NR is total GPU time per evaluation, including routing.</p>
+<p><a href="../images/rev40-watermark.webp">FSR4 Quality alone</a> established the no-generation render ratio. <a href="../images/rev40-neural.webp">NR Control</a> confirmed FP8 Quality and pre-upscale placement with generation disabled. The <a href="../images/rev40-generator.webp">3×-only control</a> had no neural evaluations. Compare the <a href="../images/rev40-before.webp">normal profile</a>, <a href="../images/rev40-shadows.webp">ray-traced shadows</a>, <a href="../images/rev40-native.webp">Native</a> and <a href="../images/rev40-after.webp">post-upscale NR</a> in the <a href="../#compare">interactive viewer</a>.</p>
+<p><a href="../images/rev40-post-control.webp">Processing after reconstruction</a> ran at 2560 × 1440, increasing the median neural time from <strong>2.336 to 5.010 ms</strong>. The Native test also ran NR at output resolution but kept the pass ahead of reconstruction. Native here uses DLAA input into FSR4 at 1:1. The original profile instead used the game’s Native FSR with built-in frame interpolation, RT shadows and 20% blur. Its exact FSR version was unverified. Those multiple changes prevent a provider-only comparison to the original.</p>
+<p><strong>For a 60 FPS rendering target, use Quality with NR before FSR4.</strong> The .40 matched pans averaged 67.87 rendered FPS. Moving NR after FSR4 lowered that to 56.96 FPS, and Native reached 38.17. The camera-response median at Native was 135.95 ms. Hardware RT shadows are viable in this room at 64.69 rendered FPS in motion. They leave less margin for a busier area. The ratio of direct ray calls per render increased from about one to two with the shadow option. I would leave it off for a general profile.</p>
+<p>The placement comparison shows changes on the lit floor, around the doorway and on the cargo. The illuminated displays animate between runs. A pixel difference includes those changes and says little about temporal stability. The <a href="../#compare">full-size pairs</a> let readers decide whether the extra GPU time is worthwhile.</p>
+<p>Two FSR4-only launches and two 3×-only launches missed the endpoint check. Both controls passed on their final permitted repeat. The 3× control added a 1.41-second pause <strong>between</strong> the stationary window and the pan. The 380 commands and deadlines stayed fixed. A second image one second after each accepted endpoint placed both landmarks within three pixels of the reference. In the <a href="../data/trunk40/exclusions.csv">excluded attempts</a>, FSR4 alone still rendered 95.77–96.29 FPS at rest and the 3× control rendered 84.59–84.63. Those values agree closely with the accepted stationary results. None of these single-feature trials enter the .26 vs .40 pairs.</p>
+<p>The first shadow attempt rendered 66.26 FPS at rest and 64.61 in motion. Its worst horizontal offset was 21 pixels. A repeat after a 1.41-second pause between phases passed at five pixels. The same 20-pixel horizontal limit applied to every scored pan.</p>
+<h2 id="what-reached-the-display">What reached the display?</h2>
+<p><strong>120–144 distinct visible FPS remains unverified.</strong> The measured refresh was 143.91 Hz. The <a href="../data/trunk40/delivery.csv">display audit</a> connects three different points in the pipeline to the same event windows.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Sample</th>
+<th style="text-align: right;">Render FPS</th>
+<th style="text-align: right;">Presents/s</th>
+<th style="text-align: right;">MSC/s</th>
+<th style="text-align: right;">FB/s</th>
+<th style="text-align: right;">Short gaps</th>
+<th style="text-align: right;">Max FB gap, ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>baseline.pan</td>
+<td style="text-align: right;">42.39</td>
+<td style="text-align: right;">84.78</td>
+<td style="text-align: right;">81.76</td>
+<td style="text-align: right;">43.32</td>
+<td style="text-align: right;">0.00%</td>
+<td style="text-align: right;">27.80</td>
+</tr>
+<tr>
+<td>baseline.stable</td>
+<td style="text-align: right;">43.36</td>
+<td style="text-align: right;">86.75</td>
+<td style="text-align: right;">52.97</td>
+<td style="text-align: right;">4.63</td>
+<td style="text-align: right;">0.00%</td>
+<td style="text-align: right;">2383.43</td>
+</tr>
+<tr>
+<td>baselineagain.pan</td>
+<td style="text-align: right;">42.52</td>
+<td style="text-align: right;">85.05</td>
+<td style="text-align: right;">81.39</td>
+<td style="text-align: right;">44.45</td>
+<td style="text-align: right;">0.00%</td>
+<td style="text-align: right;">27.80</td>
+</tr>
+<tr>
+<td>baselineagain.stable</td>
+<td style="text-align: right;">43.45</td>
+<td style="text-align: right;">86.94</td>
+<td style="text-align: right;">52.47</td>
+<td style="text-align: right;">4.43</td>
+<td style="text-align: right;">0.00%</td>
+<td style="text-align: right;">2293.10</td>
+</tr>
+<tr>
+<td>controlfourth.stable</td>
+<td style="text-align: right;">68.94</td>
+<td style="text-align: right;">206.82</td>
+<td style="text-align: right;">138.27</td>
+<td style="text-align: right;">70.32</td>
+<td style="text-align: right;">66.68%</td>
+<td style="text-align: right;">62.54</td>
+</tr>
+<tr>
+<td>fourth.pan</td>
+<td style="text-align: right;">67.68</td>
+<td style="text-align: right;">203.22</td>
+<td style="text-align: right;">139.85</td>
+<td style="text-align: right;">68.10</td>
+<td style="text-align: right;">66.70%</td>
+<td style="text-align: right;">48.64</td>
+</tr>
+<tr>
+<td>fourth.stable</td>
+<td style="text-align: right;">69.50</td>
+<td style="text-align: right;">208.47</td>
+<td style="text-align: right;">138.83</td>
+<td style="text-align: right;">70.10</td>
+<td style="text-align: right;">66.69%</td>
+<td style="text-align: right;">62.54</td>
+</tr>
+<tr>
+<td>mfg.pan</td>
+<td style="text-align: right;">82.42</td>
+<td style="text-align: right;">247.65</td>
+<td style="text-align: right;">165.22</td>
+<td style="text-align: right;">82.69</td>
+<td style="text-align: right;">73.18%</td>
+<td style="text-align: right;">41.69</td>
+</tr>
+<tr>
+<td>mfg.stable</td>
+<td style="text-align: right;">84.60</td>
+<td style="text-align: right;">253.77</td>
+<td style="text-align: right;">91.60</td>
+<td style="text-align: right;">44.58</td>
+<td style="text-align: right;">79.84%</td>
+<td style="text-align: right;">55.59</td>
+</tr>
+<tr>
+<td>relaunch.stable</td>
+<td style="text-align: right;">69.56</td>
+<td style="text-align: right;">208.66</td>
+<td style="text-align: right;">139.10</td>
+<td style="text-align: right;">71.09</td>
+<td style="text-align: right;">66.76%</td>
+<td style="text-align: right;">34.74</td>
+</tr>
+<tr>
+<td>trunk.stable</td>
+<td style="text-align: right;">69.59</td>
+<td style="text-align: right;">208.73</td>
+<td style="text-align: right;">138.97</td>
+<td style="text-align: right;">70.95</td>
+<td style="text-align: right;">66.69%</td>
+<td style="text-align: right;">55.59</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Presents/s</strong> counts successful Vulkan presentation intervals. A short gap is shorter than one display period, about 6.95 ms.</li>
+<li><strong>MSC/s</strong> counts distinct XWayland media stream counter values from non-skipped completions per second. Several calls can share a counter.</li>
+<li><strong>FB/s</strong> counts observed primary framebuffer ID changes on DP-2 per second. Max FB gap uses consecutive observed changes. Framebuffer IDs cannot identify every visible image.</li>
+</ul>
+<p>In the fourth .40 stationary interval, <strong>6,251 present intervals</strong>, <strong>4,165 distinct XWayland counters</strong> and <strong>2,103 framebuffer changes</strong> all came from one 30-second sample. About two thirds of the present intervals were shorter than a refresh period. The game generated frames, yet the DP-2 counter remained close to the rendering rate.</p>
+<p>The original profile demonstrates the limitation. The two accepted stationary windows rendered <strong>43.36 and 43.45 FPS</strong> while the primary framebuffer ID changed only <strong>4.63 and 4.43 times/s</strong>. The corresponding pans showed <strong>43.32 and 44.45 changes/s</strong>. The display probe missed zero vblanks in all four intervals. A third launch, rejected for 25 pixels of endpoint drift, had 4.53 changes/s at rest and 43.83 in motion. Only two framebuffer IDs appeared in each stationary baseline. In a different profile, <code>mfg.pan</code>, the XWayland reading even exceeded the 143.91 Hz output rate. Neither counter can be converted directly to visible FPS.</p>
+<h2 id="gameplay-and-relaunch">Gameplay and relaunch</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Activity</th>
+<th style="text-align: right;">Seconds</th>
+<th style="text-align: right;">Rendered FPS</th>
+<th style="text-align: right;">Presents/s</th>
+<th style="text-align: right;">Ratio</th>
+<th style="text-align: right;">FB/s</th>
+<th style="text-align: right;">NR ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stationary</td>
+<td style="text-align: right;">30.00</td>
+<td style="text-align: right;">69.59</td>
+<td style="text-align: right;">208.73</td>
+<td style="text-align: right;">3.000</td>
+<td style="text-align: right;">70.95</td>
+<td style="text-align: right;">2.346</td>
+</tr>
+<tr>
+<td>Pan</td>
+<td style="text-align: right;">5.32</td>
+<td style="text-align: right;">67.77</td>
+<td style="text-align: right;">203.49</td>
+<td style="text-align: right;">3.003</td>
+<td style="text-align: right;">70.07</td>
+<td style="text-align: right;">2.344</td>
+</tr>
+<tr>
+<td>Walk through the door</td>
+<td style="text-align: right;">9.40</td>
+<td style="text-align: right;">64.19</td>
+<td style="text-align: right;">192.78</td>
+<td style="text-align: right;">3.003</td>
+<td style="text-align: right;">62.06</td>
+<td style="text-align: right;">2.346</td>
+</tr>
+<tr>
+<td>Dialogue</td>
+<td style="text-align: right;">10.76</td>
+<td style="text-align: right;">64.04</td>
+<td style="text-align: right;">192.31</td>
+<td style="text-align: right;">3.003</td>
+<td style="text-align: right;">35.98</td>
+<td style="text-align: right;">2.362</td>
+</tr>
+<tr>
+<td>Reloaded scene</td>
+<td style="text-align: right;">10.10</td>
+<td style="text-align: right;">69.60</td>
+<td style="text-align: right;">208.90</td>
+<td style="text-align: right;">3.001</td>
+<td style="text-align: right;">71.31</td>
+<td style="text-align: right;">2.347</td>
+</tr>
+<tr>
+<td>Relaunch · still</td>
+<td style="text-align: right;">30.00</td>
+<td style="text-align: right;">69.56</td>
+<td style="text-align: right;">208.66</td>
+<td style="text-align: right;">3.000</td>
+<td style="text-align: right;">71.09</td>
+<td style="text-align: right;">2.339</td>
+</tr>
+</tbody>
+</table></div>
+<p>The overlay-off .40 run (<code>trunk</code>) loaded the same save, opened <a href="../images/rev40-diagnostics.webp">NR Diagnostics</a> and showed <a href="../images/rev40-status.webp">a live layer</a> at 1705 × 960. The sampled Status frame showed 2.26 ms of network work and 0.08 ms of processing. Some other captures showed no active layer at that instant. The local FG field in NR Control can read Off with this host route. <a href="../images/rev40-flags.webp">OptiScaler’s controls</a>, the <a href="../images/rev40-graphics.webp">game settings</a>, the <a href="../images/rev40-rt.webp">ray-tracing menu</a> and the time series together establish the active profile.</p>
+<p>The first F6 toggle produced <strong>0 then 60</strong> timed evaluations in the off and restored windows. After the response probe and menu checks, a small camera correction aligned the starting view for the separate walk. It occurred outside every scored pan. The game moved through the door to Niles Abara, with <strong>64.19 rendered FPS during traversal</strong> and <strong>64.04 in dialogue</strong>. The <a href="../images/rev40-face-off.webp">off</a> and <a href="../images/rev40-dialogue.webp">restored</a> dialogue frames show readable replies. Head movement and animation prevent a fixed-pixel comparison. The second F6 test recorded <strong>0 then 58</strong> evaluations. No dialogue option was selected.</p>
+<p>Loading the original save through the pause menu returned both tracked landmarks to their initial coordinates in the <a href="../images/rev40-reload.webp">reloaded scene</a>. The game returned to the title and quit through its menu. The <a href="../data/enabler-logs/4.11.0.40/2026-12-24/t40-relaunch/dlss-enabler.log">relaunch log</a> belongs to a separate process. All measured launches started a new game process. The shader caches were kept warm, so this measures process startup with an existing cache.</p>
+<h2 id="what-changed-on-the-gpu">What changed on the GPU?</h2>
+<p>Separate timestamp runs used the order <strong>.26, .40, .40, .26</strong>. Each value is the mean of two launch medians, in milliseconds. We paired Vulkan timestamps around the observed optical-flow sequence and the two following interpolation sequences. The sum is formed per complete sample before taking the median. Lower times indicate less GPU work in the measured interval.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>GPU interval</th>
+<th style="text-align: right;">.26 ms</th>
+<th style="text-align: right;">.40 ms</th>
+<th style="text-align: right;">Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stationary · Optical flow</td>
+<td style="text-align: right;">0.11733</td>
+<td style="text-align: right;">0.11771</td>
+<td style="text-align: right;">+0.32%</td>
+</tr>
+<tr>
+<td>Stationary · Interpolation pair</td>
+<td style="text-align: right;">0.72582</td>
+<td style="text-align: right;">0.59008</td>
+<td style="text-align: right;">-18.70%</td>
+</tr>
+<tr>
+<td>Stationary · All three</td>
+<td style="text-align: right;">0.84142</td>
+<td style="text-align: right;">0.70703</td>
+<td style="text-align: right;">-15.97%</td>
+</tr>
+<tr>
+<td>Alternating pan · Optical flow</td>
+<td style="text-align: right;">0.12810</td>
+<td style="text-align: right;">0.12859</td>
+<td style="text-align: right;">+0.38%</td>
+</tr>
+<tr>
+<td>Alternating pan · Interpolation pair</td>
+<td style="text-align: right;">0.76636</td>
+<td style="text-align: right;">0.69271</td>
+<td style="text-align: right;">-9.61%</td>
+</tr>
+<tr>
+<td>Alternating pan · All three</td>
+<td style="text-align: right;">0.89280</td>
+<td style="text-align: right;">0.82111</td>
+<td style="text-align: right;">-8.03%</td>
+</tr>
+<tr>
+<td>Continuous turn · Optical flow</td>
+<td style="text-align: right;">0.12724</td>
+<td style="text-align: right;">0.12786</td>
+<td style="text-align: right;">+0.49%</td>
+</tr>
+<tr>
+<td>Continuous turn · Interpolation pair</td>
+<td style="text-align: right;">0.76463</td>
+<td style="text-align: right;">0.69080</td>
+<td style="text-align: right;">-9.66%</td>
+</tr>
+<tr>
+<td>Continuous turn · All three</td>
+<td style="text-align: right;">0.89094</td>
+<td style="text-align: right;">0.81878</td>
+<td style="text-align: right;">-8.10%</td>
+</tr>
+</tbody>
+</table></div>
+<p>In the pan, two interpolation passes took <strong>9.61% less GPU time</strong> on .40, saving <strong>0.074 ms per rendered frame</strong> in those passes. Both comparisons agreed. The first measured 0.76424 → 0.69250 ms and the reverse-order pair 0.76848 → 0.69292 ms, expressed as .26 → .40. The reduction was 18.70% stationary and 9.66% in the continuous turn. Optical flow changed by +0.38% in the pan. A fraction of a millisecond saved inside interpolation is consistent with the much smaller change in the whole frame.</p>
+<p>The four passes through the test produced 26,751 individual validated GPU intervals, including work between scored segments. After checking consecutive optical-flow and interpolation groups and trimming 100 ms from both ends of each measurement, <strong>6,484 complete triplets</strong> entered the analysis. An earlier .26 attempt finished 23 pixels from the start and is excluded.</p>
+<p>The second interpolation pass began with the same kernel on both versions, but its grid changed from <strong>214 × 120 to 40 × 23</strong>. Matching only the old dimensions would have skipped that interval. The <a href="../data/trunk40/cycle.csv">sequence audit</a> shows 21, 16 and 13 dispatches in the three timed regions on both builds. Six dispatches in the two interpolation regions changed grid size. These observations do not isolate the cause of the improvement.</p>
+<p>The <a href="../data/trunk40/dispatch.csv">per-sample durations</a> and <a href="../data/trunk40/dispatch.json">dispatch shapes</a> allow independent recomputation. The intervals exclude gaps between command buffers and other GPU work outside the markers. Diagnostic processes supplied no gameplay FPS samples.</p>
+<h2 id="motion-hud-and-latency-mode">Motion, HUD and latency mode</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Diagnostic</th>
+<th style="text-align: right;">Shaders</th>
+<th style="text-align: right;">Dispatches per cycle</th>
+<th style="text-align: right;">Whole cycles</th>
+<th style="text-align: right;">Warp dispatches</th>
+<th style="text-align: right;">Distinct strips</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>gb26</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">54</td>
+<td style="text-align: right;">329</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">320</td>
+</tr>
+<tr>
+<td>gb40</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">54</td>
+<td style="text-align: right;">331</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">320</td>
+</tr>
+<tr>
+<td>default</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">46</td>
+<td style="text-align: right;">330</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">320</td>
+</tr>
+<tr>
+<td>warp</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">46</td>
+<td style="text-align: right;">329</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">320</td>
+</tr>
+<tr>
+<td>text</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">46</td>
+<td style="text-align: right;">330</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">320</td>
+</tr>
+<tr>
+<td>module</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">46</td>
+<td style="text-align: right;">329</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">320</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <code>gb26</code> and <code>gb40</code> probes used the retained flags (<code>0x10100000</code>). Each observed <strong>320 distinct 1536 × 16 strips</strong> on consecutive Vulkan presents while the camera turned in one direction. Each window contained 212 TLAS builds and 106 direct ray calls. The neural query count was 107 on .26 and 106 on .40.</p>
+<p>On .40, <strong>311 of the 319 transitions</strong> moved three pixels horizontally and the other eight moved four pixels in the same direction. Aligning the strips reduced the median absolute green-channel difference from 5.08 to 0.86 on a 255-point scale. On .26 the counts were 299 and 20, and the difference fell from 5.13 to 0.89. The consistent displacement supports intermediate scene motion. A changed hash alone could be caused by noise. These narrow strips cannot measure ghosting across the whole image or show which frames the monitor displayed. The readback disturbed timing, so its FPS is excluded.</p>
+<p>A first .26 diagnostic recorded the provider dispatches but lacked image readback in the diagnostic build. It has its own <a href="../data/enabler-logs/4.11.0.26/2026-12-24/t40-readback/dlss-enabler.log">log</a> and <a href="../data/trunk40/exclusions.csv">exclusion</a>. Both retained motion runs used the same corrected layer. The timed GPU and ordinary gameplay tests used different layers without image copies.</p>
+<p>Both builds used GhostBuster 3.7. On .40, the retained flags yielded 54 labeled dispatches per cycle versus 46 under the defaults. This shows a change in GPU work without establishing how much ghosting was removed. The <a href="../data/trunk40/probes.json">full probe summary</a> and <a href="../data/trunk40/motion.csv">per-transition data</a> keep the experiments separate.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>.40 profile</th>
+<th style="text-align: right;">Render FPS</th>
+<th style="text-align: right;">Pan FPS</th>
+<th style="text-align: right;">Ratio</th>
+<th style="text-align: right;">Client response, ms</th>
+<th style="text-align: right;">Pan FB/s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Explicit flags</td>
+<td style="text-align: right;">69.59</td>
+<td style="text-align: right;">67.95</td>
+<td style="text-align: right;">3.001</td>
+<td style="text-align: right;">74.38</td>
+<td style="text-align: right;">70.36</td>
+</tr>
+<tr>
+<td>Host defaults</td>
+<td style="text-align: right;">69.28</td>
+<td style="text-align: right;">67.31</td>
+<td style="text-align: right;">3.000</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">69.42</td>
+</tr>
+<tr>
+<td>Latency request</td>
+<td style="text-align: right;">69.20</td>
+<td style="text-align: right;">67.33</td>
+<td style="text-align: right;">3.000</td>
+<td style="text-align: right;">75.20</td>
+<td style="text-align: right;">68.75</td>
+</tr>
+<tr>
+<td>Latency repeat</td>
+<td style="text-align: right;">69.23</td>
+<td style="text-align: right;">67.52</td>
+<td style="text-align: right;">3.001</td>
+<td style="text-align: right;">75.13</td>
+<td style="text-align: right;">68.19</td>
+</tr>
+<tr>
+<td>Defaults repeat</td>
+<td style="text-align: right;">69.26</td>
+<td style="text-align: right;">67.40</td>
+<td style="text-align: right;">3.001</td>
+<td style="text-align: right;">75.29</td>
+<td style="text-align: right;">69.32</td>
+</tr>
+</tbody>
+</table></div>
+<p>For the two .40 defaults runs and two latency requests, the order was default, request, request, default. The optional INI set <code>OverdriveMode=3</code> with automatic dispatch flags. The <a href="../data/enabler-logs/4.11.0.40/2026-12-24/t40-standard/dlss-enabler.log">default log</a> and <a href="../data/enabler-logs/4.11.0.40/2026-12-24/t40-latency/dlss-enabler.log">request log</a> show different startup paths.</p>
+<p>The default profile averaged 69.27 FPS at rest and 67.35 in motion. With the request those figures were 69.21 and 67.42 FPS. The initial default run had 15 valid response samples out of 20. The accepted repeat had 18. A separate attempt had 13 and missed the endpoint by 27 pixels, so it stays in the <a href="../data/trunk40/exclusions.csv">exclusion record</a>. Across the two accepted processes per profile, 33 of 40 default inputs and 35 of 40 requested-mode inputs met the individual filter. Pooled medians were 75.29 and 75.13 ms respectively. This is too little separation to claim reduced latency.</p>
+<p>Three separate .40 motion probes tried the numeric request next to the executable (<code>warp</code>), <code>Overdrive=latency</code> there (<code>text</code>), and both entries next to the headless module (<code>module</code>). All three reported hybrid initialization. The <a href="../data/trunk40/cycle.csv">anonymized dispatch trace</a> matched the default in all 46 positions, including grid and command-buffer order. None dispatched a shader from the set of seven candidates identified by warp-related resource names. This filter can miss implementations without those names.</p>
+<p><strong>Warping was not verified.</strong> I would keep the explicit flags and leave the optional latency request out of the headless profile. The trials do not test a full standalone Enabler installation.</p>
+<h2 id="reproduction">Reproduction</h2>
+<p>Use the <a href="../data-guide/">data guide</a> for the route, coordinate checks, physical storage units and counter definitions. The <a href="../data/trunk40/captures.csv">screenshot map</a> joins each new image to its original process. The <a href="../enabler-logs/">versioned logs</a> preserve startup lines with paths, times and identifiers removed. The <a href="../runbook/">runbook</a> documents the tested inputs, setup and rollback. The <a href="../benchmark/">portable guide</a> adapts the experiment to another game.</p>
+<p>From a checkout with Python 3.11 or later, run the following commands. The last command also needs ImageMagick 7 with WebP.</p>
+<pre><code class="language-bash">python3 scripts/replay.py
+python3 scripts/enabler_logs.py
+python3 scripts/compare_captures.py --build 40 --all
+</code></pre>
+</article>
+<aside class="toc"><h2>On this page</h2><div class="toc">
+<ul>
+<li><a href="#what-was-tested">What was tested</a></li>
+<li><a href="#four-matched-pairs">Four matched pairs</a><ul>
+<li><a href="#pair-differences">Pair differences</a></li>
+<li><a href="#response-and-hud">Response and HUD</a></li>
+</ul>
+</li>
+<li><a href="#evidence-for-simultaneous-operation">Evidence for simultaneous operation</a><ul>
+<li><a href="#f6-image-check">F6 image check</a></li>
+</ul>
+</li>
+<li><a href="#does-the-memory-difference-survive-with-the-overlay-off">Does the memory difference survive with the overlay off?</a></li>
+<li><a href="#the-graphics-controls">The graphics controls</a></li>
+<li><a href="#what-reached-the-display">What reached the display?</a></li>
+<li><a href="#gameplay-and-relaunch">Gameplay and relaunch</a></li>
+<li><a href="#what-changed-on-the-gpu">What changed on the GPU?</a></li>
+<li><a href="#motion-hud-and-latency-mode">Motion, HUD and latency mode</a></li>
+<li><a href="#reproduction">Reproduction</a></li>
+</ul>
+</div>
+<a href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/blob/main/TRUNK40.md">Read on GitHub ↗</a></aside>
+<section id="reading"><h2>Project guides</h2><div class="guides"><a href="../benchmark/"><strong>Run your own benchmark <span aria-hidden="true">↗</span></strong><span>Customize a portable prompt, establish a saved scene and compare builds in another game.</span></a><a href="../enabler-logs/"><strong>DLSS Enabler logs <span aria-hidden="true">↗</span></strong><span>Inspect redacted startup logs by version, date and measurement.</span></a><a href="../trunk-40/"><strong>4.11.0.40 benchmark <span aria-hidden="true">↗</span></strong><span>Compare .40 with .26 in matched gameplay, GPU timings and Radeon memory use.</span></a><a href="../trunk-26/"><strong>4.11.0.26 benchmark <span aria-hidden="true">↗</span></strong><span>Matched gameplay, interpolation timing, motion and delivery with the new build.</span></a><a href="../enabler/"><strong>4.11.0.25 benchmark <span aria-hidden="true">↗</span></strong><span>What changed with GhostBuster 3.7 and how the two builds compare.</span></a><a href="../report/"><strong>Technical report <span aria-hidden="true">↗</span></strong><span>How the processing order and frame rates were verified.</span></a><a href="../runbook/"><strong>Setup and rollback <span aria-hidden="true">↗</span></strong><span>Stage private inputs, preview the changes and verify the install.</span></a><a href="../data-guide/"><strong>Data and methods <span aria-hidden="true">↗</span></strong><span>Download observations and reproduce the numbers.</span></a><a href="../journal/"><strong>Test journal <span aria-hidden="true">↗</span></strong><span>Follow the seven controls and two pacing experiments.</span></a><a href="../troubleshooting/"><strong>Troubleshooting <span aria-hidden="true">↗</span></strong><span>Check misleading counters, missing modes and failed stages.</span></a><a href="../adaptation/"><strong>Adaptation guide <span aria-hidden="true">↗</span></strong><span>What carried over from Cyberpunk and what changed for UE5.</span></a><a href="../sources/"><strong>Component references <span aria-hidden="true">↗</span></strong><span>Upstream projects, file hashes and attribution.</span></a></div></section>
+</main>
+<footer class="wrap">
+<div><a href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux">gprocunier / GitHub</a><a href="../sources/">Third-party notes</a><a href="../data-guide/">Data guide</a><a href="#top">Back to top ↑</a></div>
+<p>The Outer Worlds 2 © Microsoft Corporation. This independent Linux graphics report was created under Microsoft's <a href="https://www.xbox.com/en-US/developers/rules">Game Content Usage Rules</a> using assets from The Outer Worlds 2. Microsoft does not endorse this report and has no affiliation with it.</p>
+</footer>
+</body>
+</html>

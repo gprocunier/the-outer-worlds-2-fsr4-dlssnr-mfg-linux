@@ -8,7 +8,7 @@
 <meta name="description" content="Download observations and reproduce the numbers.">
 <meta property="og:title" content="Data and methods · The Outer Worlds 2 on Linux">
 <meta property="og:description" content="Download observations and reproduce the numbers.">
-<meta property="og:image" content="https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/thumbs/rev26-on.webp">
+<meta property="og:image" content="https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/thumbs/rev40-on.webp">
 <meta property="og:type" content="article">
 <link rel="canonical" href="https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/data-guide/">
 <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
@@ -26,20 +26,101 @@
 <main id="main" class="wrap reading">
 <article><p class="eyebrow"><a href="../">The Outer Worlds 2</a> &nbsp; / &nbsp; Data and methods</p>
 <h1>Data and measurement guide</h1>
-<p>Run <code>python3 scripts/replay.py</code> from the repository root with Python 3.11 or newer. The <a href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/blob/main/scripts/replay.py">replay script</a> checks 94 intervals across the three dates, the optical-flow and interpolation timings, strip displacements, HUD coverage and camera response medians. It reads only the files published here.</p>
+<p>Run <code>python3 scripts/replay.py</code> from the repository root with Python 3.11 or newer. The <a href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/blob/main/scripts/replay.py">replay script</a> checks 145 intervals across four studies on three dates, the optical-flow and interpolation timings, strip displacements, HUD coverage and camera response medians. It reads only the files published here.</p>
 <h2 id="repeating-the-test-and-tracing-a-launch">Repeating the test and tracing a launch</h2>
-<p>The <a href="../benchmark/">portable benchmark prompt</a> explains how to select a different game, calibrate a scene and publish a new report. The <a href="../benchmark/route-example.json">example route</a> records the requested camera deltas. The four pan legs requested 5.32 seconds of delays. The <a href="../data/trunk26/segments.csv">December 24 segments</a> give measured elapsed time, which includes input and scheduling overhead.</p>
-<p>The <a href="../enabler-logs/">versioned Enabler logs</a> preserve startup messages from 33 gameplay launches and 19 other attempts. Join by date, build and run, since aliases such as <code>trunk</code> recur across dates. The <a href="../data/enabler-logs/index.csv">CSV index</a> lists the exact dataset and key. The <a href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/blob/main/scripts/enabler_logs.py">log verifier</a> checks the redacted records and versions separately from numerical replay. Raw application logs and private identities stay off GitHub.</p>
-<h2 id="what-the-camera-script-actually-did">What the camera script actually did</h2>
+<p>The <a href="../benchmark/">portable benchmark prompt</a> explains how to select a different game, calibrate a scene and publish a new report. The <a href="../benchmark/route-example.json">example route</a> records the requested camera deltas. The four pan legs requested 5.32 seconds of delays. The <a href="../data/trunk26/segments.csv">earlier December 24 segments</a> include input and scheduling overhead. The <a href="../data/trunk40/inputs.csv">later study</a> used absolute deadlines for each camera input.</p>
+<p>The <a href="../enabler-logs/">versioned Enabler logs</a> map each provider launch to a measurement or an exclusion. Use <code>dataset</code> and <code>key</code> in the <a href="../data/enabler-logs/index.csv">index</a> for joins. The later December 24 study uses a <code>t40-</code> prefix in log paths because both studies tested .26 on the same day. Calibration runs have route checks but no score. The controls without Enabler have no provider log.</p>
+<h2 id="december-24-26-vs-40">December 24 · .26 vs .40</h2>
+<p>Read <a href="../trunk-40/">the comparison</a> for the results. The <a href="../data/trunk40/matrix.csv">matrix</a> covers 24 separate launches, including two independent runs of the original settings. The <a href="../data/trunk40/segments.csv">segments</a> add 24 camera pans plus traversal, dialogue and a reload. Each timed row identifies one launch and one segment. Join the streams below by <code>run.segment</code>. All times are relative to the corresponding measurement. A route and its stationary sample are dependent measurements from one process.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
+<thead>
+<tr>
+<th>Data</th>
+<th>How to read it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../data/trunk40/comparison.csv">Paired comparison</a></td>
+<td>.40 minus .26 for each metric. Columns give the two means, change in the original unit, percentage of the .26 mean, and smallest and largest paired changes.</td>
+</tr>
+<tr>
+<td><a href="../data/trunk40/presents.csv">Presents</a></td>
+<td>Successful Vulkan presents in nanoseconds, cumulative TLAS builds and direct ray calls. Divide the change in builds by two in this calibrated scene.</td>
+</tr>
+<tr>
+<td><a href="../data/trunk40/neural.csv">Neural evaluations</a></td>
+<td>Aligned start times, layer and pass index, network time and total time in ns. Percentiles between evaluations describe the cadence of neural work.</td>
+</tr>
+<tr>
+<td><a href="../data/trunk40/display.csv">Display</a> · <a href="../data/trunk40/xpresent.csv">XWayland</a></td>
+<td>Vblank sequence and primary framebuffer change flag on DP-2. Separate XWayland completion data uses relative microseconds, media stream counters and skip flags. Neither is an optical measurement.</td>
+</tr>
+<tr>
+<td><a href="../data/trunk40/delivery.csv">Delivery checks</a></td>
+<td>One row per still or pan. The short-gap fraction counts successful Vulkan present intervals shorter than the observed mean display period. The MSC rate counts distinct XWayland media stream counters among non-skipped completions, divided by the full marker window. The longest framebuffer gap is between successive measured changes, excluding the edges of the window.</td>
+</tr>
+<tr>
+<td><a href="../data/trunk40/gpu.csv">GPU</a> · <a href="../data/trunk40/client.csv">Game client</a></td>
+<td>Whole-adapter readings and a separate 4 Hz sample of game-client buffers with the overlay off. Byte columns use 2³⁰ bytes per GiB.</td>
+</tr>
+<tr>
+<td><a href="../data/trunk40/response.csv">Response</a> · <a href="../data/trunk40/hud.csv">HUD</a></td>
+<td>All 20 alternating input trials per launch, including rejected trials, and sampled health-bar coverage. A pixel change in XWayland is a response proxy. Per-launch estimates require at least 16 of 20 valid samples. The pooled response comparison includes every accepted input from the matched version trials.</td>
+</tr>
+<tr>
+<td><a href="../data/trunk40/captures.csv">Capture sources</a></td>
+<td>Each new screenshot links to exactly one launch, capture event and Enabler version. Match <code>capture</code> to the <a href="../data/captures.csv">image hashes</a> and <code>run</code> to the matrix.</td>
+</tr>
+<tr>
+<td><a href="../data/trunk40/checks.json">Checks</a></td>
+<td>Provider, host flags, overlay and file logging, response distribution, F6 counts, and image checks from outside the performance windows.</td>
+</tr>
+<tr>
+<td><a href="../data/trunk40/routes.csv">Camera runs</a> · <a href="../data/trunk40/inputs.csv">Per-input trace</a> · <a href="../data/trunk40/landmarks.csv">Landmarks</a></td>
+<td>Launch order among accepted runs and pilots, requested deadlines, send and flush offsets, and measured image offsets.</td>
+</tr>
+<tr>
+<td><a href="../data/trunk40/dispatch.csv">GPU samples</a> · <a href="../data/trunk40/dispatch.json">Dispatch checks</a></td>
+<td>Three query durations per accepted GPU sequence in ns. Each device timestamp pair must match the observed command buffer, dispatch order and dimensions.</td>
+</tr>
+<tr>
+<td><a href="../data/trunk40/cycle.csv">Compute sequence</a></td>
+<td>The observed repeating sequence for each motion probe. Kernel numbers are anonymous ordinals common to this study. Command buffer numbers start at zero within a cycle. A 0 × 0 × 0 entry represents an indirect dispatch. The warp flag identifies matches to the local resource-name filter.</td>
+</tr>
+<tr>
+<td><a href="../data/trunk40/motion.csv">Image strip transitions</a> · <a href="../data/trunk40/probes.json">Probe results</a></td>
+<td>Displacement and green-channel differences for consecutive pre-compositor strips in separate launches.</td>
+</tr>
+<tr>
+<td><a href="../data/trunk40/exclusions.csv">Excluded launches</a></td>
+<td>Reasons and relevant measurements from rejected attempts. <code>replacement</code> links to the accepted profile. The comparison and profiles omit all rejected runs. The shared <code>launch_number</code> in the route and exclusion files gives the original sequence including retries.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="matched-trials-and-timing">Matched trials and timing</h3>
+<p>A is .26 and B is .40. The four adjacent pairs were A1/B1, B2/A2, B3/A3 and A4/B4. Pairing the nearest runs gives both versions equal coverage of the first and second positions. Each build gets four equally weighted launches in the main comparison. The overlay-off group uses A/B/B/A with two launches per build and is reported separately. Both groups retained the same external measurement probes. All four overlay-off runs used a 1.41-second pause between stationary sampling and the camera pan. The GPU timestamp and image readback experiments are separate again.</p>
+<p>The fixed scene was the ship interior on the Incognito. The saved settings reported vertical FOV 59 and mouse sensitivity 0.114850. Three pilot launches started on the same view. After loading and recognizing the live health bar, the game held the view for 32 seconds, with the first 30 scored. Camera movement followed. Response inputs, F6, End and Insert came later. The pan used 95 updates per leg with horizontal deltas +5, −5, −5 and +5. Absolute monotonic deadlines were 14 ms apart. The minimum spacing was 75% of the nominal period, to prevent a burst after a missed step.</p>
+<p><code>window_ns</code> is the measured interval between the two game-event markers. It includes the small cost of logging the markers. <code>elapsed_ns</code> is the input loop duration, including the final delay. <code>deadline_ns</code>, <code>sent_ns</code> and <code>flushed_ns</code> are relative to that loop’s start. Flush records when Xlib sent the request. It does not identify when the game processed it. Lateness is send time minus deadline. The p99 uses sorted zero-based index <code>floor(0.99 × count)</code>. The pan gates were 380 events, less than 0.25% duration error, p99 lateness below 3 ms and maximum below 14 ms.</p>
+<p>The reference was the first pilot's pre-pan frame. For each image we located two rigid features by minimizing mean absolute grayscale error, first on a four-pixel search grid and then within three pixels of its best match. Coordinates are x, y, width, height in the 2560 × 1440 image. The window edge used (805, 354, 195, 273) and the crate (1280, 445, 178, 176), sampled every third pixel along each axis. The limits were 20 pixels horizontally, 10 vertically and 30 intensity levels. The end check followed 350 ms of settling. These tests constrain the view and input schedule. They cannot prove identical camera angles on every intermediate frame.</p>
+<p>The accepted FSR4-only and 3×-only controls also recorded a second endpoint one second later. On four retries (3× only, shadows, repeat of the original profile and default flags) the script waited an additional 1.41 seconds between the stationary sample and the first camera input. In these and several other single-profile runs, four region readbacks during the 350 ms settling period checked the XWayland image after the final input. All four overlay-off controls used those four reads during the 350 ms after the last camera input. None of the eight main matched runs used those extra readbacks. Both members of each version pair used the same timing procedure.</p>
+<h3 id="timing-markers-in-26-and-40">Timing markers in .26 and .40</h3>
+<p>The motion probes located 54 labeled dispatches per complete cycle on each build with the explicit flags. Count from zero in the captured sequence. The <a href="../data/trunk40/dispatch.json">timestamped regions</a> cover dispatches 0–20, 22–37 and 38–50 inclusive. The optical-flow region used identical dispatch grids. Both interpolation passes share an internal kernel that appeared on a 214 × 120 grid on .26 and a 40 × 23 grid on .40. The second pass starts with this kernel in a different command buffer. Looking only for the earlier 214 × 120 grid would miss that pass on .40.</p>
+<p>After a 23-pixel endpoint miss in the first timing attempt, all four scored timing launches used a 1.41-second pause between the stationary window and pan. No GPU samples from that pause enter the medians. The diagnostic layer matched the kernel identity and command buffer, then the validator checked every recorded dispatch against that build’s sequence. The first interpolation interval contained 16 dispatches and the second 13. Each ended at the indirect UI cache dispatch. Six dispatches changed grid size between builds across the two lists. A <a href="../data/trunk40/dispatch.csv">raw sample</a> holds three durations, excluding gaps between command buffers and all work outside the markers. The two interpolation times are summed within a sample before computing the launch median. The table averages two medians per build.</p>
+<h3 id="game-client-vram">Game-client VRAM</h3>
+<p>The overlay-off launches sampled the instrumented game’s <a href="https://docs.kernel.org/gpu/drm-usage-stats.html">DRM client counters</a> on the RX 9070 XT. The reader matched the PCI device, deduplicated file descriptors by client ID and checked for the same single client at the beginning and end. Integrated graphics were excluded. The client columns distinguish resident VRAM, total requested VRAM, shared memory and resident GTT. Shared memory can already be part of resident VRAM. Do not add the two columns. <code>device_vram_bytes</code> is a simultaneous whole-adapter reading. The main matrix reports peak adapter use. The separate comparison uses the mean of the per-run client medians.</p>
+<h3 id="visual-checks">Visual checks</h3>
+<p>The game window sometimes returned repeated images across a toggle. The raw GPU query counts remain separate from screenshot interpretation. Each numerical check compares the initial on frame, the second off frame and the second restored frame in fixed regions. The tank, barrel and deck-vent differences must all exceed twice their on-to-restored difference for a clear result. The checks retain earlier differences as well. An inconclusive visual check is excluded from visual claims. It does not change frame counts recorded earlier in that process.</p>
+<h2 id="camera-timing-in-the-first-three-studies">Camera timing in the first three studies</h2>
 <p>The <a href="../data/route-legs.csv">leg timings CSV</a> contains 201 commands across 63 movement intervals. Join by UTC date, run alias and segment. Forty gameplay pans correspond to the published pan rows. Six isolated GPU timing launches each contributed a pan and a turn. Eleven motion probes each contributed a forward sweep. Diagnostic aliases match the <a href="../data/enabler-logs/index.csv">log index</a>. No desktop input or wall-clock times appear in the export.</p>
 <ul>
 <li>Each row records one group of relative input updates. <code>dx</code> and <code>dy</code> are requested counts per update. <code>updates</code> is the requested repeat count and <code>delay_ms</code> is the requested pause per update.</li>
 <li><code>command_ns</code> measures time from the segment start marker to the group command. <code>next_marker_ns</code> locates the next command or the segment end. The last value divided by a billion gives the measured interval in seconds. The first command can begin after zero. The logs did not record the delivery time of every individual update or the realized camera angle.</li>
-<li>The reference script slept after each relative movement. Its overhead varied with the workload. For example, the December 24 gameplay pans took 5.673 to 7.958 seconds for 5.32 seconds of requested delays. Check actual motion before comparing profiles. For the .25 and .26 comparison the mean gameplay duration differed by 1.07%, while the GPU probe pan differed by 0.05%.</li>
+<li>The reference script slept after each relative movement. Its overhead varied with the workload. For example, the earlier .26 gameplay pans took 5.673 to 7.958 seconds for 5.32 seconds of requested delays. Check actual motion before comparing profiles. For the .25 and .26 comparison the mean gameplay duration differed by 1.07%, while the GPU probe pan differed by 0.05%.</li>
 <li>For a new run, calibrate travel with landmark captures and publish both requested and measured timing. Prefer an absolute schedule with bounded lateness. Reject a missed route or timing tolerance under the same rule for every build.</li>
 </ul>
 <p>The numerical replay checks each command against the reference recipe and every gameplay pan duration against its exported segment. It recomputes the differences between builds without modifying the original performance data.</p>
-<h2 id="december-24-update">December 24 update</h2>
+<h2 id="december-24-25-vs-26">December 24 · .25 vs .26</h2>
 <p>The <a href="../trunk-26/">4.11.0.26 report</a> compares the new DLL with 4.11.0.25 on the same day. The first four complete measurements were .25, .26, .26, .25. In the data these runs are <code>control</code>, <code>full</code>, <code>repeat</code> and <code>controlrepeat</code>. The two runs using the installed files have their own rows, <code>trunk</code> and <code>relaunch</code>. All rates for a paired comparison give the two runs on each build equal weight. For the response distribution we also report pooled readings. A single run contains correlated observations, so sample counts do not represent independent launches.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>
 <thead>
@@ -194,7 +275,7 @@ measured ratio   = (present rows - 1) / inferred renders
 <p>The display rate uses changes between consecutive observations of DP-2's primary framebuffer ID divided by the elapsed vblank interval. The first observation is the reference, so <code>changed</code> starts at zero. Gaps in the vblank sequence identify missed samples. ID changes can include compositor activity. A reused buffer may also change content. The probe cannot establish how many unique game images reached the panel.</p>
 <p>Frame-time percentiles refer to present-call spacing. Framebuffer percentiles use only observed changes. NR GPU time includes routing unless labeled network. Peak GiB covers all adapter allocations visible at 250 ms sampling intervals. The camera probe used relative mouse events and the first XWayland image change above the noise threshold. It accepted trials below 250 ms with noise below 1.5. The endpoint excludes panel and peripheral hardware.</p>
 <h2 id="image-checks">Image checks</h2>
-<p>For an optional pixel-level replay, install ImageMagick 7 with WebP support and run <code>python3 scripts/compare_captures.py --all</code> from the checkout. The <a href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/blob/main/scripts/compare_captures.py">capture comparison script</a> verifies encoded files and decoded RGB hashes. Without <code>--all</code> it verifies just the seven images needed by the comparison.</p>
+<p>For an optional pixel-level replay, install ImageMagick 7 with WebP support and run <code>python3 scripts/compare_captures.py --build 26 --all</code> from the checkout. The <a href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/blob/main/scripts/compare_captures.py">capture comparison script</a> verifies encoded files and decoded RGB hashes. Without <code>--all</code> it verifies just the seven images needed by the comparison.</p>
 <p>The December 24 stationary reference is <a href="../images/rev26-before.webp">Quality before FSR4</a>. Compare it with the <a href="../images/rev26-repeat.webp">second Quality trial</a>, <a href="../images/rev26-shadows.webp">RT shadows</a>, <a href="../images/rev26-native.webp">Native</a> and <a href="../images/rev26-after.webp">post-upscale processing</a>. The barrel-base crop spans (302, 610) to (1162, 835), the tank spans (1510, 446) to (1772, 670), and the deck vents span (751, 1007) to (1800, 1150). Each crop excludes its right and bottom edges. The script also compares <a href="../images/rev26-off.webp">F6 off</a> with <a href="../images/rev26-on.webp">F6 restored</a> in the installed run. The average absolute channel difference describes how much pixels changed. It cannot measure artistic quality or estimate ghosting.</p>
 <p>Full-size WebP images are 2560 × 1440. Their decoded RGB bytes matched the source captures before publication. Hash RGB as row-major 8-bit R, G, B samples with no alpha channel. Smaller preview images use lossy compression. Use the full-size pairs for inspection.</p>
 <p>The stationary <a href="../images/nr-on.webp">on</a>, <a href="../images/nr-off.webp">off</a> and <a href="../images/restored.webp">restored</a> frames were captured using F6. The barrel region spans (370, 508) to (885, 743) and the tank spans (1510, 446) to (1772, 670), with the upper limits excluded. The error is the mean absolute difference over RGB channels on a 0–255 scale. The off/off and restored/restored entries summarize additional repeat exposures. The original F5 comparison shortcut was excluded because it can change placement. The update uses F7 for capture and F6 for A/B.</p>
@@ -203,8 +284,15 @@ measured ratio   = (present rows - 1) / inferred renders
 <aside class="toc"><h2>On this page</h2><div class="toc">
 <ul>
 <li><a href="#repeating-the-test-and-tracing-a-launch">Repeating the test and tracing a launch</a></li>
-<li><a href="#what-the-camera-script-actually-did">What the camera script actually did</a></li>
-<li><a href="#december-24-update">December 24 update</a><ul>
+<li><a href="#december-24-26-vs-40">December 24 · .26 vs .40</a><ul>
+<li><a href="#matched-trials-and-timing">Matched trials and timing</a></li>
+<li><a href="#timing-markers-in-26-and-40">Timing markers in .26 and .40</a></li>
+<li><a href="#game-client-vram">Game-client VRAM</a></li>
+<li><a href="#visual-checks">Visual checks</a></li>
+</ul>
+</li>
+<li><a href="#camera-timing-in-the-first-three-studies">Camera timing in the first three studies</a></li>
+<li><a href="#december-24-25-vs-26">December 24 · .25 vs .26</a><ul>
 <li><a href="#boundaries-of-the-gpu-measurements">Boundaries of the GPU measurements</a></li>
 </ul>
 </li>
@@ -216,7 +304,7 @@ measured ratio   = (present rows - 1) / inferred renders
 </ul>
 </div>
 <a href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/blob/main/DATA.md">Read on GitHub ↗</a></aside>
-<section id="reading"><h2>Project guides</h2><div class="guides"><a href="../benchmark/"><strong>Run your own benchmark <span aria-hidden="true">↗</span></strong><span>Customize a portable prompt, establish a saved scene and compare builds in another game.</span></a><a href="../enabler-logs/"><strong>DLSS Enabler logs <span aria-hidden="true">↗</span></strong><span>Inspect 52 redacted startup logs by version, date and measurement.</span></a><a href="../trunk-26/"><strong>4.11.0.26 benchmark <span aria-hidden="true">↗</span></strong><span>Matched gameplay, interpolation timing, motion and delivery with the new build.</span></a><a href="../enabler/"><strong>4.11.0.25 benchmark <span aria-hidden="true">↗</span></strong><span>What changed with GhostBuster 3.7 and how the two builds compare.</span></a><a href="../report/"><strong>Technical report <span aria-hidden="true">↗</span></strong><span>How the processing order and frame rates were verified.</span></a><a href="../runbook/"><strong>Setup and rollback <span aria-hidden="true">↗</span></strong><span>Stage private inputs, preview the changes and verify the install.</span></a><a href="../data-guide/"><strong>Data and methods <span aria-hidden="true">↗</span></strong><span>Download observations and reproduce the numbers.</span></a><a href="../journal/"><strong>Test journal <span aria-hidden="true">↗</span></strong><span>Follow the seven controls and two pacing experiments.</span></a><a href="../troubleshooting/"><strong>Troubleshooting <span aria-hidden="true">↗</span></strong><span>Check misleading counters, missing modes and failed stages.</span></a><a href="../adaptation/"><strong>Adaptation guide <span aria-hidden="true">↗</span></strong><span>What carried over from Cyberpunk and what changed for UE5.</span></a><a href="../sources/"><strong>Component references <span aria-hidden="true">↗</span></strong><span>Upstream projects, file hashes and attribution.</span></a></div></section>
+<section id="reading"><h2>Project guides</h2><div class="guides"><a href="../benchmark/"><strong>Run your own benchmark <span aria-hidden="true">↗</span></strong><span>Customize a portable prompt, establish a saved scene and compare builds in another game.</span></a><a href="../enabler-logs/"><strong>DLSS Enabler logs <span aria-hidden="true">↗</span></strong><span>Inspect redacted startup logs by version, date and measurement.</span></a><a href="../trunk-40/"><strong>4.11.0.40 benchmark <span aria-hidden="true">↗</span></strong><span>Compare .40 with .26 in matched gameplay, GPU timings and Radeon memory use.</span></a><a href="../trunk-26/"><strong>4.11.0.26 benchmark <span aria-hidden="true">↗</span></strong><span>Matched gameplay, interpolation timing, motion and delivery with the new build.</span></a><a href="../enabler/"><strong>4.11.0.25 benchmark <span aria-hidden="true">↗</span></strong><span>What changed with GhostBuster 3.7 and how the two builds compare.</span></a><a href="../report/"><strong>Technical report <span aria-hidden="true">↗</span></strong><span>How the processing order and frame rates were verified.</span></a><a href="../runbook/"><strong>Setup and rollback <span aria-hidden="true">↗</span></strong><span>Stage private inputs, preview the changes and verify the install.</span></a><a href="../data-guide/"><strong>Data and methods <span aria-hidden="true">↗</span></strong><span>Download observations and reproduce the numbers.</span></a><a href="../journal/"><strong>Test journal <span aria-hidden="true">↗</span></strong><span>Follow the seven controls and two pacing experiments.</span></a><a href="../troubleshooting/"><strong>Troubleshooting <span aria-hidden="true">↗</span></strong><span>Check misleading counters, missing modes and failed stages.</span></a><a href="../adaptation/"><strong>Adaptation guide <span aria-hidden="true">↗</span></strong><span>What carried over from Cyberpunk and what changed for UE5.</span></a><a href="../sources/"><strong>Component references <span aria-hidden="true">↗</span></strong><span>Upstream projects, file hashes and attribution.</span></a></div></section>
 </main>
 <footer class="wrap">
 <div><a href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux">gprocunier / GitHub</a><a href="../sources/">Third-party notes</a><a href="../data-guide/">Data guide</a><a href="#top">Back to top ↑</a></div>

@@ -12,8 +12,8 @@ BUILD = "4.11.0.26"
 DAY = "2026-12-24"
 
 
-def fixture(run="trunk"):
-    public = (ARCHIVE / filename(BUILD, DAY, run)).read_bytes()
+def fixture(run="trunk", build=BUILD):
+    public = (ARCHIVE / filename(build, DAY, run)).read_bytes()
     private = (
         public.replace(PUBLIC.encode(), b"[Wed May 13 12:23:45] [tid 12345] ")
         .replace(b"<game>", rb"Z:\Synthetic\PrivateProfile\Arkansas\Binaries\Win64")
@@ -34,6 +34,15 @@ class EnablerLogTests(unittest.TestCase):
             self.assertEqual(validate_public(result, BUILD), signal)
             for token in (b"PrivateProfile", b"12:23:45", b"12345", b"54321", b"Z:\\"):
                 self.assertNotIn(token, result)
+
+    def test_fourth_build_preserves_both_startup_transcripts(self):
+        build = "4.11.0.40"
+        for run, signal in (("t40-trunk", "missing"), ("t40-latency", "hybrid")):
+            raw, expected = fixture(run, build)
+            self.assertEqual(redact(raw, build), expected)
+            self.assertEqual(validate_public(expected, build), signal)
+            with self.assertRaises(ValueError):
+                redact(raw, BUILD)
 
     def test_refuses_stale_mixed_truncated_or_unknown_inputs(self):
         raw, public = fixture()
@@ -67,18 +76,18 @@ class EnablerLogTests(unittest.TestCase):
         records = read_archive()
         self.assertEqual(
             Counter(r["kind"] for r in records),
-            {"gameplay": 33, "motion": 11, "timing": 6, "excluded": 2},
+            {"gameplay": 53, "motion": 17, "timing": 10, "excluded": 12, "pilot": 3},
         )
-        self.assertEqual(Counter(r["ini_signal"] for r in records), {"missing": 45, "hybrid": 7})
-        self.assertEqual(len({r["sha256"] for r in records}), 5)
-        self.assertEqual(sum(bool(r["provider_sha256"]) for r in records), 41)
-        self.assertEqual(len({r["path"] for r in records}), 52)
+        self.assertEqual(Counter(r["ini_signal"] for r in records), {"missing": 83, "hybrid": 12})
+        self.assertEqual(len({r["sha256"] for r in records}), 7)
+        self.assertEqual(sum(bool(r["provider_sha256"]) for r in records), 84)
+        self.assertEqual(len({r["path"] for r in records}), 95)
 
     def test_unlisted_log_and_mismatched_record_are_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp).resolve() / "fixture"
             shutil.copytree(ARCHIVE, root)
-            self.assertEqual(len(read_archive(root)), 52)
+            self.assertEqual(len(read_archive(root)), 95)
             extra = root / "unreviewed.log"
             extra.write_text("unrelated text")
             with self.assertRaises(ValueError):

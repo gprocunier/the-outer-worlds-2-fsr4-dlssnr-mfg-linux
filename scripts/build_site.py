@@ -11,7 +11,7 @@ from pathlib import Path
 import markdown
 
 from enabler_logs import ARCHIVE, read_archive
-from replay import rows
+from replay import CANDIDATES, CONTROLS, rows
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
@@ -26,7 +26,12 @@ GUIDES = {
     "ENABLER_LOGS.md": (
         "enabler-logs",
         "DLSS Enabler logs",
-        "Inspect 52 redacted startup logs by version, date and measurement.",
+        "Inspect redacted startup logs by version, date and measurement.",
+    ),
+    "TRUNK40.md": (
+        "trunk-40",
+        "4.11.0.40 benchmark",
+        "Compare .40 with .26 in matched gameplay, GPU timings and Radeon memory use.",
     ),
     "TRUNK26.md": (
         "trunk-26",
@@ -59,6 +64,62 @@ GUIDES = {
     "THIRD_PARTY.md": ("sources", "Component references", "Upstream projects, file hashes and attribution."),
 }
 PAIRS = [
+    (
+        "4.11.0.40 · Neural rendering · F6",
+        "rev40-off",
+        "rev40-on",
+        "NR off",
+        "NR on",
+        "F6 paused neural work and restored it at the same viewpoint. Compare the tank casing, the barrels and the deck vents. The small equipment display animates independently.",
+    ),
+    (
+        ".26 vs .40 · Stationary view",
+        "rev40-control",
+        "rev40-before",
+        "4.11.0.26",
+        "4.11.0.40",
+        "The first matched pair used the same save, Quality input and GhostBuster settings. The top-left counter belongs to the test overlay. Use the recorded timings to compare frame rates.",
+    ),
+    (
+        ".26 vs .40 · End of camera pan",
+        "rev40-pan26",
+        "rev40-pan40",
+        "4.11.0.26",
+        "4.11.0.40",
+        "Both builds received 380 relative inputs over 5.32 seconds. Small differences in the final view and animation phase are expected. A still cannot establish a change in ghosting.",
+    ),
+    (
+        "4.11.0.40 · Before vs after FSR4",
+        "rev40-before",
+        "rev40-after",
+        "Before FSR4",
+        "After FSR4",
+        "Compare the vents and distant edges. Processing before FSR4 used 1705 × 960. Processing after FSR4 used the 2560 × 1440 output.",
+    ),
+    (
+        "4.11.0.40 · Ray-traced shadows",
+        "rev40-before",
+        "rev40-shadows",
+        "Shadows off",
+        "Shadows on",
+        "Both scenes use hardware ray tracing. Only the shadow setting changes. Check the shadows beneath the machinery.",
+    ),
+    (
+        "4.11.0.40 · Quality vs Native",
+        "rev40-before",
+        "rev40-native",
+        "Quality",
+        "Native",
+        "Both outputs are 2560 × 1440. Native uses the full resolution for neural processing. Compare the railings and surface details.",
+    ),
+    (
+        "4.11.0.40 · Dialogue · F6",
+        "rev40-face-off",
+        "rev40-dialogue",
+        "NR off",
+        "NR on",
+        "Dialogue continues between captures. Compare the UI and texture detail with care because expression, lighting and pose can change.",
+    ),
     (
         "4.11.0.26 · Neural rendering · F6",
         "rev26-off",
@@ -174,6 +235,22 @@ PAIRS = [
 ]
 PROOF = [
     (
+        "rev40-host",
+        "FSR 4.1.2 and 3× MFG",
+        "The active OptiScaler host reports FP8, Enabler 4.11.0.40 and static 3×",
+    ),
+    ("rev40-flags", "GhostBuster 3.7", "The active flags show antighosting and Ignore UI texture"),
+    (
+        "rev40-status",
+        "Before FSR4 at 1705 × 960",
+        "NR Control shows one optimized FP8 pass at internal resolution",
+    ),
+    ("rev40-diagnostics", "Neural execution", "Diagnostics showing completed evaluations during gameplay"),
+    ("rev40-dialogue", "Dialogue and HUD", "Dialogue and options on the Incognito with NR enabled"),
+    ("rev40-reload", "Return to the ship", "Gameplay resumed after loading the copied save"),
+]
+TRUNK26_PROOF = [
+    (
         "rev26-host",
         "FSR 4.1.2 and 3× MFG",
         "The active OptiScaler host reports FP8, Enabler 4.11.0.26 and static 3×",
@@ -270,7 +347,7 @@ def page(title, desc, body, slug=""):
 <meta name="description" content="{escape(desc)}">
 <meta property="og:title" content="{escape(title)}">
 <meta property="og:description" content="{escape(desc)}">
-<meta property="og:image" content="{SITE}thumbs/rev26-on.webp">
+<meta property="og:image" content="{SITE}thumbs/rev40-on.webp">
 <meta property="og:type" content="article">
 <link rel="canonical" href="{SITE}{slug + "/" if slug else ""}">
 <link rel="icon" href="{up}assets/mark.svg" type="image/svg+xml">
@@ -332,8 +409,12 @@ def archive_table(version, records):
         date = r["date_utc"]
         identity = f"{version}-{date}-{r['run']}"
         signal = "Missing INI" if r["ini_signal"] == "missing" else "Hybrid"
-        if r["run"] in {"installed", "trunk"} or r["run"] == "latency":
+        if r["run"] in {"installed", "trunk", "latency", "t40-trunk", "t40-latency", "t40-control"}:
             name = "installed run" if signal == "Missing INI" else "latency request"
+            if r["run"] == "t40-trunk":
+                name = "overlay-off .40"
+            elif r["run"] == "t40-control":
+                name = ".26 control"
             payload = (ARCHIVE / r["path"]).read_text()
             examples.append(
                 f'<details class="log-sample"><summary>Read the {name} log · {signal}</summary>'
@@ -367,7 +448,7 @@ def article(filename):
         content = "<!-- BUILDER -->\n\n" + prompt_text().split("\n", 1)[1]
     converter = markdown.Markdown(extensions=["tables", "fenced_code", "toc", "sane_lists"])
     markup = converter.convert(content)
-    markup = re.sub(r'href="([^"]+)"', lambda m: f'href="{escape(destination(m[1]))}"', markup)
+    markup = re.sub(r'\b(href|src)="([^"]+)"', lambda m: f'{m[1]}="{escape(destination(m[2]))}"', markup)
     markup = markup.replace(
         "<table>", '<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table"><table>'
     ).replace("</table>", "</table></div>")
@@ -414,7 +495,15 @@ CURRENT_CAPTURES = {
 }
 
 
-def table(records, segment=False, archived=False, current=False):
+LATEST_CAPTURES = {
+    **CURRENT_CAPTURES,
+    "repeat": "repeat",
+    "fourth": "host",
+    "trunk": "status",
+}
+
+
+def table(records, segment=False, archived=False, current=False, latest=False):
     fields = [
         "render_fps",
         "presents_per_s",
@@ -434,7 +523,7 @@ def table(records, segment=False, archived=False, current=False):
         "npc": "Dialogue",
         "reloaded": "Save reload",
     }
-    day = "2026-12-19" if archived else "2026-12-24" if current else "2026-12-22"
+    day = "2026-12-19" if archived else "2026-12-24" if current or latest else "2026-12-22"
     markup = []
     for row in records:
         picked = (
@@ -443,11 +532,13 @@ def table(records, segment=False, archived=False, current=False):
         label = names[row["segment"]] if segment else escape(row["case"])
         if archived and not segment:
             label = f'<a href="images/{row["run"]}.webp">{label}</a>'
+        if latest and not segment and (capture := LATEST_CAPTURES.get(row["run"])):
+            label = f'<a href="images/rev40-{capture}.webp">{label}</a>'
         if current and (capture := CURRENT_CAPTURES.get(row["run"])):
             label = f'<a href="images/rev26-{capture}.webp">{label}</a>'
         if not segment and row["frame_generation"].startswith("Artur "):
             version = row["frame_generation"].removeprefix("Artur ")
-            run = row["run"]
+            run = ("t40-" if latest else "") + row["run"]
             path = f"data/enabler-logs/{version}/{day}/{run}/dlss-enabler.log"
             name = f"{version}-{day}-{run}-dlss-enabler.log"
             label += (
@@ -514,15 +605,15 @@ def timing(row, prefix="", *, trace=None):
 
 def comparison_charts(current):
     """Keep the same trials behind the GPU and gameplay views of the update."""
-    timed = json.loads((DOCS / "data/trunk26/dispatch.json").read_text())
-    pans = {row["run"]: row for row in rows("trunk26/segments") if row["segment"] == "pan"}
+    timed = json.loads((DOCS / "data/trunk40/dispatch.json").read_text())
+    pans = {row["run"]: row for row in rows("trunk40/segments") if row["segment"] == "pan"}
     headings = ("Stationary", "Alternating pan", "Continuous turn")
-    groups = (("control", "controlrepeat"), ("full", "repeat"))
+    groups = (CONTROLS, CANDIDATES)
 
     def timings(key):
         for phase in ("stationary", "pan", "turn"):
             values = []
-            for build in ("25", "26"):
+            for build in ("26", "40"):
                 runs = [v["segments"][phase][key][0] for v in timed.values() if v["build"] == build]
                 if len(runs) != 2:
                     raise ValueError(f"Expected two isolated GPU runs for .{build}")
@@ -533,7 +624,26 @@ def comparison_charts(current):
         for source in (current, pans):
             yield [st.mean(float(source[run][key]) for run in group) for group in groups]
 
+    changes = {(r["profile"], r["segment"], r["metric"]): r for r in rows("trunk40/comparison")}
+
+    def amounts(profile, segment, metric):
+        row = changes[profile, segment, metric]
+        return [float(row["mean_26"]), float(row["mean_40"])]
+
     views = [
+        ("render", "Rendering", "Rendered frames per second", list(matched("render_fps")), 80, "FPS"),
+        (
+            "memory",
+            "VRAM",
+            "Resident game buffers and peak adapter use · lower is better",
+            [
+                amounts("overlay_off", "stable", "client_median_GiB"),
+                amounts("overlay_off", "pan", "client_median_GiB"),
+                amounts("instrumented", "stable", "peak_device_GiB"),
+            ],
+            10.5,
+            "GiB",
+        ),
         (
             "interpolation",
             "Interpolation",
@@ -550,7 +660,6 @@ def comparison_charts(current):
             0.15,
             "ms",
         ),
-        ("render", "Rendering", "Real frames rendered per second", list(matched("render_fps")), 80, "FPS"),
         (
             "delivery",
             "Display",
@@ -562,39 +671,45 @@ def comparison_charts(current):
     ]
     controls, panels = [], []
     for key, name, title, values, peak, unit in views:
-        checked = " checked" if key == "interpolation" else ""
+        checked = " checked" if key == "render" else ""
         controls.append(
             f'<input class="sr" type="radio" name="metric" id="metric-{key}" aria-controls="plot-{key}"{checked}>'
             f'<label for="metric-{key}">{name}</label>'
         )
         parts = [f'<div class="plot" id="plot-{key}"><p>{title}</p>']
-        for caption, pair in zip(headings, values):
+        captions = (
+            ("Game client · stationary", "Game client · pan", "Whole card · stationary")
+            if key == "memory"
+            else headings
+        )
+        for caption, pair in zip(captions, values):
             delta = 100 * (pair[1] / pair[0] - 1)
             parts.append(f"<strong>{caption} · {delta:+.2f}%</strong>")
-            for label, value in zip((".25", ".26"), pair):
+            for label, value in zip((".26", ".40"), pair, strict=True):
                 if not 0 < value <= peak:
                     raise ValueError("Bar is outside chart range")
                 shown = (
-                    f"{value:.5f} ms" if unit == "ms" else f"{value:.2f}{' ' if unit == 'FPS' else ''}{unit}"
+                    f"{value:.5f} ms" if unit == "ms" else f"{value:.2f}{' ' if unit != '/s' else ''}{unit}"
                 )
                 parts.append(
                     f'<div class="measure"><span>{label}</span><i aria-hidden="true" style="width:{100 * value / peak:.2f}%"></i><span>{shown}</span></div>'
                 )
         panels.append("".join(parts) + "</div>")
-    changes = {key: 100 * (b / a - 1) for key, (a, b) in zip(("stationary", "pan", "turn"), views[0][3])}
     return "".join(controls + panels), changes
 
 
 def homepage():
     original = list(rows("matrix"))
     prior = list(rows("enabler/matrix"))
-    records = list(rows("trunk26/matrix"))
+    december26 = list(rows("trunk26/matrix"))
+    records = list(rows("trunk40/matrix"))
     current = {r["run"]: r for r in records}
     selected = current["trunk"]
     traces = {
-        key: timing(current[key], "trunk26/")
+        key: timing(current[key], "trunk40/")
         for key in ("trunk", "control", "standard", "full", "nr", "quality", "shadows", "native", "post")
     }
+    traces["rev26"] = timing(next(r for r in december26 if r["run"] == "trunk"), "trunk26/", trace="rev26")
     traces["dec22"] = timing(next(r for r in prior if r["run"] == "trunk"), "enabler/", trace="dec22")
     traces.update({r["run"]: timing(r) for r in original if r["run"] in ("installed", "cap", "sync")})
     options = []
@@ -615,14 +730,41 @@ def homepage():
 
     content = (ROOT / "src/site.html").read_text()
     chart, changes = comparison_charts(current)
+
+    def pair(profile, segment, metric):
+        r = changes[profile, segment, metric]
+        return float(r["mean_26"]), float(r["mean_40"])
+
+    still_a, still_b = pair("instrumented", "stable", "render_fps")
+    pan_a, pan_b = pair("instrumented", "pan", "render_fps")
+    peak_a, peak_b = pair("instrumented", "stable", "peak_device_GiB")
+    fb_a, fb_b = pair("instrumented", "pan", "display_fb_changes_per_s")
+    client_a, client_b = pair("overlay_off", "stable", "client_median_GiB")
+    gpu = json.loads((DOCS / "data/trunk40/dispatch.json").read_text())
+    fi_a, fi_b = [
+        st.mean(r["segments"]["pan"]["combined"][0] for r in gpu.values() if r["build"] == v) / 1e6
+        for v in ("26", "40")
+    ]
+    proof = json.loads((DOCS / "data/trunk40/probes.json").read_text())["gb40"]["motion"]
     blocks = {
         "COMPARISON": chart,
-        "GPU_RESULT": (
-            f"GPU time for the two interpolation sequences fell <strong>{-changes['pan']:.1f}% during the pan</strong>"
-            f" and {-changes['turn']:.1f}% during a continuous turn. "
-            f"The stationary saving was {-changes['stationary']:.1f}%. Optical flow changed by less than 1%. "
-            "The 0.21 ms saving came from separate GPU tests. Their mean motion durations matched within 0.06%."
+        "MATCHED": (
+            f"Across four pairs of launches, .40 used <strong>{peak_a - peak_b:.2f} GiB less peak VRAM</strong> "
+            f"at rest. Rendering rose from {still_a:.2f} to {still_b:.2f} FPS "
+            f"({100 * (still_b / still_a - 1):+.2f}%). During the 5.32-second pan it rose from {pan_a:.2f} "
+            f"to {pan_b:.2f} FPS ({100 * (pan_b / pan_a - 1):+.2f}%). Framebuffer changes in motion "
+            f"were nearly identical at {fb_a:.2f} and {fb_b:.2f} per second."
         ),
+        "GPU_RESULT": (
+            f"With the overlay off, the game’s resident VRAM went from <strong>{client_a:.2f} to "
+            f"{client_b:.2f} GiB</strong> at rest. A separate GPU test timed the two interpolation passes "
+            f"at {fi_a:.3f} ms on .26 and {fi_b:.3f} ms on .40 during the pan."
+        ),
+        "STRIPS": str(proof["unique_sha256"]),
+        "STRIP_RAYS": str(proof["trace_rays_calls"]),
+        "STRIP_NR": str(proof["nr_evaluations"]),
+        "TRUNK26_MATRIX": table(december26, current=True),
+        "TRUNK26_PROOF": gallery(TRUNK26_PROOF),
         "BASE": num(selected, "render_fps"),
         "RATIO": num(selected, "ratio"),
         "COST": f"{float(selected['nr_gpu_ms']):.2f}",
@@ -631,7 +773,7 @@ def homepage():
         "OPTIONS": "".join(options),
         "NOTE": escape(PAIRS[0][-1]),
         "PAIR_LINKS": pairs,
-        "MATRIX": table(records, current=True),
+        "MATRIX": table(records, latest=True),
         "TIMELINES": "".join(item[0] for item in traces.values()),
         "PACE_INITIAL": traces["trunk"][1],
         "PROOF": gallery(PROOF),
@@ -645,7 +787,7 @@ def homepage():
         "POST_FPS": num(current["post"], "render_fps"),
         "NATIVE_FPS": num(current["native"], "render_fps"),
         "SHADOWS_FPS": num(current["shadows"], "render_fps"),
-        "SEGMENTS": table([r for r in rows("trunk26/segments") if r["run"] == "trunk"], True),
+        "SEGMENTS": table([r for r in rows("trunk40/segments") if r["run"] == "trunk"], True),
         "GUIDES": guide_links(),
     }
     for key, markup in blocks.items():

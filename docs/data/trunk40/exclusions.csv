@@ -1,0 +1,14 @@
+run,version,launch_number,replacement,reason,start_error,end_dx,end_dy,response_trials,response_valid,stable_render_fps,stable_presents_per_s,stable_fb_changes_per_s,stable_missed_vblanks,stable_msc_per_s,pan_render_fps,pan_presents_per_s,pan_fb_changes_per_s,pan_missed_vblanks,pan_msc_per_s
+overlay,4.11.0.26,4,control,OptiScaler still open before pan,45.575,19,0,20,17,69.0409,207.18941,70.18788,0,138.1,67.59603,203.16467,69.6036,0,139.65907
+driftb,4.11.0.40,7,repeat,Camera endpoint outside range,10.4212,22,1,20,16,69.5347,208.60411,70.888,0,139.2,67.72631,203.17892,70.25981,0,139.65786
+drifta,4.11.0.26,12,controlfourth,Camera endpoint outside range,9.8218,33,1,20,18,68.88489,206.65467,69.48768,0,137.96667,67.42675,202.84528,69.22736,0,139.0928
+driftq,none,16,quality,Camera endpoint outside range,13.2211,40,1,20,17,96.29052,96.29052,96.27338,0,48.66667,94.17175,94.17175,89.16742,0,53.9458
+driftqr,none,17,quality,Camera endpoint outside range,13.1657,45,1,20,17,95.7683,95.7683,95.76185,0,47.93333,93.68562,93.68562,88.90745,0,53.19384
+driftm,4.11.0.40,20,mfg,Camera endpoint outside range,10.3444,54,2,20,16,84.63095,253.99289,46.21368,0,90.43333,82.66463,247.80557,84.08813,0,165.78519
+driftmr,4.11.0.40,21,mfg,Camera endpoint outside range,9.8105,56,2,20,16,84.58884,253.79988,46.66968,0,89.9,82.50413,247.88911,84.65249,0,165.03331
+drifts,4.11.0.40,23,shadows,Camera endpoint outside range,8.791,21,1,20,14,66.25535,198.83275,67.65368,0,132.23333,64.6061,194.195,67.43423,0,134.01767
+driftorig,none,29,baselineagain,Camera endpoint outside range,10.6483,25,1,20,15,43.47446,86.91559,4.5347,0,52.03333,42.34147,84.87113,43.83137,0,82.14013
+driftdef,4.11.0.40,32,standardrepeat,Camera endpoint outside range,8.4559,27,1,20,13,69.35545,208.033,70.58787,0,138.63333,67.39947,202.57495,67.81093,0,139.47007
+readback,4.11.0.26,34,proof-gb26,Diagnostic build missing readback,,,,0,0,,,,,,,,,,
+driftflowa,4.11.0.26,41,flow-26-a,Camera endpoint outside range,,23,1,0,0,,,,,,67.03737,201.67703,68.09855,0,134.01912
+driftquiet,4.11.0.26,46,quietcontrol,Camera endpoint outside range,4.3271,27,1,20,19,68.97225,206.98347,70.37152,0,138.4,67.5147,202.73217,68.47477,0,139.84446

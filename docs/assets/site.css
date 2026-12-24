@@ -107,6 +107,7 @@ footer p{font-size:.83rem;max-width:110ch;color:var(--muted)}
 .reading h2{font-size:1.65rem;margin:38px 0 15px}
 .reading h3{font-size:1.3rem}
 article{overflow-wrap:anywhere}
+article img{max-width:100%;height:auto;display:block;border-radius:6px;border:1px solid var(--line)}
 article p,article li{font-size:1.03rem;line-height:1.72;color:#c4d2dd}
 article li+li{margin-top:10px}
 article ol,article ul{padding-left:23px}
@@ -183,7 +184,7 @@ details[open]>summary{margin-bottom:13px}
 .flow label:hover{border-color:#d9eeff}
 .flow input:focus-visible+label{outline:2px solid var(--mint);outline-offset:2px}
 .flow .plot{display:none;min-height:232px}
-#metric-interpolation:checked~#plot-interpolation,#metric-optical:checked~#plot-optical,#metric-render:checked~#plot-render,#metric-delivery:checked~#plot-delivery{display:block}
+#metric-memory:checked~#plot-memory,#metric-interpolation:checked~#plot-interpolation,#metric-optical:checked~#plot-optical,#metric-render:checked~#plot-render,#metric-delivery:checked~#plot-delivery{display:block}
 .flow .plot p{font-size:.81rem;line-height:1.4;margin:3px 0 6px;color:#bed0d8}
 .flow strong{display:block;margin-top:10px;font-size:.81rem;color:#dde8ec}
 .flow .measure{display:grid;grid-template-columns:2.4em minmax(0,1fr) 6.8em;gap:8px;align-items:center}

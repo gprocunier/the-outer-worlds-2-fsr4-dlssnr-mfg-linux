@@ -1,0 +1,13 @@
+[+0s] [tid T1] [info] [INIT] Vulkan based application detected!
+[+0s] [tid T1] [info] [INIT] Loading genuine NGX file from <system>\_nvngx.dll
+[+0s] [tid T1] [info] [INIT] NGX file loaded successfully
+[+0s] [tid T1] [info] [INIT] Loading of the dlss-enabler.ini config file failed (file is missing)
+[+0s] [tid T1] [info] ==================================================================
+[+0s] [tid T1] [info] Initializing DLSS Enabler version 4.11.0.26
+[+0s] [tid T1] [info] ==================================================================
+[+0s] [tid T1] [info] Running <game>\TheOuterWorlds2-Win64-Shipping.exe (PID: P1)
+[+0s] [tid T1] [info] Executable version: 5.4.4.0
+[+0s] [tid T1] [info] Module running as <game>\OptiScaler\dlss-enabler-headless.dll
+[+0s] [tid T1] [info] With no commandline arguments
+[+0s] [tid T1] [warning] [INIT] Preloader: Streamline Interposer already loaded
+[+0s] [tid T1] [info] [MAIN] DLL Loaded

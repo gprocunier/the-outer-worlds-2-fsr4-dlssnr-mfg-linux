@@ -51,23 +51,28 @@ def difference(a, b, rect, size=SIZE):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--all", action="store_true", help="Also verify every archived capture")
+    parser.add_argument("--build", choices=("26", "40"), default="40", help="TRUNK comparison to reproduce")
     args = parser.parse_args()
     with (DOCS / "data/captures.csv").open(newline="") as f:
         records = {row["capture"]: row for row in csv.DictReader(f)}
     seen = set()
 
     def load(tag):
-        key = "rev26-" + tag
+        key = f"rev{args.build}-" + tag
         seen.add(key)
         return decode(records[key])
 
     a = load("before")
     print("Mean absolute RGB difference on a 0–255 scale")
-    print("Against .26 Quality   " + "".join(f"{name:>16}" for name in REGIONS))
-    for tag in SCENES:
+    print(f"Against .{args.build} Quality   " + "".join(f"{name:>16}" for name in REGIONS))
+    for tag in ("control", *SCENES) if args.build == "40" else SCENES:
         b = load(tag)
         print(f"{tag:22}" + "".join(f"{difference(a, b, box):16.3f}" for box in REGIONS.values()))
     print(f"F6 off vs restored, tank {difference(load('off'), load('on'), REGIONS['Tank']):.3f}")
+    if args.build == "40":
+        tank = REGIONS["Tank"]
+        print(f"F6 initial vs off, tank {difference(load('initial'), load('off'), tank):.3f}")
+        print(f"F6 initial vs restored, tank {difference(load('initial'), load('on'), tank):.3f}")
     if args.all:
         for name in sorted(records.keys() - seen):
             decode(records[name])

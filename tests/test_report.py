@@ -7,7 +7,7 @@ import unittest
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
 
-from build_site import DOCS, PAIRS, ROOT, output
+from build_site import DOCS, LATEST_CAPTURES, PAIRS, ROOT, output
 from enabler_logs import ARCHIVE, BUILDS, read_archive
 from replay import check_enabler, check_trunk26, replay, rows, supplemental
 
@@ -55,12 +55,14 @@ class SiteTests(unittest.TestCase):
                 self.assertTrue(dest.is_file(), f"{file} -> {link}")
                 if url.fragment:
                     self.assertIn(url.fragment, pages[dest].ids, f"{file} -> {link}")
-        self.assertEqual(len(PAIRS), 14)
+        self.assertEqual(len(PAIRS), 21)
         home = generated[DOCS / "index.html"]
-        for key in ("interpolation", "optical", "render", "delivery"):
+        for key in ("interpolation", "optical", "render", "delivery", "memory"):
             self.assertIn(f'for="metric-{key}"', home)
             self.assertIn("metric-" + key, pages[DOCS / "index.html"].ids)
             self.assertIn("plot-" + key, pages[DOCS / "index.html"].ids)
+        self.assertIn("0.69271 ms", home)
+        self.assertIn("67.87 FPS", home)
         self.assertIn("0.76867 ms", home)
         self.assertIn("66.87 FPS", home)
         css = DOCS / "assets/site.css"
@@ -73,9 +75,23 @@ class SiteTests(unittest.TestCase):
                 if not urlsplit(link).scheme:
                     self.assertTrue((ROOT / urlsplit(link).path).exists(), f"{name} -> {link}")
 
+    def test_new_screenshots_belong_to_the_linked_launch(self):
+        evidence = {r["capture"]: r for r in rows("trunk40/captures")}
+        releases = {r["run"]: r["frame_generation"] for r in rows("trunk40/matrix")}
+        self.assertEqual(
+            set(evidence), {r["capture"] for r in rows("captures") if r["capture"].startswith("rev40-")}
+        )
+        for run, image in LATEST_CAPTURES.items():
+            self.assertEqual(evidence["rev40-" + image]["run"], run)
+        for r in evidence.values():
+            provider = releases[r["run"]]
+            self.assertEqual(
+                r["version"], provider.removeprefix("Artur ") if provider.startswith("Artur ") else "none"
+            )
+
     def test_no_sidecar_metadata_or_unrecorded_screenshots(self):
         records = {r["capture"]: r for r in rows("captures")}
-        self.assertEqual(len(records), 65)
+        self.assertEqual(len(records), 90)
         self.assertEqual(set(records), {f.stem for f in (DOCS / "images").glob("*.webp")})
         for path in DOCS.rglob("*.webp"):
             data = path.read_bytes()
@@ -98,7 +114,7 @@ class SiteTests(unittest.TestCase):
     def test_numeric_event_series_are_id_and_path_free(self):
         for name in (
             prefix + name
-            for prefix in ("", "enabler/", "trunk26/")
+            for prefix in ("", "enabler/", "trunk26/", "trunk40/")
             for name in ("display", "gpu", "neural", "presents")
         ):
             with (DOCS / "data" / (name + ".csv")).open(newline="") as stream:

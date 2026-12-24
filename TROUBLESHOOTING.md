@@ -17,7 +17,7 @@ The verifier accepts a saved layer only when the original section data still mat
 
 ## The game lists DLSS instead of FSR4
 
-This is expected for this route. UE supplies the DLSS input. Check the [active model in OptiScaler](docs/images/rev26-host.webp) with Insert. The reference run showed AMD FSR 4.1.2 FP8 at preset 1. Steam's existing FSR4 upgrade hint was 4.1.1. The [Quality control](docs/images/watermark.webp) identified the effective local version.
+This is expected for this route. UE supplies the DLSS input. Check the [active model in OptiScaler](docs/images/rev40-host.webp) with Insert. The reference run showed AMD FSR 4.1.2 FP8 at preset 1. Steam's existing FSR4 upgrade hint was 4.1.1. The [Quality control](docs/images/rev40-watermark.webp) identified the effective local version.
 
 ## NR Control reports zero layers or FG off
 
@@ -38,8 +38,20 @@ Look at the [display observations](docs/data/display.csv) and base rendering sep
 Keep the journal. Confirm whether a game update, manual edit or another mod owns the changed file. Preserve a copy of the changed file outside the game, reconcile it with the matching private kit and repeat the rollback preview. A rollback should leave unrelated settings, saves and untracked mods intact. Avoid restoring an old prefix over newer saves.
 
 
+## A camera pan fails the endpoint check
+
+Check the [per-input timestamps](docs/data/trunk40/inputs.csv) and [starting and ending landmarks](docs/data/trunk40/landmarks.csv) separately. A precise schedule can still end with the view off target. In the .40 study a 3×-only run was 56 pixels from the reference after the last input. A second image one second later still showed a 56-pixel miss. Repeating from the same save with a pause before the pan passed within three pixels. That result does not identify the cause of the drift.
+
+Keep menus, hotkey checks and response probes outside the timed route. Recheck the starting view before sending mouse movement. Preserve each [failed attempt](docs/data/trunk40/exclusions.csv) and its original settings. If the scene cannot be repeated, separate the stationary result from the unusable pan.
+
+## The displayed rate conflicts with the overlay
+
+A 3× ratio can coexist with large gaps between updates to the primary framebuffer. Compare the [Vulkan, XWayland and display counts](docs/data/trunk40/delivery.csv) in one window. Check skipped completions, missing vblanks and the actual refresh period. Even distinct XWayland counters can exceed the physical refresh rate in this setup. A framebuffer ID can also repeat. Report each signal separately and use a panel measurement for claims about visible frames.
+
 ## Enabler loads and Overdrive appears inactive
 
-Check the OptiScaler panel for your pinned build, DE 4.11.0.26 or 4.11.0.25, GB 3.7 and static 3×. The headless adapter uses a subset of Enabler features. The tested antighosting flag is `0x00100000` alongside the host default `0x10000000` for ignoring the separate UI texture. The resulting `0x10100000` leaves HUD interpolation and debug tint off. A version label alone cannot prove the correction ran.
+Check that the OptiScaler panel shows the selected Enabler build (.40, .26 or .25), GhostBuster 3.7 and static 3×. The headless adapter uses a subset of Enabler features. The tested antighosting flag is `0x00100000` alongside the host default `0x10000000` for ignoring the separate UI texture. The resulting `0x10100000` leaves HUD interpolation and debug tint off. A version label alone cannot prove the correction ran.
+
+On .40, the [three latency requests](TRUNK40.md) produced a hybrid startup signal, yet their [46-dispatch sequences](docs/data/trunk40/cycle.csv) matched automatic flags without a request. No identified warp shader appeared. A startup log can verify the load path and still leave warping unconfirmed.
 
 On 4.11.0.26, both the numeric and textual requests cleared the missing-INI warning. Each trace still matched the default set of 19 Enabler compute shaders. None of seven warp-specific candidates appeared. The module-directory follow-up produced the same result. Leave the optional latency preset out of this profile. A second proxy could conflict with the active generator. See the [.26 comparison](TRUNK26.md) for the traces and the [previous .25 study](ENABLER.md) for the earlier result.

@@ -1,33 +1,33 @@
 # The Outer Worlds 2 on Linux · FSR4, neural rendering and 3× MFG
 
-[**Open the interactive report**](https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/) · [Setup and rollback](RUNBOOK.md) · [4.11.0.26 benchmark](TRUNK26.md) · [Matrix CSV](docs/data/trunk26/matrix.csv)
+[**Open the interactive report**](https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/) · [Setup and rollback](RUNBOOK.md) · [4.11.0.40 benchmark](TRUNK40.md) · [Matched comparison CSV](docs/data/trunk40/comparison.csv) · [Matrix CSV](docs/data/trunk40/matrix.csv)
 
 [**Run this benchmark in another game**](https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/benchmark/) · [Copy-ready TXT](docs/benchmark/prompt.txt) · [DLSS Enabler logs by version](ENABLER_LOGS.md) · [Log index CSV](docs/data/enabler-logs/index.csv)
 
 Can an RX 9070 XT run DLSS 5 Neural Rendering through DLSSNR-AMD, reconstruct with FSR 4.1.2 Quality and generate two intermediate frames at the same time? **Yes, in this 1440p gameplay test.** The three stages ran together with hardware ray tracing on Fedora 45 and GE-Proton. Side Effects Guaranteed was installed and its content mounted. The test scene was aboard the Incognito.
 
-**24 December 2026 UTC** · [DLSS Enabler 4.11.0.26 TRUNK](TRUNK26.md) passed two launches with the installed game. In matched camera pans, interpolation for two generated frames took **21.3% less GPU time** than on .25. That saved 0.21 ms. The pan measured 66.09 and 66.87 rendered FPS, a **1.17% difference**. The [same input sequence](docs/data/route-legs.csv) also finished 1.07% sooner on .26, so this comparison cannot isolate a gameplay speedup. Stationary FPS changed by 0.18%. The camera response tests showed no consistent improvement.
+**24 December 2026 UTC** · [DLSS Enabler 4.11.0.40 TRUNK](TRUNK40.md) used **0.49 GiB less peak adapter memory** than .26 in four fresh matched pairs. The renderer gained **0.82% at rest** and **0.46% in motion**. The pan yielded **69.11 vs 69.13 framebuffer changes/s**. A separate overlay-off test measured **6.63 vs 6.11 GiB** of resident VRAM for the game client. Both builds ran in an isolated copy. The Steam installation stayed on .26.
 
-| Installed 4.11.0.26 profile · 30 seconds | Result | Observation |
+| 4.11.0.40 · overlay off · 30 seconds | Result | Observation |
 | --- | ---: | --- |
-| Base rendering | **68.92 FPS** | Two top-level acceleration structure builds per render in the no-FG control |
-| Neural rendering | **2.341 ms** | Median GPU time including routing, 2,069 timed evaluations |
-| Frame generation | **3.001×** | 6,204 present intervals over 2,067 inferred renders |
-| Vulkan presentation | **206.87/s** | Successful present calls |
-| Display-side estimate | **69.97 changes/s** | Primary framebuffer ID transitions across 4,318 vblanks at 143.91 Hz |
-| Peak VRAM | **9.24 GiB** | Whole adapter, sampled four times per second |
+| Base rendering | **69.59 FPS** | 4,174 top-level acceleration structure builds, two per render in this scene |
+| Neural rendering | **2.346 ms** | Median GPU time including routing, 2,087 timed evaluations |
+| Frame generation | **3.000×** | Two intermediate frames requested per render |
+| Vulkan presentation | **208.73/s** | Successful present calls |
+| Display-side estimate | **70.95 changes/s** | Primary framebuffer ID changes at 143.91 Hz |
+| Peak VRAM | **8.72 GiB** | Whole adapter, sampled four times per second |
 
 > [!IMPORTANT]
 > **120–144 visible FPS remains unconfirmed.** Presents arrived in bursts. A separate camera pan showed real intermediate motion before compositing, while the output refreshed at 143.91 Hz. Framebuffer changes are a proxy for display activity. No optical measurement was made.
 
-[![OptiScaler showing FSR 4.1.2, active FP8 and 3× generation](docs/thumbs/rev26-host.webp)](docs/images/rev26-host.webp)
+[![OptiScaler showing FSR 4.1.2, active FP8 and 3× generation](docs/thumbs/rev40-host.webp)](docs/images/rev40-host.webp)
 
 ## What ran
 
 1. Unreal Engine 5 rendered at Very High with hardware RT enabled, ray-traced shadows off and motion blur at zero.
 2. DLSSNR-AMD v0.1.1-alpha-hotfix ran one RenoDX pass using `CC_SMALL_FP8_OPTIMIZED` at 1705 × 960, Quality, before upscaling.
 3. The matching OptiScaler ASI host used the game's DLSS Quality input for FSR 4.1.2 FP8 reconstruction to 2560 × 1440.
-4. Native Streamline DLSS-G input fed Artur's headless DLSS Enabler 4.11.0.26 TRUNK. Static 3× produced two intermediate frames. Only one generator was active.
+4. Native Streamline DLSS-G input fed Artur's headless DLSS Enabler 4.11.0.40 TRUNK. Static 3× produced two intermediate frames. Only one generator was active.
 
 Use **Insert** for OptiScaler and **End** for NR Control. **F6** toggles neural rendering. **F7** requests the screenshot pair and leaves **F5** available for quicksave. The [comparison viewer](https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/#compare) includes the F6 toggle, placement, shadows, Native and dialogue.
 
@@ -37,11 +37,11 @@ Open the [Astra-6.3 Persistent prompt builder](https://gprocunier.github.io/the-
 
 ## Inspect a DLSS Enabler launch
 
-The [log archive](https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/enabler-logs/) includes 52 redacted startup files. Download all logs for [4.11.0.26](docs/data/enabler-logs/4.11.0.26/all.txt), [4.11.0.25](docs/data/enabler-logs/4.11.0.25/all.txt) or [4.9.0.15](docs/data/enabler-logs/4.9.0.15/all.txt). The [index](docs/data/enabler-logs/index.csv) links each launch to its measurement or exclusion. The files preserve startup messages and warnings. The timing and motion data establish what executed after startup.
+The [log archive](https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/enabler-logs/) includes 95 redacted startup files. Open the [overlay-off .40 log](docs/data/enabler-logs/4.11.0.40/2026-12-24/t40-trunk/dlss-enabler.log) or download all logs for [4.11.0.40](docs/data/enabler-logs/4.11.0.40/all.txt), [4.11.0.26](docs/data/enabler-logs/4.11.0.26/all.txt), [4.11.0.25](docs/data/enabler-logs/4.11.0.25/all.txt) or [4.9.0.15](docs/data/enabler-logs/4.9.0.15/all.txt). The [index](docs/data/enabler-logs/index.csv) links each launch to its measurement or exclusion. The files preserve startup messages and warnings. The timing and motion data establish what executed after startup.
 
 ## Reproduce the analysis
 
-Python 3.11 or newer can recompute the numeric results with no game, GPU, credentials or network access. The replay uses the relative event series in [docs/data](docs/data/) for 42 benchmark runs and 52 additional gameplay intervals across three dates. It also checks the separate GPU times, motion strips, HUD and camera probes.
+Python 3.11 or newer can recompute the numeric results with no game, GPU, credentials or network access. The replay uses the relative event series in [docs/data](docs/data/) for 66 benchmark runs and 79 additional gameplay intervals across four studies on three dates. It also checks the separate GPU times, motion strips, HUD and camera probes.
 
 ```bash
 python3 scripts/replay.py
@@ -52,7 +52,7 @@ For a pixel comparison with ImageMagick 7 and WebP support, run `python3 scripts
 
 ## Use the setup helper
 
-The helper supports the measured Steam build 27313734 on the RX 9070 XT. Read the [runbook](RUNBOOK.md) before staging private inputs. The .26 input was privately supplied and unsigned. See the [tested fingerprints](THIRD_PARTY.md). The repository includes the original settings logic and rollback journal with a portable CLI. It distributes no game files, mod binaries or model weights.
+The helper supports the measured Steam build 27313734 on the RX 9070 XT. Read the [runbook](RUNBOOK.md) before staging private inputs. The .40 input was privately supplied and unsigned. See the [tested fingerprints](THIRD_PARTY.md). The repository includes the original settings logic and rollback journal with a portable CLI. It distributes no game files, mod binaries or model weights.
 
 ```bash
 scripts/tow2 --help
@@ -63,7 +63,8 @@ Install and rollback both default to previews. Only `--apply` writes changes. Th
 
 ## Field notes
 
-- [December 24 comparison](TRUNK26.md) covers .25 versus .26, including the two interpolation sequences, response and frame delivery.
+- [December 24 · .26 vs .40](TRUNK40.md) covers four matched pairs, two pairs with the overlay off, game-client memory, camera input deadlines and GPU timings.
+- [December 24 · .25 vs .26](TRUNK26.md) covers .25 versus .26, including the two interpolation sequences, response and frame delivery.
 - [December 22 comparison](ENABLER.md) covers 4.9 versus .25, including optical flow and GhostBuster 3.7.
 - [December 19 report](REPORT.md) explains the evidence, display pacing and limits of the claim.
 - [Runbook](RUNBOOK.md) covers the exact files, staging, verification and rollback.

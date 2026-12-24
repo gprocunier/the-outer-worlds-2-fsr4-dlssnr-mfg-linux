@@ -13,6 +13,8 @@ The screenshots show the game, mod interfaces and diagnostic overlays captured d
 - [Artur's DLSS Enabler](https://github.com/artur-graniszewski/DLSS-Enabler) and its [implementation](https://github.com/artur-graniszewski/dlss-enabler-main/tree/62d32511805396d284bf5d60478f964d0ba8d228) provide the generation backend. The December 19 test used the 4.9.0.15 headless payload. A byte match against the version.dll member of a [third-party stable archive](https://github.com/Optiscaler-Client/OptiScaler-DlssEnabler/releases/tag/v4.9.0.15) was verified. That match identifies the bytes. It does not establish the publisher's identity.
 - The December 22 update used a privately supplied 4.11.0.25 TRUNK archive containing a single x86-64 `version.dll`. Its reported file and product versions matched. The unsigned DLL exposed the same 688 exports as the earlier payload, including the 11 D3D12 DLSS-G exports. These checks and the hashes below identify the test artifact. There was no independent publisher authentication. The linked older source does not establish TRUNK behavior.
 - The December 24 test used a privately supplied 4.11.0.26 TRUNK ZIP. It contained a single unsigned x86-64 DLL. File and product versions read 4.11.0.26. All 688 export names and ordinals matched 4.11.0.25. This establishes compatibility at the export table and identifies the tested bytes. The publisher could not be independently authenticated. No executable files or neural weights are distributed here.
+- The later [4.11.0.40 TRUNK test](TRUNK40.md) used a privately supplied ZIP with a single 38,833,664-byte `version.dll`. The x86-64 file and product versions both read 4.11.0.40. All 688 exported name and ordinal pairs matched .26. The file had no embedded signature. These checks identify the tested bytes. They do not authenticate the publisher. The tests used the headless path in an isolated game copy. Only the private provider DLL changed between matched builds.
+- The [Linux kernel DRM client statistics reference](https://docs.kernel.org/gpu/drm-usage-stats.html) defines resident, total and shared memory and the client identifiers used for the memory checks.
 - [GE-Proton](https://github.com/GloriousEggroll/proton-ge-custom), [VKD3D-Proton](https://github.com/HansKristian-Work/vkd3d-proton) and [Mesa RADV](https://docs.mesa3d.org/drivers/radv.html) supplied the compatibility and Vulkan layers.
 - [Cyberpunk 2077 FSR4 + MFG on Linux](https://github.com/gprocunier/cyberpunk-2077-fsr4-mfg-linux/tree/a89dfb3833e520d01b6031bb6b4754d42a55f236) provided the engineering precedent for backups, staged installation and evidence checks.
 
@@ -29,6 +31,8 @@ The screenshots show the game, mod interfaces and diagnostic overlays captured d
 | OptiPatcher.asi | `c8fc02b5d0a43cb1c7701d207127b8d303d802b8a3e0c0b4e8e12158233dbd90` |
 | Enabler 4.9.0.15 stable ZIP | `6ff1ff8fab240557cbee48a7ae67e08264d42b435b3b0bd24bcdea9903ade9f7` |
 | Enabler 4.9.0.15 payload | `f131734e9bf1fd191a9f60fad54231cd88e45ada3c957bd02c8763f8e9ad4440` |
+| Enabler 4.11.0.40 TRUNK ZIP | `e7f623ddeb964321b16ab1480fbca07093f5246b438d2fdcfa468a040676094b` |
+| Enabler 4.11.0.40 payload | `7ca4c024566f292243ba0006da63176cd88063ef6ef887e7ee92ef6d8815a0e2` |
 | Enabler 4.11.0.26 TRUNK ZIP | `b93b4055726355ce6e4c07a57c91ab6daaf092796175d7031c1d9db7fbc0c14c` |
 | Enabler 4.11.0.26 payload | `100bc6f0310567e2e6b79361cc4f748686a4a6d23d85a2be926a9f30caa69f77` |
 | Enabler 4.11.0.25 TRUNK ZIP | `8e12fb533a2990a1d3ab83a06d74a4566d8e2da020602f9c6c3f9c7570918101` |

@@ -1,0 +1,1666 @@
+{
+  "baseline": {
+    "version": "none",
+    "dispatch_flags": "none",
+    "hud": {
+      "count": 262,
+      "min": 1.0,
+      "median": 1.0
+    },
+    "pan_hud": {
+      "count": 212,
+      "min": 1.0,
+      "median": 1.0,
+      "offset_ns": -3081440
+    }
+  },
+  "quality": {
+    "version": "none",
+    "dispatch_flags": "none",
+    "response": {
+      "samples": 17,
+      "median_ms": 47.309236,
+      "p90_ms": 57.14007840000001,
+      "min_ms": 40.021045,
+      "max_ms": 57.322408
+    },
+    "hud": {
+      "count": 262,
+      "min": 1.0,
+      "median": 1.0
+    },
+    "pan_hud": {
+      "count": 213,
+      "min": 1.0,
+      "median": 1.0,
+      "offset_ns": -19969662
+    }
+  },
+  "nr": {
+    "version": "none",
+    "dispatch_flags": "none",
+    "hud": {
+      "count": 262,
+      "min": 1.0,
+      "median": 1.0
+    },
+    "pan_hud": {
+      "count": 213,
+      "min": 1.0,
+      "median": 1.0,
+      "offset_ns": -19390870
+    },
+    "f6": {
+      "off": 0,
+      "restored": 77
+    },
+    "visual": {
+      "regions": {
+        "tank_no_animated_screen": {
+          "on_off": 9.855,
+          "on_restored": 1.003,
+          "off_restored": 9.425,
+          "earlier_on_off": 10.083,
+          "earlier_on_restored": 0.924,
+          "off_off": 0.778,
+          "restored_restored": 0.481
+        },
+        "light_bar": {
+          "on_off": 12.288,
+          "on_restored": 0.522,
+          "off_restored": 12.308,
+          "earlier_on_off": 12.217,
+          "earlier_on_restored": 0.534,
+          "off_off": 0.505,
+          "restored_restored": 0.353
+        },
+        "barrels": {
+          "on_off": 6.492,
+          "on_restored": 0.731,
+          "off_restored": 6.512,
+          "earlier_on_off": 6.486,
+          "earlier_on_restored": 0.724,
+          "off_off": 0.634,
+          "restored_restored": 0.469
+        },
+        "deck_vents": {
+          "on_off": 5.126,
+          "on_restored": 0.866,
+          "off_restored": 5.233,
+          "earlier_on_off": 5.182,
+          "earlier_on_restored": 0.822,
+          "off_off": 0.862,
+          "restored_restored": 0.589
+        },
+        "health_fill": {
+          "on_off": 8.232,
+          "on_restored": 8.778,
+          "off_restored": 8.87,
+          "earlier_on_off": 9.868,
+          "earlier_on_restored": 3.478,
+          "off_off": 6.482,
+          "restored_restored": 6.887
+        }
+      },
+      "clear": true,
+      "first_restore_duplicated_off": false
+    }
+  },
+  "mfg": {
+    "version": "4.11.0.40",
+    "dispatch_flags": "0x10100000",
+    "overlay_and_logging": true,
+    "response": {
+      "samples": 20,
+      "median_ms": 57.61549,
+      "p90_ms": 67.36079,
+      "min_ms": 0.686183,
+      "max_ms": 69.379183
+    },
+    "hud": {
+      "count": 262,
+      "min": 1.0,
+      "median": 1.0
+    },
+    "pan_hud": {
+      "count": 212,
+      "min": 1.0,
+      "median": 1.0,
+      "offset_ns": -1364605
+    }
+  },
+  "full": {
+    "version": "4.11.0.40",
+    "dispatch_flags": "0x10100000",
+    "overlay_and_logging": true,
+    "response": {
+      "samples": 16,
+      "median_ms": 74.3776545,
+      "p90_ms": 78.86920559999999,
+      "min_ms": 9.670841,
+      "max_ms": 85.89755
+    },
+    "hud": {
+      "count": 262,
+      "min": 1.0,
+      "median": 1.0
+    },
+    "pan_hud": {
+      "count": 212,
+      "min": 1.0,
+      "median": 1.0,
+      "offset_ns": -17050609
+    },
+    "f6": {
+      "off": 0,
+      "restored": 61
+    },
+    "visual": {
+      "regions": {
+        "tank_no_animated_screen": {
+          "on_off": 0.0,
+          "on_restored": 0.523,
+          "off_restored": 0.523,
+          "earlier_on_off": 0.0,
+          "earlier_on_restored": 0.561,
+          "off_off": 0.0,
+          "restored_restored": 0.522
+        },
+        "light_bar": {
+          "on_off": 0.0,
+          "on_restored": 0.516,
+          "off_restored": 0.516,
+          "earlier_on_off": 0.0,
+          "earlier_on_restored": 0.586,
+          "off_off": 0.0,
+          "restored_restored": 0.54
+        },
+        "barrels": {
+          "on_off": 0.0,
+          "on_restored": 0.715,
+          "off_restored": 0.715,
+          "earlier_on_off": 0.0,
+          "earlier_on_restored": 0.799,
+          "off_off": 0.0,
+          "restored_restored": 0.747
+        },
+        "deck_vents": {
+          "on_off": 0.0,
+          "on_restored": 0.829,
+          "off_restored": 0.829,
+          "earlier_on_off": 0.0,
+          "earlier_on_restored": 0.84,
+          "off_off": 0.0,
+          "restored_restored": 0.808
+        },
+        "health_fill": {
+          "on_off": 0.0,
+          "on_restored": 0.746,
+          "off_restored": 0.746,
+          "earlier_on_off": 0.0,
+          "earlier_on_restored": 4.632,
+          "off_off": 0.0,
+          "restored_restored": 5.107
+        }
+      },
+      "clear": false,
+      "first_restore_duplicated_off": false
+    }
+  },
+  "shadows": {
+    "version": "4.11.0.40",
+    "dispatch_flags": "0x10100000",
+    "overlay_and_logging": true,
+    "hud": {
+      "count": 262,
+      "min": 1.0,
+      "median": 1.0
+    },
+    "pan_hud": {
+      "count": 212,
+      "min": 1.0,
+      "median": 1.0,
+      "offset_ns": -1797487
+    },
+    "f6": {
+      "off": 0,
+      "restored": 59
+    },
+    "visual": {
+      "regions": {
+        "tank_no_animated_screen": {
+          "on_off": 9.806,
+          "on_restored": 0.534,
+          "off_restored": 9.614,
+          "earlier_on_off": 9.773,
+          "earlier_on_restored": 0.592,
+          "off_off": 0.335,
+          "restored_restored": 0.487
+        },
+        "light_bar": {
+          "on_off": 12.005,
+          "on_restored": 0.531,
+          "off_restored": 11.946,
+          "earlier_on_off": 11.991,
+          "earlier_on_restored": 0.58,
+          "off_off": 0.382,
+          "restored_restored": 0.527
+        },
+        "barrels": {
+          "on_off": 6.064,
+          "on_restored": 0.708,
+          "off_restored": 6.083,
+          "earlier_on_off": 6.047,
+          "earlier_on_restored": 0.716,
+          "off_off": 0.444,
+          "restored_restored": 0.647
+        },
+        "deck_vents": {
+          "on_off": 5.279,
+          "on_restored": 0.737,
+          "off_restored": 5.255,
+          "earlier_on_off": 5.229,
+          "earlier_on_restored": 0.824,
+          "off_off": 0.762,
+          "restored_restored": 0.776
+        },
+        "health_fill": {
+          "on_off": 9.27,
+          "on_restored": 9.008,
+          "off_restored": 8.579,
+          "earlier_on_off": 9.795,
+          "earlier_on_restored": 3.615,
+          "off_off": 6.16,
+          "restored_restored": 6.735
+        }
+      },
+      "clear": true,
+      "first_restore_duplicated_off": false
+    }
+  },
+  "native": {
+    "version": "4.11.0.40",
+    "dispatch_flags": "0x10100000",
+    "overlay_and_logging": true,
+    "response": {
+      "samples": 16,
+      "median_ms": 135.954693,
+      "p90_ms": 152.2665666,
+      "min_ms": 15.454914,
+      "max_ms": 152.582422
+    },
+    "hud": {
+      "count": 262,
+      "min": 1.0,
+      "median": 1.0
+    },
+    "pan_hud": {
+      "count": 212,
+      "min": 1.0,
+      "median": 1.0,
+      "offset_ns": -2868802
+    },
+    "f6": {
+      "off": 0,
+      "restored": 35
+    },
+    "visual": {
+      "regions": {
+        "tank_no_animated_screen": {
+          "on_off": 12.333,
+          "on_restored": 0.348,
+          "off_restored": 12.359,
+          "earlier_on_off": 12.254,
+          "earlier_on_restored": 0.359,
+          "off_off": 0.261,
+          "restored_restored": 0.366
+        },
+        "light_bar": {
+          "on_off": 12.53,
+          "on_restored": 0.348,
+          "off_restored": 12.54,
+          "earlier_on_off": 12.479,
+          "earlier_on_restored": 0.362,
+          "off_off": 0.271,
+          "restored_restored": 0.426
+        },
+        "barrels": {
+          "on_off": 6.083,
+          "on_restored": 0.479,
+          "off_restored": 6.114,
+          "earlier_on_off": 6.099,
+          "earlier_on_restored": 0.445,
+          "off_off": 0.342,
+          "restored_restored": 0.516
+        },
+        "deck_vents": {
+          "on_off": 4.306,
+          "on_restored": 0.465,
+          "off_restored": 4.312,
+          "earlier_on_off": 4.325,
+          "earlier_on_restored": 0.379,
+          "off_off": 0.435,
+          "restored_restored": 0.475
+        },
+        "health_fill": {
+          "on_off": 8.625,
+          "on_restored": 8.319,
+          "off_restored": 9.147,
+          "earlier_on_off": 9.258,
+          "earlier_on_restored": 3.651,
+          "off_off": 7.014,
+          "restored_restored": 6.48
+        }
+      },
+      "clear": true,
+      "first_restore_duplicated_off": false
+    }
+  },
+  "post": {
+    "version": "4.11.0.40",
+    "dispatch_flags": "0x10100000",
+    "overlay_and_logging": true,
+    "response": {
+      "samples": 17,
+      "median_ms": 94.779132,
+      "p90_ms": 106.24537439999999,
+      "min_ms": 2.735781,
+      "max_ms": 120.209248
+    },
+    "hud": {
+      "count": 262,
+      "min": 1.0,
+      "median": 1.0
+    },
+    "pan_hud": {
+      "count": 212,
+      "min": 1.0,
+      "median": 1.0,
+      "offset_ns": -17060230
+    },
+    "f6": {
+      "off": 0,
+      "restored": 52
+    },
+    "visual": {
+      "regions": {
+        "tank_no_animated_screen": {
+          "on_off": 12.936,
+          "on_restored": 1.108,
+          "off_restored": 12.92,
+          "earlier_on_off": 12.897,
+          "earlier_on_restored": 1.106,
+          "off_off": 0.381,
+          "restored_restored": 0.64
+        },
+        "light_bar": {
+          "on_off": 12.282,
+          "on_restored": 1.452,
+          "off_restored": 12.957,
+          "earlier_on_off": 12.277,
+          "earlier_on_restored": 1.464,
+          "off_off": 0.443,
+          "restored_restored": 0.631
+        },
+        "barrels": {
+          "on_off": 6.609,
+          "on_restored": 1.976,
+          "off_restored": 6.334,
+          "earlier_on_off": 6.576,
+          "earlier_on_restored": 2.053,
+          "off_off": 0.511,
+          "restored_restored": 0.898
+        },
+        "deck_vents": {
+          "on_off": 5.145,
+          "on_restored": 2.285,
+          "off_restored": 4.552,
+          "earlier_on_off": 5.145,
+          "earlier_on_restored": 2.359,
+          "off_off": 0.772,
+          "restored_restored": 0.857
+        },
+        "health_fill": {
+          "on_off": 2.908,
+          "on_restored": 9.01,
+          "off_restored": 9.193,
+          "earlier_on_off": 8.467,
+          "earlier_on_restored": 8.82,
+          "off_off": 5.878,
+          "restored_restored": 4.877
+        }
+      },
+      "clear": true,
+      "first_restore_duplicated_off": false
+    }
+  },
+  "control": {
+    "version": "4.11.0.26",
+    "dispatch_flags": "0x10100000",
+    "overlay_and_logging": true,
+    "response": {
+      "samples": 19,
+      "median_ms": 75.01299,
+      "p90_ms": 86.300325,
+      "min_ms": 2.768206,
+      "max_ms": 86.487136
+    },
+    "hud": {
+      "count": 262,
+      "min": 1.0,
+      "median": 1.0
+    },
+    "pan_hud": {
+      "count": 212,
+      "min": 1.0,
+      "median": 1.0,
+      "offset_ns": -14117971
+    },
+    "f6": {
+      "off": 0,
+      "restored": 62
+    },
+    "visual": {
+      "regions": {
+        "tank_no_animated_screen": {
+          "on_off": 10.118,
+          "on_restored": 0.538,
+          "off_restored": 10.056,
+          "earlier_on_off": 10.057,
+          "earlier_on_restored": 10.118,
+          "off_off": 0.366,
+          "restored_restored": 10.056
+        },
+        "light_bar": {
+          "on_off": 12.574,
+          "on_restored": 0.538,
+          "off_restored": 12.473,
+          "earlier_on_off": 12.562,
+          "earlier_on_restored": 12.574,
+          "off_off": 0.396,
+          "restored_restored": 12.473
+        },
+        "barrels": {
+          "on_off": 6.218,
+          "on_restored": 0.72,
+          "off_restored": 6.205,
+          "earlier_on_off": 6.208,
+          "earlier_on_restored": 6.218,
+          "off_off": 0.512,
+          "restored_restored": 6.205
+        },
+        "deck_vents": {
+          "on_off": 5.198,
+          "on_restored": 0.849,
+          "off_restored": 5.101,
+          "earlier_on_off": 5.212,
+          "earlier_on_restored": 5.198,
+          "off_off": 0.692,
+          "restored_restored": 5.101
+        },
+        "health_fill": {
+          "on_off": 9.209,
+          "on_restored": 0.88,
+          "off_restored": 9.415,
+          "earlier_on_off": 8.582,
+          "earlier_on_restored": 9.209,
+          "off_off": 4.839,
+          "restored_restored": 9.415
+        }
+      },
+      "clear": true,
+      "first_restore_duplicated_off": true
+    }
+  },
+  "repeat": {
+    "version": "4.11.0.40",
+    "dispatch_flags": "0x10100000",
+    "overlay_and_logging": true,
+    "response": {
+      "samples": 16,
+      "median_ms": 84.334086,
+      "p90_ms": 87.71149869999999,
+      "min_ms": 9.09999,
+      "max_ms": 90.45715
+    },
+    "hud": {
+      "count": 262,
+      "min": 1.0,
+      "median": 1.0
+    },
+    "pan_hud": {
+      "count": 213,
+      "min": 1.0,
+      "median": 1.0,
+      "offset_ns": 1116042
+    },
+    "f6": {
+      "off": 0,
+      "restored": 62
+    },
+    "visual": {
+      "regions": {
+        "tank_no_animated_screen": {
+          "on_off": 17.182,
+          "on_restored": 12.526,
+          "off_restored": 9.738,
+          "earlier_on_off": 17.182,
+          "earlier_on_restored": 12.526,
+          "off_off": 0.0,
+          "restored_restored": 0.0
+        },
+        "light_bar": {
+          "on_off": 17.718,
+          "on_restored": 13.923,
+          "off_restored": 11.145,
+          "earlier_on_off": 17.718,
+          "earlier_on_restored": 13.923,
+          "off_off": 0.0,
+          "restored_restored": 0.0
+        },
+        "barrels": {
+          "on_off": 22.029,
+          "on_restored": 19.926,
+          "off_restored": 6.586,
+          "earlier_on_off": 22.029,
+          "earlier_on_restored": 19.926,
+          "off_off": 0.0,
+          "restored_restored": 0.0
+        },
+        "deck_vents": {
+          "on_off": 20.004,
+          "on_restored": 18.96,
+          "off_restored": 5.219,
+          "earlier_on_off": 20.004,
+          "earlier_on_restored": 18.96,
+          "off_off": 0.0,
+          "restored_restored": 0.0
+        },
+        "health_fill": {
+          "on_off": 9.183,
+          "on_restored": 4.588,
+          "off_restored": 9.326,
+          "earlier_on_off": 9.183,
+          "earlier_on_restored": 4.588,
+          "off_off": 0.0,
+          "restored_restored": 0.0
+        }
+      },
+      "clear": false,
+      "first_restore_duplicated_off": false
+    }
+  },
+  "controlrepeat": {
+    "version": "4.11.0.26",
+    "dispatch_flags": "0x10100000",
+    "overlay_and_logging": true,
+    "response": {
+      "samples": 20,
+      "median_ms": 75.34783999999999,
+      "p90_ms": 90.03262269999999,
+      "min_ms": 0.588852,
+      "max_ms": 99.111088
+    },
+    "hud": {
+      "count": 262,
+      "min": 1.0,
+      "median": 1.0
+    },
+    "pan_hud": {
+      "count": 212,
+      "min": 1.0,
+      "median": 1.0,
+      "offset_ns": -3537586
+    },
+    "f6": {
+      "off": 0,
+      "restored": 61
+    },
+    "visual": {
+      "regions": {
+        "tank_no_animated_screen": {
+          "on_off": 0.0,
+          "on_restored": 15.457,
+          "off_restored": 15.457,
+          "earlier_on_off": 0.0,
+          "earlier_on_restored": 15.449,
+          "off_off": 0.0,
+          "restored_restored": 0.531
+        },
+        "light_bar": {
+          "on_off": 0.0,
+          "on_restored": 19.672,
+          "off_restored": 19.672,
+          "earlier_on_off": 0.0,
+          "earlier_on_restored": 19.725,
+          "off_off": 0.0,
+          "restored_restored": 0.511
+        },
+        "barrels": {
+          "on_off": 0.0,
+          "on_restored": 27.672,
+          "off_restored": 27.672,
+          "earlier_on_off": 0.0,
+          "earlier_on_restored": 27.672,
+          "off_off": 0.0,
+          "restored_restored": 0.664
+        },
+        "deck_vents": {
+          "on_off": 0.0,
+          "on_restored": 23.554,
+          "off_restored": 23.554,
+          "earlier_on_off": 0.0,
+          "earlier_on_restored": 23.54,
+          "off_off": 0.0,
+          "restored_restored": 0.787
+        },
+        "health_fill": {
+          "on_off": 0.0,
+          "on_restored": 8.371,
+          "off_restored": 8.371,
+          "earlier_on_off": 0.0,
+          "earlier_on_restored": 4.312,
+          "off_off": 0.0,
+          "restored_restored": 4.777
+        }
+      },
+      "clear": false,
+      "first_restore_duplicated_off": false
+    }
+  },
+  "third": {
+    "version": "4.11.0.40",
+    "dispatch_flags": "0x10100000",
+    "overlay_and_logging": true,
+    "response": {
+      "samples": 16,
+      "median_ms": 74.845798,
+      "p90_ms": 90.3408229,
+      "min_ms": 10.401435,
+      "max_ms": 100.493744
+    },
+    "hud": {
+      "count": 262,
+      "min": 1.0,
+      "median": 1.0
+    },
+    "pan_hud": {
+      "count": 212,
+      "min": 1.0,
+      "median": 1.0,
+      "offset_ns": -8530697
+    },
+    "f6": {
+      "off": 0,
+      "restored": 60
+    },
+    "visual": {
+      "regions": {
+        "tank_no_animated_screen": {
+          "on_off": 16.123,
+          "on_restored": 12.14,
+          "off_restored": 9.953,
+          "earlier_on_off": 16.123,
+          "earlier_on_restored": 12.134,
+          "off_off": 0.0,
+          "restored_restored": 0.533
+        },
+        "light_bar": {
+          "on_off": 18.575,
+          "on_restored": 13.058,
+          "off_restored": 12.545,
+          "earlier_on_off": 18.575,
+          "earlier_on_restored": 13.082,
+          "off_off": 0.0,
+          "restored_restored": 0.62
+        },
+        "barrels": {
+          "on_off": 20.22,
+          "on_restored": 19.022,
+          "off_restored": 6.11,
+          "earlier_on_off": 20.22,
+          "earlier_on_restored": 18.994,
+          "off_off": 0.0,
+          "restored_restored": 0.701
+        },
+        "deck_vents": {
+          "on_off": 20.218,
+          "on_restored": 18.604,
+          "off_restored": 5.104,
+          "earlier_on_off": 20.218,
+          "earlier_on_restored": 18.564,
+          "off_off": 0.0,
+          "restored_restored": 0.795
+        },
+        "health_fill": {
+          "on_off": 9.191,
+          "on_restored": 8.052,
+          "off_restored": 8.967,
+          "earlier_on_off": 9.191,
+          "earlier_on_restored": 4.066,
+          "off_off": 0.0,
+          "restored_restored": 4.914
+        }
+      },
+      "clear": false,
+      "first_restore_duplicated_off": false
+    }
+  },
+  "controlthird": {
+    "version": "4.11.0.26",
+    "dispatch_flags": "0x10100000",
+    "overlay_and_logging": true,
+    "response": {
+      "samples": 16,
+      "median_ms": 76.1032335,
+      "p90_ms": 80.42520720000002,
+      "min_ms": 3.877877,
+      "max_ms": 85.852331
+    },
+    "hud": {
+      "count": 262,
+      "min": 1.0,
+      "median": 1.0
+    },
+    "pan_hud": {
+      "count": 212,
+      "min": 1.0,
+      "median": 1.0,
+      "offset_ns": -2260870
+    },
+    "f6": {
+      "off": 0,
+      "restored": 61
+    },
+    "visual": {
+      "regions": {
+        "tank_no_animated_screen": {
+          "on_off": 0.0,
+          "on_restored": 11.968,
+          "off_restored": 11.968,
+          "earlier_on_off": 0.0,
+          "earlier_on_restored": 11.954,
+          "off_off": 0.0,
+          "restored_restored": 0.556
+        },
+        "light_bar": {
+          "on_off": 0.0,
+          "on_restored": 12.989,
+          "off_restored": 12.989,
+          "earlier_on_off": 0.0,
+          "earlier_on_restored": 13.015,
+          "off_off": 0.0,
+          "restored_restored": 0.59
+        },
+        "barrels": {
+          "on_off": 0.0,
+          "on_restored": 19.23,
+          "off_restored": 19.23,
+          "earlier_on_off": 0.0,
+          "earlier_on_restored": 19.224,
+          "off_off": 0.0,
+          "restored_restored": 0.73
+        },
+        "deck_vents": {
+          "on_off": 0.0,
+          "on_restored": 18.725,
+          "off_restored": 18.725,
+          "earlier_on_off": 0.0,
+          "earlier_on_restored": 18.747,
+          "off_off": 0.0,
+          "restored_restored": 0.89
+        },
+        "health_fill": {
+          "on_off": 0.0,
+          "on_restored": 8.422,
+          "off_restored": 8.422,
+          "earlier_on_off": 0.0,
+          "earlier_on_restored": 4.144,
+          "off_off": 0.0,
+          "restored_restored": 5.051
+        }
+      },
+      "clear": false,
+      "first_restore_duplicated_off": false
+    }
+  },
+  "controlfourth": {
+    "version": "4.11.0.26",
+    "dispatch_flags": "0x10100000",
+    "overlay_and_logging": true,
+    "response": {
+      "samples": 18,
+      "median_ms": 79.9322545,
+      "p90_ms": 87.4571025,
+      "min_ms": 3.853863,
+      "max_ms": 88.822578
+    },
+    "hud": {
+      "count": 262,
+      "min": 1.0,
+      "median": 1.0
+    },
+    "pan_hud": {
+      "count": 212,
+      "min": 1.0,
+      "median": 1.0,
+      "offset_ns": -9270050
+    },
+    "f6": {
+      "off": 0,
+      "restored": 61
+    },
+    "visual": {
+      "regions": {
+        "tank_no_animated_screen": {
+          "on_off": 10.155,
+          "on_restored": 0.512,
+          "off_restored": 9.965,
+          "earlier_on_off": 0.0,
+          "earlier_on_restored": 10.155,
+          "off_off": 10.155,
+          "restored_restored": 9.965
+        },
+        "light_bar": {
+          "on_off": 11.674,
+          "on_restored": 0.51,
+          "off_restored": 11.693,
+          "earlier_on_off": 0.0,
+          "earlier_on_restored": 11.674,
+          "off_off": 11.674,
+          "restored_restored": 11.693
+        },
+        "barrels": {
+          "on_off": 5.751,
+          "on_restored": 0.767,
+          "off_restored": 5.786,
+          "earlier_on_off": 0.0,
+          "earlier_on_restored": 5.751,
+          "off_off": 5.751,
+          "restored_restored": 5.786
+        },
+        "deck_vents": {
+          "on_off": 4.98,
+          "on_restored": 0.69,
+          "off_restored": 4.96,
+          "earlier_on_off": 0.0,
+          "earlier_on_restored": 4.98,
+          "off_off": 4.98,
+          "restored_restored": 4.96
+        },
+        "health_fill": {
+          "on_off": 9.778,
+          "on_restored": 1.192,
+          "off_restored": 9.347,
+          "earlier_on_off": 0.0,
+          "earlier_on_restored": 9.778,
+          "off_off": 9.778,
+          "restored_restored": 9.347
+        }
+      },
+      "clear": true,
+      "first_restore_duplicated_off": true
+    }
+  },
+  "fourth": {
+    "version": "4.11.0.40",
+    "dispatch_flags": "0x10100000",
+    "overlay_and_logging": true,
+    "response": {
+      "samples": 17,
+      "median_ms": 73.90566,
+      "p90_ms": 85.9278628,
+      "min_ms": 0.597282,
+      "max_ms": 87.005602
+    },
+    "hud": {
+      "count": 262,
+      "min": 1.0,
+      "median": 1.0
+    },
+    "pan_hud": {
+      "count": 213,
+      "min": 1.0,
+      "median": 1.0,
+      "offset_ns": 1486695
+    },
+    "f6": {
+      "off": 0,
+      "restored": 59
+    },
+    "visual": {
+      "regions": {
+        "tank_no_animated_screen": {
+          "on_off": 9.602,
+          "on_restored": 0.516,
+          "off_restored": 9.631,
+          "earlier_on_off": 9.602,
+          "earlier_on_restored": 9.602,
+          "off_off": 0.0,
+          "restored_restored": 9.631
+        },
+        "light_bar": {
+          "on_off": 12.214,
+          "on_restored": 0.498,
+          "off_restored": 12.352,
+          "earlier_on_off": 12.214,
+          "earlier_on_restored": 12.214,
+          "off_off": 0.0,
+          "restored_restored": 12.352
+        },
+        "barrels": {
+          "on_off": 6.119,
+          "on_restored": 0.673,
+          "off_restored": 6.105,
+          "earlier_on_off": 6.119,
+          "earlier_on_restored": 6.119,
+          "off_off": 0.0,
+          "restored_restored": 6.105
+        },
+        "deck_vents": {
+          "on_off": 5.224,
+          "on_restored": 0.731,
+          "off_restored": 5.234,
+          "earlier_on_off": 5.224,
+          "earlier_on_restored": 5.224,
+          "off_off": 0.0,
+          "restored_restored": 5.234
+        },
+        "health_fill": {
+          "on_off": 9.376,
+          "on_restored": 0.735,
+          "off_restored": 9.235,
+          "earlier_on_off": 9.376,
+          "earlier_on_restored": 9.376,
+          "off_off": 0.0,
+          "restored_restored": 9.235
+        }
+      },
+      "clear": true,
+      "first_restore_duplicated_off": true
+    }
+  },
+  "standard": {
+    "version": "4.11.0.40",
+    "dispatch_flags": "auto",
+    "overlay_and_logging": true,
+    "hud": {
+      "count": 262,
+      "min": 1.0,
+      "median": 1.0
+    },
+    "pan_hud": {
+      "count": 212,
+      "min": 1.0,
+      "median": 1.0,
+      "offset_ns": -14346421
+    },
+    "f6": {
+      "off": 0,
+      "restored": 61
+    },
+    "visual": {
+      "regions": {
+        "tank_no_animated_screen": {
+          "on_off": 9.253,
+          "on_restored": 0.512,
+          "off_restored": 9.077,
+          "earlier_on_off": 9.228,
+          "earlier_on_restored": 0.526,
+          "off_off": 0.386,
+          "restored_restored": 0.429
+        },
+        "light_bar": {
+          "on_off": 12.023,
+          "on_restored": 0.521,
+          "off_restored": 11.848,
+          "earlier_on_off": 12.019,
+          "earlier_on_restored": 0.541,
+          "off_off": 0.496,
+          "restored_restored": 0.518
+        },
+        "barrels": {
+          "on_off": 6.132,
+          "on_restored": 0.668,
+          "off_restored": 6.107,
+          "earlier_on_off": 6.115,
+          "earlier_on_restored": 0.712,
+          "off_off": 0.579,
+          "restored_restored": 0.612
+        },
+        "deck_vents": {
+          "on_off": 5.199,
+          "on_restored": 0.733,
+          "off_restored": 5.263,
+          "earlier_on_off": 5.17,
+          "earlier_on_restored": 0.817,
+          "off_off": 0.842,
+          "restored_restored": 0.736
+        },
+        "health_fill": {
+          "on_off": 9.04,
+          "on_restored": 9.426,
+          "off_restored": 7.107,
+          "earlier_on_off": 9.464,
+          "earlier_on_restored": 3.867,
+          "off_off": 4.933,
+          "restored_restored": 6.465
+        }
+      },
+      "clear": true,
+      "first_restore_duplicated_off": false
+    }
+  },
+  "latency": {
+    "version": "4.11.0.40",
+    "dispatch_flags": "auto",
+    "overlay_and_logging": true,
+    "response": {
+      "samples": 16,
+      "median_ms": 75.19798750000001,
+      "p90_ms": 90.4790096,
+      "min_ms": 3.845827,
+      "max_ms": 100.655086
+    },
+    "hud": {
+      "count": 262,
+      "min": 1.0,
+      "median": 1.0
+    },
+    "pan_hud": {
+      "count": 212,
+      "min": 1.0,
+      "median": 1.0,
+      "offset_ns": -15554756
+    },
+    "f6": {
+      "off": 0,
+      "restored": 61
+    },
+    "visual": {
+      "regions": {
+        "tank_no_animated_screen": {
+          "on_off": 9.853,
+          "on_restored": 0.55,
+          "off_restored": 9.634,
+          "earlier_on_off": 9.771,
+          "earlier_on_restored": 0.536,
+          "off_off": 0.412,
+          "restored_restored": 0.451
+        },
+        "light_bar": {
+          "on_off": 12.213,
+          "on_restored": 0.543,
+          "off_restored": 12.087,
+          "earlier_on_off": 12.182,
+          "earlier_on_restored": 0.64,
+          "off_off": 0.497,
+          "restored_restored": 0.502
+        },
+        "barrels": {
+          "on_off": 6.102,
+          "on_restored": 0.718,
+          "off_restored": 6.085,
+          "earlier_on_off": 6.086,
+          "earlier_on_restored": 0.741,
+          "off_off": 0.596,
+          "restored_restored": 0.618
+        },
+        "deck_vents": {
+          "on_off": 5.202,
+          "on_restored": 0.784,
+          "off_restored": 5.211,
+          "earlier_on_off": 5.116,
+          "earlier_on_restored": 0.89,
+          "off_off": 0.868,
+          "restored_restored": 0.763
+        },
+        "health_fill": {
+          "on_off": 8.906,
+          "on_restored": 8.694,
+          "off_restored": 8.482,
+          "earlier_on_off": 9.557,
+          "earlier_on_restored": 3.584,
+          "off_off": 6.499,
+          "restored_restored": 6.829
+        }
+      },
+      "clear": true,
+      "first_restore_duplicated_off": false
+    }
+  },
+  "latencyrepeat": {
+    "version": "4.11.0.40",
+    "dispatch_flags": "auto",
+    "overlay_and_logging": true,
+    "response": {
+      "samples": 19,
+      "median_ms": 75.13092,
+      "p90_ms": 86.314259,
+      "min_ms": 3.956407,
+      "max_ms": 86.71495
+    },
+    "hud": {
+      "count": 262,
+      "min": 1.0,
+      "median": 1.0
+    },
+    "pan_hud": {
+      "count": 212,
+      "min": 1.0,
+      "median": 1.0,
+      "offset_ns": -1002724
+    },
+    "f6": {
+      "off": 0,
+      "restored": 61
+    },
+    "visual": {
+      "regions": {
+        "tank_no_animated_screen": {
+          "on_off": 10.889,
+          "on_restored": 0.577,
+          "off_restored": 10.812,
+          "earlier_on_off": 10.85,
+          "earlier_on_restored": 0.547,
+          "off_off": 0.38,
+          "restored_restored": 0.492
+        },
+        "light_bar": {
+          "on_off": 12.661,
+          "on_restored": 0.59,
+          "off_restored": 12.557,
+          "earlier_on_off": 12.658,
+          "earlier_on_restored": 0.576,
+          "off_off": 0.428,
+          "restored_restored": 0.548
+        },
+        "barrels": {
+          "on_off": 5.899,
+          "on_restored": 0.739,
+          "off_restored": 5.88,
+          "earlier_on_off": 5.896,
+          "earlier_on_restored": 0.727,
+          "off_off": 0.552,
+          "restored_restored": 0.581
+        },
+        "deck_vents": {
+          "on_off": 5.15,
+          "on_restored": 0.847,
+          "off_restored": 5.167,
+          "earlier_on_off": 5.116,
+          "earlier_on_restored": 0.816,
+          "off_off": 0.752,
+          "restored_restored": 0.709
+        },
+        "health_fill": {
+          "on_off": 8.322,
+          "on_restored": 9.596,
+          "off_restored": 8.681,
+          "earlier_on_off": 10.055,
+          "earlier_on_restored": 4.124,
+          "off_off": 7.475,
+          "restored_restored": 7.114
+        }
+      },
+      "clear": true,
+      "first_restore_duplicated_off": false
+    }
+  },
+  "standardrepeat": {
+    "version": "4.11.0.40",
+    "dispatch_flags": "auto",
+    "overlay_and_logging": true,
+    "response": {
+      "samples": 18,
+      "median_ms": 75.2852,
+      "p90_ms": 77.28684739999998,
+      "min_ms": 1.697738,
+      "max_ms": 86.333768
+    },
+    "hud": {
+      "count": 262,
+      "min": 1.0,
+      "median": 1.0
+    },
+    "pan_hud": {
+      "count": 212,
+      "min": 1.0,
+      "median": 1.0,
+      "offset_ns": -13850450
+    },
+    "f6": {
+      "off": 0,
+      "restored": 61
+    },
+    "visual": {
+      "regions": {
+        "tank_no_animated_screen": {
+          "on_off": 10.133,
+          "on_restored": 0.594,
+          "off_restored": 9.833,
+          "earlier_on_off": 10.051,
+          "earlier_on_restored": 0.64,
+          "off_off": 0.376,
+          "restored_restored": 0.451
+        },
+        "light_bar": {
+          "on_off": 11.659,
+          "on_restored": 0.612,
+          "off_restored": 11.359,
+          "earlier_on_off": 11.602,
+          "earlier_on_restored": 0.445,
+          "off_off": 0.443,
+          "restored_restored": 0.529
+        },
+        "barrels": {
+          "on_off": 6.251,
+          "on_restored": 0.666,
+          "off_restored": 6.257,
+          "earlier_on_off": 6.226,
+          "earlier_on_restored": 0.537,
+          "off_off": 0.573,
+          "restored_restored": 0.639
+        },
+        "deck_vents": {
+          "on_off": 5.049,
+          "on_restored": 0.747,
+          "off_restored": 5.063,
+          "earlier_on_off": 4.997,
+          "earlier_on_restored": 0.623,
+          "off_off": 0.772,
+          "restored_restored": 0.796
+        },
+        "health_fill": {
+          "on_off": 8.358,
+          "on_restored": 8.799,
+          "off_restored": 8.768,
+          "earlier_on_off": 9.802,
+          "earlier_on_restored": 4.498,
+          "off_off": 6.623,
+          "restored_restored": 6.697
+        }
+      },
+      "clear": true,
+      "first_restore_duplicated_off": false
+    }
+  },
+  "quietcontrol": {
+    "version": "4.11.0.26",
+    "dispatch_flags": "0x10100000",
+    "overlay_and_logging": false,
+    "response": {
+      "samples": 17,
+      "median_ms": 75.767079,
+      "p90_ms": 88.83856779999999,
+      "min_ms": 1.727707,
+      "max_ms": 93.607323
+    },
+    "hud": {
+      "count": 262,
+      "min": 1.0,
+      "median": 1.0
+    },
+    "pan_hud": {
+      "count": 212,
+      "min": 1.0,
+      "median": 1.0,
+      "offset_ns": -10490254
+    },
+    "f6": {
+      "off": 0,
+      "restored": 60
+    },
+    "visual": {
+      "regions": {
+        "tank_no_animated_screen": {
+          "on_off": 10.755,
+          "on_restored": 0.588,
+          "off_restored": 10.563,
+          "earlier_on_off": 10.727,
+          "earlier_on_restored": 0.591,
+          "off_off": 0.445,
+          "restored_restored": 0.513
+        },
+        "light_bar": {
+          "on_off": 12.95,
+          "on_restored": 0.555,
+          "off_restored": 12.922,
+          "earlier_on_off": 12.905,
+          "earlier_on_restored": 0.516,
+          "off_off": 0.485,
+          "restored_restored": 0.474
+        },
+        "barrels": {
+          "on_off": 6.069,
+          "on_restored": 0.788,
+          "off_restored": 6.035,
+          "earlier_on_off": 6.032,
+          "earlier_on_restored": 0.762,
+          "off_off": 0.599,
+          "restored_restored": 0.66
+        },
+        "deck_vents": {
+          "on_off": 5.111,
+          "on_restored": 0.84,
+          "off_restored": 5.144,
+          "earlier_on_off": 5.022,
+          "earlier_on_restored": 0.798,
+          "off_off": 0.84,
+          "restored_restored": 0.745
+        },
+        "health_fill": {
+          "on_off": 7.987,
+          "on_restored": 9.85,
+          "off_restored": 8.593,
+          "earlier_on_off": 9.831,
+          "earlier_on_restored": 3.91,
+          "off_off": 7.167,
+          "restored_restored": 7.14
+        }
+      },
+      "clear": true,
+      "first_restore_duplicated_off": false
+    }
+  },
+  "trunk": {
+    "version": "4.11.0.40",
+    "dispatch_flags": "0x10100000",
+    "overlay_and_logging": false,
+    "response": {
+      "samples": 18,
+      "median_ms": 74.60645400000001,
+      "p90_ms": 86.01650279999998,
+      "min_ms": 2.813792,
+      "max_ms": 87.92541
+    },
+    "hud": {
+      "count": 262,
+      "min": 1.0,
+      "median": 1.0
+    },
+    "pan_hud": {
+      "count": 213,
+      "min": 1.0,
+      "median": 1.0,
+      "offset_ns": 995324
+    },
+    "f6": {
+      "off": 0,
+      "restored": 60
+    },
+    "visual": {
+      "regions": {
+        "tank_no_animated_screen": {
+          "on_off": 10.762,
+          "on_restored": 0.589,
+          "off_restored": 10.79,
+          "earlier_on_off": 10.762,
+          "earlier_on_restored": 0.612,
+          "off_off": 0.338,
+          "restored_restored": 0.516
+        },
+        "light_bar": {
+          "on_off": 11.769,
+          "on_restored": 0.573,
+          "off_restored": 11.853,
+          "earlier_on_off": 11.783,
+          "earlier_on_restored": 0.503,
+          "off_off": 0.294,
+          "restored_restored": 0.469
+        },
+        "barrels": {
+          "on_off": 6.842,
+          "on_restored": 0.899,
+          "off_restored": 6.882,
+          "earlier_on_off": 6.827,
+          "earlier_on_restored": 0.851,
+          "off_off": 0.386,
+          "restored_restored": 0.693
+        },
+        "deck_vents": {
+          "on_off": 5.077,
+          "on_restored": 0.842,
+          "off_restored": 5.146,
+          "earlier_on_off": 5.011,
+          "earlier_on_restored": 0.77,
+          "off_off": 0.582,
+          "restored_restored": 0.762
+        },
+        "health_fill": {
+          "on_off": 9.001,
+          "on_restored": 8.971,
+          "off_restored": 8.002,
+          "earlier_on_off": 9.808,
+          "earlier_on_restored": 3.592,
+          "off_off": 6.15,
+          "restored_restored": 7.176
+        }
+      },
+      "clear": true,
+      "first_restore_duplicated_off": false
+    },
+    "regions": {
+      "tank_no_animated_screen": {
+        "on_off": 10.762,
+        "on_restored": 0.589,
+        "off_restored": 10.79,
+        "earlier_on_off": 10.762,
+        "earlier_on_restored": 0.612,
+        "off_off": 0.338,
+        "restored_restored": 0.516
+      },
+      "light_bar": {
+        "on_off": 11.769,
+        "on_restored": 0.573,
+        "off_restored": 11.853,
+        "earlier_on_off": 11.783,
+        "earlier_on_restored": 0.503,
+        "off_off": 0.294,
+        "restored_restored": 0.469
+      },
+      "barrels": {
+        "on_off": 6.842,
+        "on_restored": 0.899,
+        "off_restored": 6.882,
+        "earlier_on_off": 6.827,
+        "earlier_on_restored": 0.851,
+        "off_off": 0.386,
+        "restored_restored": 0.693
+      },
+      "deck_vents": {
+        "on_off": 5.077,
+        "on_restored": 0.842,
+        "off_restored": 5.146,
+        "earlier_on_off": 5.011,
+        "earlier_on_restored": 0.77,
+        "off_off": 0.582,
+        "restored_restored": 0.762
+      },
+      "health_fill": {
+        "on_off": 9.001,
+        "on_restored": 8.971,
+        "off_restored": 8.002,
+        "earlier_on_off": 9.808,
+        "earlier_on_restored": 3.592,
+        "off_off": 6.15,
+        "restored_restored": 7.176
+      }
+    },
+    "dialogue_f6": {
+      "off": 0,
+      "restored": 58
+    }
+  },
+  "relaunch": {
+    "version": "4.11.0.40",
+    "dispatch_flags": "0x10100000",
+    "overlay_and_logging": false,
+    "hud": {
+      "count": 262,
+      "min": 1.0,
+      "median": 1.0
+    },
+    "pan_hud": {
+      "count": 212,
+      "min": 1.0,
+      "median": 1.0,
+      "offset_ns": -10424684
+    },
+    "f6": {
+      "off": 0,
+      "restored": 61
+    },
+    "visual": {
+      "regions": {
+        "tank_no_animated_screen": {
+          "on_off": 11.495,
+          "on_restored": 0.624,
+          "off_restored": 11.341,
+          "earlier_on_off": 11.527,
+          "earlier_on_restored": 0.609,
+          "off_off": 0.462,
+          "restored_restored": 0.494
+        },
+        "light_bar": {
+          "on_off": 12.196,
+          "on_restored": 0.593,
+          "off_restored": 12.03,
+          "earlier_on_off": 12.221,
+          "earlier_on_restored": 0.564,
+          "off_off": 0.472,
+          "restored_restored": 0.464
+        },
+        "barrels": {
+          "on_off": 6.387,
+          "on_restored": 0.896,
+          "off_restored": 6.391,
+          "earlier_on_off": 6.348,
+          "earlier_on_restored": 0.837,
+          "off_off": 0.654,
+          "restored_restored": 0.714
+        },
+        "deck_vents": {
+          "on_off": 5.123,
+          "on_restored": 0.837,
+          "off_restored": 5.149,
+          "earlier_on_off": 5.058,
+          "earlier_on_restored": 0.811,
+          "off_off": 0.772,
+          "restored_restored": 0.771
+        },
+        "health_fill": {
+          "on_off": 8.501,
+          "on_restored": 8.74,
+          "off_restored": 8.749,
+          "earlier_on_off": 8.584,
+          "earlier_on_restored": 4.065,
+          "off_off": 7.196,
+          "restored_restored": 6.461
+        }
+      },
+      "clear": true,
+      "first_restore_duplicated_off": false
+    }
+  },
+  "quietrepeat": {
+    "version": "4.11.0.26",
+    "dispatch_flags": "0x10100000",
+    "overlay_and_logging": false,
+    "response": {
+      "samples": 18,
+      "median_ms": 75.8307595,
+      "p90_ms": 86.0425881,
+      "min_ms": 8.310064,
+      "max_ms": 86.098803
+    },
+    "hud": {
+      "count": 262,
+      "min": 1.0,
+      "median": 1.0
+    },
+    "pan_hud": {
+      "count": 212,
+      "min": 1.0,
+      "median": 1.0,
+      "offset_ns": -2574511
+    },
+    "f6": {
+      "off": 0,
+      "restored": 60
+    },
+    "visual": {
+      "regions": {
+        "tank_no_animated_screen": {
+          "on_off": 10.244,
+          "on_restored": 0.531,
+          "off_restored": 10.206,
+          "earlier_on_off": 10.224,
+          "earlier_on_restored": 0.576,
+          "off_off": 0.444,
+          "restored_restored": 0.495
+        },
+        "light_bar": {
+          "on_off": 12.785,
+          "on_restored": 0.528,
+          "off_restored": 12.876,
+          "earlier_on_off": 12.796,
+          "earlier_on_restored": 0.525,
+          "off_off": 0.504,
+          "restored_restored": 0.476
+        },
+        "barrels": {
+          "on_off": 6.117,
+          "on_restored": 0.72,
+          "off_restored": 6.057,
+          "earlier_on_off": 6.1,
+          "earlier_on_restored": 0.716,
+          "off_off": 0.616,
+          "restored_restored": 0.617
+        },
+        "deck_vents": {
+          "on_off": 5.144,
+          "on_restored": 0.769,
+          "off_restored": 5.121,
+          "earlier_on_off": 5.073,
+          "earlier_on_restored": 0.81,
+          "off_off": 0.879,
+          "restored_restored": 0.776
+        },
+        "health_fill": {
+          "on_off": 8.453,
+          "on_restored": 9.041,
+          "off_restored": 8.59,
+          "earlier_on_off": 9.745,
+          "earlier_on_restored": 3.744,
+          "off_off": 7.025,
+          "restored_restored": 7.167
+        }
+      },
+      "clear": true,
+      "first_restore_duplicated_off": false
+    }
+  },
+  "baselineagain": {
+    "version": "none",
+    "dispatch_flags": "none",
+    "response": {
+      "samples": 17,
+      "median_ms": 111.524671,
+      "p90_ms": 113.16499180000001,
+      "min_ms": 89.418508,
+      "max_ms": 113.323487
+    },
+    "hud": {
+      "count": 262,
+      "min": 1.0,
+      "median": 1.0
+    },
+    "pan_hud": {
+      "count": 213,
+      "min": 1.0,
+      "median": 1.0,
+      "offset_ns": 1168695
+    }
+  }
+}

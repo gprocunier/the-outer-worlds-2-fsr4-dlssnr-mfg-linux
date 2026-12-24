@@ -1,6 +1,33 @@
 # Data and measurement guide
 
-Run `python3 scripts/replay.py` from the repository root with Python 3.11 or newer. The [replay script](scripts/replay.py) checks 28 original and 33 update intervals, the optical-flow timings, strip displacements, HUD coverage and camera response medians. It reads only the files published here.
+Run `python3 scripts/replay.py` from the repository root with Python 3.11 or newer. The [replay script](scripts/replay.py) checks 94 intervals across the three dates, the optical-flow and interpolation timings, strip displacements, HUD coverage and camera response medians. It reads only the files published here.
+
+## December 24 update
+
+The [4.11.0.26 report](TRUNK26.md) compares the new DLL with 4.11.0.25 on the same day. The first four complete measurements were .25, .26, .26, .25. In the data these runs are `control`, `full`, `repeat` and `controlrepeat`. The two runs using the installed files have their own rows, `trunk` and `relaunch`. All rates for a paired comparison give the two runs on each build equal weight. For the response distribution we also report pooled readings. A single run contains correlated observations, so sample counts do not represent independent launches.
+
+| Records | What they measure |
+| --- | --- |
+| [Matrix](docs/data/trunk26/matrix.csv) and [segments](docs/data/trunk26/segments.csv) | The seven graphics profiles, placement, build comparisons, default flags, latency request, installed game and relaunch |
+| [Presents](docs/data/trunk26/presents.csv), [neural](docs/data/trunk26/neural.csv), [GPU](docs/data/trunk26/gpu.csv), [display](docs/data/trunk26/display.csv) | Relative timing series for the new intervals, using the same clocks and units as December 22 |
+| [XWayland](docs/data/trunk26/xpresent.csv) | Completion times and relative refresh counters before final desktop presentation |
+| [Checks](docs/data/trunk26/checks.json), [camera inputs](docs/data/trunk26/response.csv) and [HUD](docs/data/trunk26/hud.csv) | Version, active flags, F6 sample counts, camera response and red health-bar coverage |
+| [Dispatch readings](docs/data/trunk26/dispatch.csv) and [summaries](docs/data/trunk26/dispatch.json) | GPU nanoseconds for optical flow and each of two interpolation sequences per real frame |
+| [Motion](docs/data/trunk26/motion.csv) and [probe summaries](docs/data/trunk26/probes.json) | Estimated pixel shifts, image differences and shader counts from separate, timing-sensitive readbacks |
+
+The three `nr_interval` columns give the median, p95 and p99 gaps in milliseconds between successive GPU neural start times. They measure the cadence of a stage that ran once per rendered frame. The `nr_gpu_ms` field measures the work inside one such pass. The `present` gaps describe Vulkan calls, including generated frames. The `fb_change` gaps measure observed changes in the display controller’s primary framebuffer ID. These clocks answer different questions.
+
+### Boundaries of the GPU measurements
+
+In the disposable test copy we correlated local Enabler compute shader identities with VKD3D debug labels. A diagnostic Vulkan layer took GPU timestamps around three sequences on the RX 9070 XT. The first covered the same 21 dispatches on both versions, from the optical-flow input pyramid through its seventh level. For interpolation the first interval began at the first provider-specific 214 × 120 dispatch after that sequence and the second began at the corresponding dispatch in the next command buffer. Both ended just after the indirect UI cache dispatch. Each included the intervening GPU work and barriers within that buffer.
+
+The analyzer checked the entire ordered set of labels and dispatch dimensions against an independent camera pan for each version. It used a complete consecutive optical-flow, first interpolation, second interpolation triplet from the same cycle. Unmatched or incomplete edges of the capture did not contribute. We trimmed 100 ms at each end of the stationary, alternating pan and continuous turn segments. Times use GPU ticks with a measured period of 10 ns.
+
+Each sample's combined interpolation time is the sum of its two GPU intervals. We calculated each run's median and p95 from those sums. The chart averages the two run medians on each build. The timers exclude queue gaps between command buffers and other frame-generation work outside the markers. These separate diagnostic launches contribute no samples to the gameplay FPS or input-response averages.
+
+The motion probe counted the provider’s labeled dispatches between consecutive starts of the same optical-flow sequence. The reported number of complete cycles excludes the open interval at the end. These counts include work outside the three timed regions. The public files contain summary counts for this test. Matching the original shader identities requires the private recording.
+
+The public replay checks all reported dispatch medians and p95 values against the reading series. It can also check the marker counts and grid dimensions. The binary-to-label mapping and original game logs stay private. The isolated probes measure the selected work on this host and cannot establish the provider's internal explanation for a change or performance in other games.
 
 ## December 22 update
 
@@ -62,6 +89,10 @@ The display rate uses changes between consecutive observations of DP-2's primary
 Frame-time percentiles refer to present-call spacing. Framebuffer percentiles use only observed changes. NR GPU time includes routing unless labeled network. Peak GiB covers all adapter allocations visible at 250 ms sampling intervals. The camera probe used relative mouse events and the first XWayland image change above the noise threshold. It accepted trials below 250 ms with noise below 1.5. The endpoint excludes panel and peripheral hardware.
 
 ## Image checks
+
+For an optional pixel-level replay, install ImageMagick 7 with WebP support and run `python3 scripts/compare_captures.py --all` from the checkout. The [capture comparison script](scripts/compare_captures.py) verifies encoded files and decoded RGB hashes. Without `--all` it verifies just the seven images needed by the comparison.
+
+The December 24 stationary reference is [Quality before FSR4](docs/images/rev26-before.webp). Compare it with the [second Quality trial](docs/images/rev26-repeat.webp), [RT shadows](docs/images/rev26-shadows.webp), [Native](docs/images/rev26-native.webp) and [post-upscale processing](docs/images/rev26-after.webp). The barrel-base crop spans (302, 610) to (1162, 835), the tank spans (1510, 446) to (1772, 670), and the deck vents span (751, 1007) to (1800, 1150). Each crop excludes its right and bottom edges. The script also compares [F6 off](docs/images/rev26-off.webp) with [F6 restored](docs/images/rev26-on.webp) in the installed run. The average absolute channel difference describes how much pixels changed. It cannot measure artistic quality or estimate ghosting.
 
 Full-size WebP images are 2560 × 1440. Their decoded RGB bytes matched the source captures before publication. Hash RGB as row-major 8-bit R, G, B samples with no alpha channel. Smaller preview images use lossy compression. Use the full-size pairs for inspection.
 

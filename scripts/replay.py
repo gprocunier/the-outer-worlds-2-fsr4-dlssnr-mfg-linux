@@ -36,6 +36,17 @@ def intervals(times):
     return gaps
 
 
+def cadence(times):
+    """Use an active one-pass NR sequence as a proxy for real-frame cadence."""
+    delta = intervals(times)
+    q = st.quantiles(delta, n=100)
+    return {
+        "nr_interval_p50_ms": st.median(delta),
+        "nr_interval_p95_ms": q[94],
+        "nr_interval_p99_ms": q[98],
+    }
+
+
 def derive(present, neural, display, gpu):
     gaps = intervals([p["t_ns"] for p in present])
     seconds = (present[-1]["t_ns"] - present[0]["t_ns"]) / 1e9
@@ -107,6 +118,8 @@ def replay(prefix="", expected_count=28):
         check(bool(row["nr_evals"]) == bool(neural), f"{key} missing or unexpected NR")
         check(bool(row["refresh_hz"]) == bool(display), f"{key} missing or unexpected display")
         metrics = derive(present, neural, display, gpu)
+        if prefix == "trunk26/" and neural:
+            metrics.update(cadence([n["t_ns"] for n in neural]))
         for k, value in metrics.items():
             check(isclose(value, float(row[k]), abs_tol=0.0000051, rel_tol=0), f"{key} mismatch in {k}")
         yield key, metrics
@@ -202,8 +215,186 @@ def check_enabler():
         yield segment, before, after
 
 
+def check_trunk26():
+    """Replay the controlled .25 to .26 study and its independent GPU probes."""
+    prefix = "trunk26/"
+    folder = DATA / prefix
+    configs = json.loads((folder / "checks.json").read_text())
+    matrix = {r["run"]: r for r in rows(prefix + "matrix")}
+    check(set(matrix) == set(configs) and len(configs) == 15, "Incomplete .26 matrix")
+    check(configs["trunk"]["dialogue_f6"] == {"off": 0, "restored": 55}, "Dialogue NR toggle counts")
+    hud = defaultdict(list)
+    for row in rows(prefix + "hud"):
+        value = float(row["red_fraction"])
+        check(0 <= value <= 1, "Invalid HUD sample")
+        hud[row["run"]].append(value)
+    check(set(hud) == set(configs), "Missing HUD traces")
+    responses = defaultdict(list)
+    for row in rows(prefix + "response"):
+        accepted = float(row["noise"]) < 1.5 and float(row["first_new_ms"]) < 250
+        check(int(row["accepted"]) == int(accepted), "Response filter")
+        if accepted:
+            responses[row["run"]].append(float(row["first_new_ms"]))
+    for name, record in configs.items():
+        values = hud[name]
+        check(
+            record["hud"] == {"count": len(values), "min": min(values), "median": st.median(values)},
+            f"{name} health bar",
+        )
+        if "response" in record:
+            values = responses[name]
+            r = record["response"]
+            check(len(values) == r["samples"] and st.median(values) == r["median_ms"], f"{name} response")
+            check(st.quantiles(values, n=10)[8] == r["p90_ms"], f"{name} response p90")
+        if name in ("baseline", "quality", "nr"):
+            version = "none"
+        elif name in ("control", "controlrepeat"):
+            version = "4.11.0.25"
+        else:
+            version = "4.11.0.26"
+        check(record["version"] == version, f"{name} version")
+        if version != "none":
+            flags = "auto" if name in ("standard", "latency") else "0x10100000"
+            check(
+                record["dispatch_flags"] == flags and abs(float(matrix[name]["ratio"]) - 3) < 0.02,
+                f"{name} flags or static multiplier",
+            )
+        if name not in ("baseline", "quality", "mfg"):
+            check(record["f6"]["off"] == 0 and record["f6"]["restored"] > 18, f"{name} F6")
+            expected = "after" if name == "post" else "before"
+            check(matrix[name]["neural_placement"] == expected, f"{name} placement")
+            check(
+                matrix[name]["nr_resolution"] == ("2560x1440" if name in ("post", "native") else "1705x960"),
+                f"{name} input size",
+            )
+    for field in (
+        "render_fps",
+        "presents_per_s",
+        "display_fb_changes_per_s",
+        "present_p99_ms",
+        "peak_device_GiB",
+    ):
+        a, b = [
+            st.mean(float(matrix[k][field]) for k in group)
+            for group in (("control", "controlrepeat"), ("full", "repeat"))
+        ]
+        yield field, a, b
+    for phase, source in (
+        ("stationary", matrix),
+        ("pan", {r["run"]: r for r in rows(prefix + "segments") if r["segment"] == "pan"}),
+    ):
+        for field in ("render_fps", "nr_interval_p99_ms"):
+            if phase == "stationary" and field == "render_fps":
+                continue
+            a, b = [
+                st.mean(float(source[k][field]) for k in group)
+                for group in (("control", "controlrepeat"), ("full", "repeat"))
+            ]
+            yield f"{phase} {field}", a, b
+    sensors = defaultdict(set)
+    for row in rows(prefix + "xpresent"):
+        if not int(row["skipped"]):
+            sensors[row["sample"]].add(int(row["counter"]))
+    for name in ("baseline", "trunk", "relaunch"):
+        for part in ("stable", "pan"):
+            key = name + "." + part
+            check(len(sensors[key]) > 0, f"{key} XWayland completions missing")
+    pooled = [
+        [value for case in group for value in responses[case]]
+        for group in (("control", "controlrepeat"), ("full", "repeat"))
+    ]
+    check(all(len(group) == 37 for group in pooled), "Missing accepted inputs")
+    yield "pooled response median ms", st.median(pooled[0]), st.median(pooled[1])
+    probes = json.loads((folder / "probes.json").read_text())
+    for key, expected in (("gb25", (25, 60, 332)), ("gb26", (23, 54, 337)), ("default", (19, 46, 336))):
+        report = probes[key]
+        check(
+            (report["unique"], report["dispatches_per_cycle"], report["complete_cycles"]) == expected,
+            "Diagnostic pan",
+        )
+    for key in ("default", "warp", "text", "module"):
+        trial = probes[key]
+        check(
+            trial["unique"] == 19 and trial["warp"] == 0 and trial["warp_ids"] == 7,
+            f"{key} warp diagnostic",
+        )
+    movements = defaultdict(list)
+    for row in rows(prefix + "motion"):
+        series = movements[row["trial"]]
+        check(int(row["transition"]) == len(series) + 1, "Motion samples out of order")
+        series.append(row)
+    check(
+        set(movements) == set(probes) and {"gb25", "gb26", "default", "warp"} <= set(probes),
+        "Missing motion probe",
+    )
+    for key, obs in movements.items():
+        trial = probes[key]
+        motion = trial["motion"]
+        check(trial["build"] == ("25" if key == "gb25" else "26"), "Motion probe version")
+        check(trial["optical"] > 0 and trial["count"] >= trial["optical"], "No Enabler dispatch sample")
+        check(motion["readback_perturbs_timing"] and motion["captured_bands"] == 320, "Motion capture length")
+        if key in ("gb25", "gb26"):
+            check(
+                motion["unique_sha256"] == 320
+                and motion["tlas_builds"] == 210
+                and motion["trace_rays_calls"] == 105
+                and motion["nr_evaluations"] == 106
+                and motion["shift_counts_px"] == {"-4": 9, "-3": 310},
+                "Unexpected retained-profile motion probe",
+            )
+        check(len(obs) == motion["transitions"] == motion["captured_bands"] - 1, "Motion sequence length")
+        check(Counter(r["shift_px"] for r in obs) == motion["shift_counts_px"], "Motion shifts")
+        for col, ref in (
+            ("static_mae", "median_zero_shift_green_mae"),
+            ("aligned_mae", "median_aligned_green_mae"),
+        ):
+            check(st.median(float(r[col]) for r in obs) == motion[ref], "Motion alignment")
+    recorded = json.loads((folder / "dispatch.json").read_text())
+    series = defaultdict(list)
+    for row in rows(prefix + "dispatch"):
+        key = row["trial"], row["segment"]
+        t, flow, one, two = (int(row[k]) for k in ("offset_ns", "optical_ns", "first_ns", "second_ns"))
+        check(min(t, flow, one, two) > 0, "Invalid dispatch reading")
+        if series[key]:
+            check(t > series[key][-1][0], "Non-monotonic dispatch samples")
+        series[key].append((t, flow, one, two, one + two, flow + one + two))
+    check(set(recorded) == {"25-a", "26-a", "26-b", "25-b"} and len(series) == 12, "Missing GPU run")
+    segments = ("stationary", "pan", "turn")
+    for key, run in recorded.items():
+        check(run["build"] == key[:2] and run["period"] > 0, f"{key} provider or timestamp unit")
+        check(
+            run["total"] == run["matched"] == run["completed"] and not run["invalid"] and run["bad"] == 0,
+            f"{key} dispatch tracking",
+        )
+        shape = [len(x) for x in run["shape"]]
+        check(shape == ([21, 19, 16] if key.startswith("25") else [21, 16, 13]), f"{key} dispatch dimensions")
+        check(run["shape"][0] == recorded["25-a"]["shape"][0], "Optical-flow shape drift")
+        check(run["shape"] == recorded[key[:2] + "-a"]["shape"], "Dispatch grids changed on repeat")
+        for seg in segments:
+            group = series[key, seg]
+            reference = run["segments"][seg]
+            check(len(group) == reference["count"] and len(group) > 150, "GPU sample count")
+            for i, label in enumerate(("flow", "first", "second", "combined", "subtotal"), 1):
+                times = [x[i] for x in group]
+                check(
+                    [st.median(times), st.quantiles(times, n=100)[94]] == reference[label],
+                    f"{key} {seg} {label}",
+                )
+    for seg in segments:
+        for label in ("flow", "combined"):
+            a, b = [
+                st.mean(recorded[code + "-" + letter]["segments"][seg][label][0] for letter in "ab") / 1e6
+                for code in ("25", "26")
+            ]
+            yield f"{seg} {label} ms", a, b
+
+
 def main():
-    for name, prefix, count in (("December 19", "", 28), ("December 22", "enabler/", 33)):
+    for name, prefix, count in (
+        ("December 19", "", 28),
+        ("December 22", "enabler/", 33),
+        ("December 24", "trunk26/", 33),
+    ):
         print(name)
         for key, m in replay(prefix, count):
             print(
@@ -215,7 +406,10 @@ def main():
         print(
             f"Optical flow {segment:11}  {before:.5f} → {after:.5f} ms  ({100 * (after / before - 1):+.1f}%)"
         )
-    print("All 61 intervals matched. Optical flow, motion, HUD and camera responses matched.")
+    print("Matched .25 → .26 trials")
+    for field, before, after in check_trunk26():
+        print(f"{field:28} {before:.5f} → {after:.5f}  ({100 * (after / before - 1):+.2f}%)")
+    print("All 94 intervals matched. Dispatch timing, motion, HUD and response checks passed.")
 
 
 if __name__ == "__main__":

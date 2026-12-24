@@ -10,7 +10,7 @@ import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
 
-from profiles import game_options, merge_rollback, parse, patch, sha
+from profiles import game_options, merge_rollback, parse, patch, saved_reno_layer, sha
 
 CONFLICTS = {
     "dinput8.dll",
@@ -256,22 +256,25 @@ class Deployment:
             problems.append(f"Transaction in phase {doc['phase']}")
         for name, expected in doc["files"].items():
             dest = self.win / name
-            if (
-                not dest.is_file()
-                or dest.resolve() != dest
-                or dest.stat().st_nlink != 1
-                or sha(dest) != expected
-            ):
+            if not dest.is_file() or dest.resolve() != dest or dest.stat().st_nlink != 1:
+                problems.append(f"Missing or changed {name}")
+                continue
+            if name == "dlssnr-amd.ini":
+                contents = dest.read_bytes()
+                if saved_reno_layer(contents, expected):
+                    continue
+                for _, section, key, _ in parse(contents):
+                    if key is None and re.fullmatch(r"Layer\s*\d+", section, re.IGNORECASE):
+                        problems.append(f"Unexpected layer override [{section}]")
+                actual = digest(contents)
+            else:
+                actual = sha(dest)
+            if actual != expected:
                 problems.append(f"Missing or changed {name}")
         for ini, key in (("original.ini", "before"), ("installed.ini", "after")):
             if sha(work / ini) != doc[key]:
                 problems.append(f"Backup integrity error {ini}")
         problems.extend(validate_keys(self.settings.read_bytes(), doc["keys"]))
-        if "dlssnr-amd.ini" in doc["files"] and (self.win / "dlssnr-amd.ini").is_file():
-            assert_plain(self.win / "dlssnr-amd.ini")
-            for _, s, k, _ in parse((self.win / "dlssnr-amd.ini").read_bytes()):
-                if k is None and re.fullmatch("Layer[ ]*[0-9]+", s, re.IGNORECASE):
-                    problems.append(f"Unexpected layer override [{s}]")
         for path in (self.win / "OptiScaler/plugins").glob("*"):
             if (
                 path.suffix.lower() in (".asi", ".dll")

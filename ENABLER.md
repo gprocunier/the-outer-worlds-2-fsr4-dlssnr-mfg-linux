@@ -1,5 +1,7 @@
 # DLSS Enabler 4.11.0.25 TRUNK on the RX 9070 XT
 
+**December 24 update** · [Read the 4.11.0.26 measurements](TRUNK26.md) for the latest comparison and GPU timings.
+
 **December 22, 2026 UTC · Steam build 27313734 · 2560 × 1440**
 
 The update reduced the GPU time of the measured optical-flow sequence by **28% during camera movement** and **34% in a stationary view**. It saved about 0.05–0.06 ms per rendered frame. The complete game averaged **68.91 rendered FPS** with 4.11 and GhostBuster 3.7 against **68.61 FPS** with the previous 4.9 profile. That small difference gives little reason to expect a perceptible speedup.

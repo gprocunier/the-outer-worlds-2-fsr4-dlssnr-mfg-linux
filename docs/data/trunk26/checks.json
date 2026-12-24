@@ -1,0 +1,331 @@
+{
+  "baseline": {
+    "version": "none",
+    "dispatch_flags": "none",
+    "response": {
+      "samples": 20,
+      "median_ms": 111.738258,
+      "p90_ms": 113.7461429,
+      "min_ms": 89.425856,
+      "max_ms": 114.435294
+    },
+    "hud": {
+      "count": 288,
+      "min": 1.0,
+      "median": 1.0
+    }
+  },
+  "quality": {
+    "version": "none",
+    "dispatch_flags": "none",
+    "response": {
+      "samples": 18,
+      "median_ms": 81.647408,
+      "p90_ms": 115.0279606,
+      "min_ms": 56.124393,
+      "max_ms": 134.749693
+    },
+    "hud": {
+      "count": 459,
+      "min": 1.0,
+      "median": 1.0
+    }
+  },
+  "nr": {
+    "version": "none",
+    "dispatch_flags": "none",
+    "response": {
+      "samples": 19,
+      "median_ms": 104.416821,
+      "p90_ms": 167.480124,
+      "min_ms": 89.285966,
+      "max_ms": 169.361772
+    },
+    "hud": {
+      "count": 396,
+      "min": 1.0,
+      "median": 1.0
+    },
+    "f6": {
+      "off": 0,
+      "restored": 77
+    }
+  },
+  "mfg": {
+    "version": "4.11.0.26",
+    "dispatch_flags": "0x10100000",
+    "response": {
+      "samples": 19,
+      "median_ms": 59.392017,
+      "p90_ms": 81.857024,
+      "min_ms": 3.899186,
+      "max_ms": 81.969954
+    },
+    "hud": {
+      "count": 591,
+      "min": 1.0,
+      "median": 1.0
+    }
+  },
+  "full": {
+    "version": "4.11.0.26",
+    "dispatch_flags": "0x10100000",
+    "response": {
+      "samples": 18,
+      "median_ms": 85.79333,
+      "p90_ms": 90.65895950000001,
+      "min_ms": 71.114664,
+      "max_ms": 100.267346
+    },
+    "hud": {
+      "count": 544,
+      "min": 1.0,
+      "median": 1.0
+    },
+    "f6": {
+      "off": 0,
+      "restored": 61
+    }
+  },
+  "shadows": {
+    "version": "4.11.0.26",
+    "dispatch_flags": "0x10100000",
+    "response": {
+      "samples": 19,
+      "median_ms": 89.553358,
+      "p90_ms": 90.630263,
+      "min_ms": 79.768862,
+      "max_ms": 90.838303
+    },
+    "hud": {
+      "count": 620,
+      "min": 1.0,
+      "median": 1.0
+    },
+    "f6": {
+      "off": 0,
+      "restored": 59
+    }
+  },
+  "native": {
+    "version": "4.11.0.26",
+    "dispatch_flags": "0x10100000",
+    "response": {
+      "samples": 18,
+      "median_ms": 152.7268995,
+      "p90_ms": 153.68430719999998,
+      "min_ms": 126.976775,
+      "max_ms": 154.025355
+    },
+    "hud": {
+      "count": 427,
+      "min": 1.0,
+      "median": 1.0
+    },
+    "f6": {
+      "off": 0,
+      "restored": 36
+    }
+  },
+  "post": {
+    "version": "4.11.0.26",
+    "dispatch_flags": "0x10100000",
+    "response": {
+      "samples": 17,
+      "median_ms": 95.52659,
+      "p90_ms": 103.86466460000001,
+      "min_ms": 94.833518,
+      "max_ms": 104.635963
+    },
+    "hud": {
+      "count": 581,
+      "min": 1.0,
+      "median": 1.0
+    },
+    "f6": {
+      "off": 0,
+      "restored": 50
+    }
+  },
+  "control": {
+    "version": "4.11.0.25",
+    "dispatch_flags": "0x10100000",
+    "response": {
+      "samples": 19,
+      "median_ms": 85.556564,
+      "p90_ms": 87.003193,
+      "min_ms": 3.753266,
+      "max_ms": 89.615402
+    },
+    "hud": {
+      "count": 591,
+      "min": 1.0,
+      "median": 1.0
+    },
+    "f6": {
+      "off": 0,
+      "restored": 61
+    }
+  },
+  "repeat": {
+    "version": "4.11.0.26",
+    "dispatch_flags": "0x10100000",
+    "response": {
+      "samples": 19,
+      "median_ms": 75.923086,
+      "p90_ms": 86.381029,
+      "min_ms": 70.64691,
+      "max_ms": 86.991923
+    },
+    "hud": {
+      "count": 527,
+      "min": 1.0,
+      "median": 1.0
+    },
+    "f6": {
+      "off": 0,
+      "restored": 61
+    }
+  },
+  "controlrepeat": {
+    "version": "4.11.0.25",
+    "dispatch_flags": "0x10100000",
+    "response": {
+      "samples": 18,
+      "median_ms": 76.36056450000001,
+      "p90_ms": 86.758295,
+      "min_ms": 71.735858,
+      "max_ms": 86.888912
+    },
+    "hud": {
+      "count": 599,
+      "min": 1.0,
+      "median": 1.0
+    },
+    "f6": {
+      "off": 0,
+      "restored": 60
+    }
+  },
+  "standard": {
+    "version": "4.11.0.26",
+    "dispatch_flags": "auto",
+    "response": {
+      "samples": 20,
+      "median_ms": 75.9523285,
+      "p90_ms": 86.60502790000001,
+      "min_ms": 71.880203,
+      "max_ms": 86.848059
+    },
+    "hud": {
+      "count": 531,
+      "min": 1.0,
+      "median": 1.0
+    },
+    "f6": {
+      "off": 0,
+      "restored": 62
+    }
+  },
+  "latency": {
+    "version": "4.11.0.26",
+    "dispatch_flags": "auto",
+    "response": {
+      "samples": 20,
+      "median_ms": 76.290765,
+      "p90_ms": 99.55797600000001,
+      "min_ms": 3.901634,
+      "max_ms": 101.264321
+    },
+    "hud": {
+      "count": 538,
+      "min": 1.0,
+      "median": 1.0
+    },
+    "f6": {
+      "off": 0,
+      "restored": 61
+    }
+  },
+  "trunk": {
+    "version": "4.11.0.26",
+    "dispatch_flags": "0x10100000",
+    "response": {
+      "samples": 18,
+      "median_ms": 75.6222205,
+      "p90_ms": 87.8615853,
+      "min_ms": 0.674343,
+      "max_ms": 101.302899
+    },
+    "hud": {
+      "count": 479,
+      "min": 1.0,
+      "median": 1.0
+    },
+    "f6": {
+      "off": 0,
+      "restored": 60
+    },
+    "regions": {
+      "tank_no_animated_screen": {
+        "on_off": 9.738,
+        "off_restored": 9.76,
+        "on_restored": 0.54,
+        "off_off": 0.38,
+        "restored_restored": 0.489
+      },
+      "light_bar": {
+        "on_off": 12.259,
+        "off_restored": 12.434,
+        "on_restored": 0.595,
+        "off_off": 0.447,
+        "restored_restored": 0.479
+      },
+      "barrels": {
+        "on_off": 6.12,
+        "off_restored": 6.032,
+        "on_restored": 0.815,
+        "off_off": 0.599,
+        "restored_restored": 0.66
+      },
+      "deck_vents": {
+        "on_off": 5.17,
+        "off_restored": 5.153,
+        "on_restored": 0.788,
+        "off_off": 0.745,
+        "restored_restored": 0.789
+      },
+      "health_fill": {
+        "on_off": 9.379,
+        "off_restored": 9.003,
+        "on_restored": 4.068,
+        "off_off": 4.951,
+        "restored_restored": 4.965
+      }
+    },
+    "dialogue_f6": {
+      "off": 0,
+      "restored": 55
+    }
+  },
+  "relaunch": {
+    "version": "4.11.0.26",
+    "dispatch_flags": "0x10100000",
+    "response": {
+      "samples": 19,
+      "median_ms": 76.002292,
+      "p90_ms": 100.776727,
+      "min_ms": 71.504922,
+      "max_ms": 101.437659
+    },
+    "hud": {
+      "count": 496,
+      "min": 1.0,
+      "median": 1.0
+    },
+    "f6": {
+      "off": 0,
+      "restored": 61
+    }
+  }
+}

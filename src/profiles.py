@@ -8,10 +8,12 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "config"
 GE = "/Script/Arkansas.IndianaGameUserSettings"
 ENABLERS = {
+    "100bc6f0310567e2e6b79361cc4f748686a4a6d23d85a2be926a9f30caa69f77": "4.11.0.26",
     "1ba81a0922e11629217ce04caaca62d9148e84a8615d2d861dfb95c3fa623dfe": "4.11.0.25",
     "f131734e9bf1fd191a9f60fad54231cd88e45ada3c957bd02c8763f8e9ad4440": "4.9.0.15",
 }
 PAYLOADS = {
+    "4.11.0.26": "d86bd1728d00229d4eb7638682091330624627bf6a2a848bc547625354959c63",
     "4.11.0.25": "94fb06b4f1439f772fb412c93d9bb3519dd0aa2180b246270d850880a9654f56",
     "4.9.0.15": "052b187b8d7f406c68056388fb0203d0580165b3bc98705b21c42df8ec800bde",
 }
@@ -35,6 +37,52 @@ def parse(data):
             yield index, section, None, None
         elif m := re.match(r"^\s*([.A-Za-z_0-9]+)\s*=\s*(.*)$", line):
             yield index, section, m[1], m[2].strip()
+
+
+def saved_reno_layer(data, expected):
+    """Recognize the single-layer copy written by the Vulkan NR Control hotfix.
+
+    The base INI must still match the journal after CRLF normalization. Accept only a
+    complete mirror of the per-layer keys, with the original RenoDX placement.
+    """
+    base, marker, section = data.replace(b"\r\n", b"\n").partition(b"\n[Layer1]\n")
+    if not marker or hashlib.sha256(base).hexdigest() != expected:
+        return False
+    global_only = {
+        "NROutputRect",
+        "NeuralUplift",
+        "NRHookPoint",
+        "NRScreenshotFormat",
+        "NRScreenshotMaxMB",
+        "NRScreenshotLayout",
+        "NRScreenshotKey",
+        "NRToggleKey",
+        "NRScreenshotSource",
+        "NRScreenshotJpegQuality",
+    }
+    wanted = {}
+    hook = None
+    for _, group, key, value in parse(base):
+        if key is None and re.fullmatch(r"Layer\s*\d+", group, re.IGNORECASE):
+            return False
+        if group == "RenoDX" and key:
+            if key == "NRHookPoint":
+                hook = value
+            if key not in global_only:
+                wanted[key] = value
+    if hook not in ("0", "1") or wanted.get("Enabled") != "1":
+        return False
+    wanted.update(Processing="RenoDX", Placement="before" if hook == "1" else "after")
+    found = {}
+    for line in section.splitlines():
+        match = re.fullmatch(rb"([A-Za-z0-9_]+) = ([ -~]*)", line)
+        if match is None:
+            return False
+        key, value = (part.decode("ascii") for part in match.groups())
+        if key in found:
+            return False
+        found[key] = value
+    return found == wanted
 
 
 def patch(data, settings, *, nr=False):

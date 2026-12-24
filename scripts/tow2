@@ -10,7 +10,17 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from profiles import ENABLERS, ORIGINAL, PAYLOADS, PROVIDER, ROOT, changed_settings, payload, sha
+from profiles import (
+    ENABLERS,
+    ORIGINAL,
+    PAYLOADS,
+    PROVIDER,
+    ROOT,
+    changed_settings,
+    payload,
+    saved_reno_layer,
+    sha,
+)
 from transaction import Deployment, digest, fingerprint
 
 APP = "1449110"
@@ -80,6 +90,9 @@ def execute(args):
         if fingerprint(managed) not in {ORIGINAL, *PAYLOADS.values()}:
             raise RuntimeError("Unrecognized managed file list")
         print("Headless DLSS Enabler", ENABLERS[managed[PROVIDER]])
+        nr = win / "dlssnr-amd.ini"
+        if nr.is_file() and nr.resolve() == nr and saved_reno_layer(nr.read_bytes(), managed[nr.name]):
+            print("Saved [Layer1] matches the pinned RenoDX profile.")
     if args.action == "status":
         print(f"{active[1]['phase']} · {active[0].name}" if active else "No deployment by this helper")
         return

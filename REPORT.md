@@ -1,6 +1,8 @@
 # The Outer Worlds 2 · Graphics validation on Linux
 
-**December 22 UTC update.** The [4.11 comparison](ENABLER.md) covers the new installed profile. The December 19 results below preserve the original 4.9 validation.
+**December 24 update** · [Read the 4.11.0.26 measurements](TRUNK26.md) for the latest comparison and GPU timings.
+
+**December 22 UTC update.** The [4.11 comparison](ENABLER.md) covers the previous installed profile. The December 19 results below preserve the original 4.9 validation.
 
 **19 December 2026 · Steam 1449110 · Build 27313734 · Side Effects Guaranteed**
 

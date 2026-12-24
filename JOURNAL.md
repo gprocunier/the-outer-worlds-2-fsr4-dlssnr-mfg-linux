@@ -1,6 +1,6 @@
 # Test journal
 
-The tests took place on 19 December 2026. Each change addressed a question that the previous observation could not answer.
+The first series took place on 19 December 2026. Each change addressed a question that the previous observation could not answer.
 
 ## Establish a clean reference
 
@@ -44,3 +44,17 @@ Repeated the same Incognito scene with 4.9, 4.11 defaults, an Overdrive request 
 The installed test changed the headless provider and OptiScaler flags. Both installed launches used cloned player data. The first included a walk through the ship, dialogue, an F6 comparison, loading a copied save and returning to the main menu. The second repeated the 30-second measurement, F6 check, camera pan and clean exit. The [update report](ENABLER.md) gives both results.
 
 A separate timer around 21 compute dispatches measured a reduction of 0.061 ms while stationary and about 0.050 ms during movement. The two follow-ups on the optional Overdrive request produced no matching warp dispatches. The retained profile has static 3× and antighosting. The original December 19 data stays available for comparison.
+
+## December 24 UTC · DLSS Enabler 4.11.0.26 TRUNK
+
+**Preparation.** A new snapshot covered the live game directory, original Steam prefix, separate test prefix, saved games, plugin directory, configuration and installation journal. The archive contained one unsigned 64-bit DLL with the expected version. All 688 export names and ordinals matched the .25 build.
+
+**A saved neural layer.** The player’s NR Control settings had saved a `[Layer1]` section since the previous tests. The verifier initially refused the changed file. We checked the hotfix parser and found the saved layer could override the main placement. In this instance all 121 shared settings matched. The two additional fields selected RenoDX before reconstruction. The updated helper checks the original settings against the journal and accepts only a fully matching layer. A changed placement still fails. No live NR setting was rewritten.
+
+**Matched builds.** The four isolated game trials ran in the order .25, .26, .26, .25. Two diagnostic camera turns sampled image motion and established the compute sequences. Four separate GPU timing runs used the same build order as the gameplay comparison. During a camera pan, the two interpolation sequences used 0.21 ms less GPU time and the game gained 0.77 rendered FPS. The optical-flow timing stayed within half a percent.
+
+**Graphics matrix.** The same original save and seven graphics profiles were retested. For the after-upscaling case, both the global hook and the saved layer were changed in the disposable copy. F6 tests used actual GPU samples. The screenshot-pair shortcut stayed out of these measurements.
+
+**Reversibility.** The public instructions were exercised with a copied Steam directory and an isolated home. The upstream tools re-extracted the model from the supplied 310.9.16 source and the optimized network matched the known hash. The game directory and prefix matched their initial state after rollback. The new helper also verified and reversed .25 and 4.9 installs made with the earlier helper. A separate rehearsal of the in-place switch checked that the saved NR file and unrelated edits survived upgrades and downgrades.
+
+**Final checks.** The installed game averaged 68.92 rendered FPS on its first launch and 68.89 on relaunch. The game loaded a copied save, ran the F6 test, opened a conversation and returned to first-person play after a reload. The [December 24 report](TRUNK26.md) includes the individual runs, limitations and first-person captures.

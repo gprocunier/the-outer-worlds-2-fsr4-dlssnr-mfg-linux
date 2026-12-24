@@ -12,6 +12,7 @@ The screenshots show the game, mod interfaces and diagnostic overlays captured d
 - [OptiPatcher](https://github.com/optiscaler/OptiPatcher/tree/4acc9a65a67d71c36c54a738682b0fcab8b73340) was reviewed against its [rolling ASI](https://github.com/optiscaler/OptiPatcher/releases/tag/rolling). Rolling downloads can change.
 - [Artur's DLSS Enabler](https://github.com/artur-graniszewski/DLSS-Enabler) and its [implementation](https://github.com/artur-graniszewski/dlss-enabler-main/tree/62d32511805396d284bf5d60478f964d0ba8d228) provide the generation backend. The December 19 test used the 4.9.0.15 headless payload. A byte match against the version.dll member of a [third-party stable archive](https://github.com/Optiscaler-Client/OptiScaler-DlssEnabler/releases/tag/v4.9.0.15) was verified. That match identifies the bytes. It does not establish the publisher's identity.
 - The December 22 update used a privately supplied 4.11.0.25 TRUNK archive containing a single x86-64 `version.dll`. Its reported file and product versions matched. The unsigned DLL exposed the same 688 exports as the earlier payload, including the 11 D3D12 DLSS-G exports. These checks and the hashes below identify the test artifact. There was no independent publisher authentication. The linked older source does not establish TRUNK behavior.
+- The December 24 test used a privately supplied 4.11.0.26 TRUNK ZIP. It contained a single unsigned x86-64 DLL. File and product versions read 4.11.0.26. All 688 export names and ordinals matched 4.11.0.25. This establishes compatibility at the export table and identifies the tested bytes. The publisher could not be independently authenticated. No executable files or neural weights are distributed here.
 - [GE-Proton](https://github.com/GloriousEggroll/proton-ge-custom), [VKD3D-Proton](https://github.com/HansKristian-Work/vkd3d-proton) and [Mesa RADV](https://docs.mesa3d.org/drivers/radv.html) supplied the compatibility and Vulkan layers.
 - [Cyberpunk 2077 FSR4 + MFG on Linux](https://github.com/gprocunier/cyberpunk-2077-fsr4-mfg-linux/tree/a89dfb3833e520d01b6031bb6b4754d42a55f236) provided the engineering precedent for backups, staged installation and evidence checks.
 
@@ -28,6 +29,8 @@ The screenshots show the game, mod interfaces and diagnostic overlays captured d
 | OptiPatcher.asi | `c8fc02b5d0a43cb1c7701d207127b8d303d802b8a3e0c0b4e8e12158233dbd90` |
 | Enabler 4.9.0.15 stable ZIP | `6ff1ff8fab240557cbee48a7ae67e08264d42b435b3b0bd24bcdea9903ade9f7` |
 | Enabler 4.9.0.15 payload | `f131734e9bf1fd191a9f60fad54231cd88e45ada3c957bd02c8763f8e9ad4440` |
+| Enabler 4.11.0.26 TRUNK ZIP | `b93b4055726355ce6e4c07a57c91ab6daaf092796175d7031c1d9db7fbc0c14c` |
+| Enabler 4.11.0.26 payload | `100bc6f0310567e2e6b79361cc4f748686a4a6d23d85a2be926a9f30caa69f77` |
 | Enabler 4.11.0.25 TRUNK ZIP | `8e12fb533a2990a1d3ab83a06d74a4566d8e2da020602f9c6c3f9c7570918101` |
 | Enabler 4.11.0.25 payload | `1ba81a0922e11629217ce04caaca62d9148e84a8615d2d861dfb95c3fa623dfe` |
 

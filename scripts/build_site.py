@@ -4,6 +4,7 @@
 import argparse
 import json
 import re
+import statistics as st
 from html import escape
 from pathlib import Path
 
@@ -16,9 +17,14 @@ DOCS = ROOT / "docs"
 REPO = "https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux"
 SITE = "https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/"
 GUIDES = {
+    "TRUNK26.md": (
+        "trunk-26",
+        "4.11.0.26 benchmark",
+        "Matched gameplay, interpolation timing, motion and delivery with the new build.",
+    ),
     "ENABLER.md": (
         "enabler",
-        "DLSS Enabler 4.11",
+        "4.11.0.25 benchmark",
         "What changed with GhostBuster 3.7 and how the two builds compare.",
     ),
     "REPORT.md": ("report", "Technical report", "How the processing order and frame rates were verified."),
@@ -43,12 +49,76 @@ GUIDES = {
 }
 PAIRS = [
     (
-        "4.11 · Neural rendering · F6",
+        "4.11.0.26 · Neural rendering · F6",
+        "rev26-off",
+        "rev26-on",
+        "NR off",
+        "NR on",
+        "F6 stopped and restored neural GPU work. Compare the deck vents, barrel ribs and tank. The equipment display animates independently.",
+    ),
+    (
+        ".25 vs .26 · End of camera pan",
+        "rev26-pan25",
+        "rev26-pan26",
+        "4.11.0.25",
+        "4.11.0.26",
+        "The same camera inputs ended here in two separate runs. Check the radar and health bar. Sampling can catch different animation and interpolation phases.",
+    ),
+    (
+        ".25 vs .26 · Stationary view",
+        "rev26-control",
+        "rev26-before",
+        "4.11.0.25",
+        "4.11.0.26",
+        "The game, settings and save matched. Both versions used GhostBuster 3.7. A still frame cannot establish a reduction in motion trails.",
+    ),
+    (
+        "4.11.0.26 · Before vs after FSR4",
+        "rev26-before",
+        "rev26-after",
+        "Before FSR4",
+        "After FSR4",
+        "Separate runs at FSR4 Quality. The effective neural resolution changed from 1705 × 960 to 2560 × 1440.",
+    ),
+    (
+        "4.11.0.26 · Ray-traced shadows",
+        "rev26-before",
+        "rev26-shadows",
+        "Shadows off",
+        "Shadows on",
+        "Compare the bases of the barrels and equipment. Hardware RT stayed on. The shadows pass doubled direct ray calls per render.",
+    ),
+    (
+        "4.11.0.26 · Quality vs Native",
+        "rev26-before",
+        "rev26-native",
+        "Quality",
+        "Native",
+        "The monitor output stayed at 2560 × 1440. Native ran the neural pass at full resolution.",
+    ),
+    (
+        "4.11.0.26 · Dialogue · F6",
+        "rev26-face-off",
+        "rev26-dialogue",
+        "NR off",
+        "NR on",
+        "Dialogue continued between captures. Look for changes in the face lighting and check the legibility of the choices.",
+    ),
+    (
+        "4.11.0.26 · Reading NR Control",
+        "rev26-status",
+        "rev26-idle",
+        "Running",
+        "Idle present",
+        "These two unpaused captures were taken with NR enabled throughout. The first shows 2.34 ms. The next capture shows no neural work on that present. Both report RenoDX before FSR4 at 1705 × 960.",
+    ),
+    (
+        "4.11.0.25 · Neural rendering · F6",
         "trunk-off",
         "trunk-on",
         "NR off",
         "NR on",
-        "Recorded on 4.11. Compare the deck vents, barrel ribs and the tank on the right. F6 stopped and restored the GPU work. The animated screen changes between captures.",
+        "Recorded on 4.11.0.25. Compare the deck vents, barrel ribs and the tank on the right. F6 stopped and restored the GPU work. The animated screen changes between captures.",
     ),
     (
         "4.9 · Neural rendering · F6",
@@ -59,7 +129,7 @@ PAIRS = [
         "Look at the barrel ribs, tank panels and deck vents. These are successive F6 captures. Animated elements can change between frames.",
     ),
     (
-        "Before vs after FSR4",
+        "4.9 · Before vs after FSR4",
         "before-sr",
         "after-sr",
         "Before FSR4",
@@ -67,7 +137,7 @@ PAIRS = [
         "The full-resolution pass emphasizes small scratches. These separate runs include timing overlays. Both use FSR4 Quality.",
     ),
     (
-        "Ray-traced shadows",
+        "4.9 · Ray-traced shadows",
         "before-sr",
         "rt-shadows",
         "Shadows off",
@@ -75,7 +145,7 @@ PAIRS = [
         "Compare shadow edges below the equipment and around the barrel bases. Both runs used hardware RT. Direct ray calls doubled with RT shadows.",
     ),
     (
-        "Quality vs Native",
+        "4.9 · Quality vs Native",
         "before-sr",
         "full-size",
         "Quality",
@@ -83,7 +153,7 @@ PAIRS = [
         "Both outputs are 2560 × 1440. Native used full-resolution neural processing and a 1× reconstruction scale.",
     ),
     (
-        "Dialogue · F6",
+        "4.9 · Dialogue · F6",
         "face-off",
         "face-on",
         "NR off",
@@ -92,6 +162,22 @@ PAIRS = [
     ),
 ]
 PROOF = [
+    (
+        "rev26-host",
+        "FSR 4.1.2 and 3× MFG",
+        "The active OptiScaler host reports FP8, Enabler 4.11.0.26 and static 3×",
+    ),
+    ("rev26-flags", "GhostBuster 3.7", "The active flags show antighosting and Ignore UI texture"),
+    (
+        "rev26-status",
+        "Before FSR4 at 1705 × 960",
+        "NR Control shows one optimized FP8 pass at internal resolution",
+    ),
+    ("rev26-diagnostics", "Neural execution", "Diagnostics showing completed evaluations during gameplay"),
+    ("rev26-dialogue", "Dialogue and HUD", "Dialogue and options on the Incognito with NR enabled"),
+    ("rev26-reload", "Return to the ship", "Gameplay resumed after loading the copied save"),
+]
+PREVIOUS_PROOF = [
     (
         "trunk-host",
         "FSR 4.1.2 and 3× MFG",
@@ -169,7 +255,7 @@ def page(title, desc, body, slug=""):
 <meta name="description" content="{escape(desc)}">
 <meta property="og:title" content="{escape(title)}">
 <meta property="og:description" content="{escape(desc)}">
-<meta property="og:image" content="{SITE}thumbs/nr-on.webp">
+<meta property="og:image" content="{SITE}thumbs/rev26-on.webp">
 <meta property="og:type" content="article">
 <link rel="canonical" href="{SITE}{slug + "/" if slug else ""}">
 <link rel="icon" href="{up}assets/mark.svg" type="image/svg+xml">
@@ -242,7 +328,21 @@ def num(row, key):
     return f"{float(row[key]):.{places}f}"
 
 
-def table(records, segment=False, archived=False):
+CURRENT_CAPTURES = {
+    "baseline": "original",
+    "quality": "watermark",
+    "nr": "neural",
+    "mfg": "generator",
+    "full": "before",
+    "shadows": "shadows",
+    "native": "native",
+    "post": "after",
+    "control": "control",
+    "trunk": "host",
+}
+
+
+def table(records, segment=False, archived=False, current=False):
     fields = [
         "render_fps",
         "presents_per_s",
@@ -270,12 +370,14 @@ def table(records, segment=False, archived=False):
         label = names[row["segment"]] if segment else escape(row["case"])
         if archived and not segment:
             label = f'<a href="images/{row["run"]}.webp">{label}</a>'
+        if current and (capture := CURRENT_CAPTURES.get(row["run"])):
+            label = f'<a href="images/rev26-{capture}.webp">{label}</a>'
         cells = "".join(f"<td>{num(row, k)}</td>" for k in fields)
         markup.append(f'<tr{picked}><th scope="row">{label}</th>{cells}</tr>')
     return "\n".join(markup)
 
 
-def timing(row, prefix=""):
+def timing(row, prefix="", *, trace=None):
     key = row["run"]
     series = [[], [], [], []]
     last = None
@@ -298,9 +400,15 @@ def timing(row, prefix=""):
             elif int(r["changed"]):
                 series[3].append(t)
     summary = f"{num(row, 'render_fps')} rendered FPS · {num(row, 'presents_per_s')} presents/s · {num(row, 'display_fb_changes_per_s')} framebuffer changes/s over 30 seconds"
-    hidden = "" if key == "trunk" else " hidden"
+    if row.get("nr_interval_p50_ms"):
+        summary += (
+            f" · Between neural passes (p50 / p99) {float(row['nr_interval_p50_ms']):.2f}"
+            f" / {float(row['nr_interval_p99_ms']):.2f} ms"
+        )
+    trace = trace or key
+    hidden = "" if trace == "trunk" else " hidden"
     parts = [
-        f'<div data-trace="{key}" data-summary="{summary}"{hidden}>',
+        f'<div data-trace="{trace}" data-summary="{summary}"{hidden}>',
         f'<svg viewBox="0 0 1100 230" role="img" aria-label="{escape(row["case"])} timing over 300 milliseconds">',
     ]
     for ms in range(0, 301, 50):
@@ -323,29 +431,90 @@ def timing(row, prefix=""):
     return "".join(parts) + "</svg></div>", summary
 
 
-def flow_chart():
-    measured = json.loads((DOCS / "data/enabler/flow.json").read_text())["versions"]
-    parts = []
-    for key, caption in (
-        ("stationary", "Stationary"),
-        ("pan", "Alternating pan"),
-        ("turn", "Continuous turn"),
-    ):
-        parts.append(f"<strong>{caption}</strong>")
-        for version, label in (("4.9.0.15", "4.9"), ("4.11.0.25", "4.11")):
-            ms = measured[version][key][1] / 1e6
-            parts.append(
-                f'<div><span>{label}</span><i aria-hidden="true" style="width:{100 * ms / 0.2:.2f}%"></i><span>{ms:.3f} ms</span></div>'
-            )
-    return "".join(parts)
+def comparison_charts(current):
+    """Keep the same trials behind the GPU and gameplay views of the update."""
+    timed = json.loads((DOCS / "data/trunk26/dispatch.json").read_text())
+    pans = {row["run"]: row for row in rows("trunk26/segments") if row["segment"] == "pan"}
+    headings = ("Stationary", "Alternating pan", "Continuous turn")
+    groups = (("control", "controlrepeat"), ("full", "repeat"))
+
+    def timings(key):
+        for phase in ("stationary", "pan", "turn"):
+            values = []
+            for build in ("25", "26"):
+                runs = [v["segments"][phase][key][0] for v in timed.values() if v["build"] == build]
+                if len(runs) != 2:
+                    raise ValueError(f"Expected two isolated GPU runs for .{build}")
+                values.append(st.mean(runs) / 1e6)
+            yield values
+
+    def matched(key):
+        for source in (current, pans):
+            yield [st.mean(float(source[run][key]) for run in group) for group in groups]
+
+    views = [
+        (
+            "interpolation",
+            "Interpolation",
+            "GPU time for two frames · lower is better",
+            list(timings("combined")),
+            1.1,
+            "ms",
+        ),
+        (
+            "optical",
+            "Optical flow",
+            "GPU time for 21 dispatches · lower is better",
+            list(timings("flow")),
+            0.15,
+            "ms",
+        ),
+        ("render", "Rendering", "Real frames rendered per second", list(matched("render_fps")), 80, "FPS"),
+        (
+            "delivery",
+            "Display",
+            "DP-2 framebuffer changes per second",
+            list(matched("display_fb_changes_per_s")),
+            80,
+            "/s",
+        ),
+    ]
+    controls, panels = [], []
+    for key, name, title, values, peak, unit in views:
+        checked = " checked" if key == "interpolation" else ""
+        controls.append(
+            f'<input class="sr" type="radio" name="metric" id="metric-{key}" aria-controls="plot-{key}"{checked}>'
+            f'<label for="metric-{key}">{name}</label>'
+        )
+        parts = [f'<div class="plot" id="plot-{key}"><p>{title}</p>']
+        for caption, pair in zip(headings, values):
+            delta = 100 * (pair[1] / pair[0] - 1)
+            parts.append(f"<strong>{caption} · {delta:+.2f}%</strong>")
+            for label, value in zip((".25", ".26"), pair):
+                if not 0 < value <= peak:
+                    raise ValueError("Bar is outside chart range")
+                shown = (
+                    f"{value:.5f} ms" if unit == "ms" else f"{value:.2f}{' ' if unit == 'FPS' else ''}{unit}"
+                )
+                parts.append(
+                    f'<div class="measure"><span>{label}</span><i aria-hidden="true" style="width:{100 * value / peak:.2f}%"></i><span>{shown}</span></div>'
+                )
+        panels.append("".join(parts) + "</div>")
+    changes = {key: 100 * (b / a - 1) for key, (a, b) in zip(("stationary", "pan", "turn"), views[0][3])}
+    return "".join(controls + panels), changes
 
 
 def homepage():
     original = list(rows("matrix"))
-    records = list(rows("enabler/matrix"))
+    prior = list(rows("enabler/matrix"))
+    records = list(rows("trunk26/matrix"))
     current = {r["run"]: r for r in records}
     selected = current["trunk"]
-    traces = {key: timing(current[key], "enabler/") for key in ("trunk", "legacy", "standard", "full")}
+    traces = {
+        key: timing(current[key], "trunk26/")
+        for key in ("trunk", "control", "standard", "full", "nr", "quality", "shadows", "native", "post")
+    }
+    traces["dec22"] = timing(next(r for r in prior if r["run"] == "trunk"), "enabler/", trace="dec22")
     traces.update({r["run"]: timing(r) for r in original if r["run"] in ("installed", "cap", "sync")})
     options = []
     for i, (title, a, b, left, right, note) in enumerate(PAIRS):
@@ -364,8 +533,15 @@ def homepage():
         )
 
     content = (ROOT / "src/site.html").read_text()
+    chart, changes = comparison_charts(current)
     blocks = {
-        "OPTICAL": flow_chart(),
+        "COMPARISON": chart,
+        "GPU_RESULT": (
+            f"GPU time for the two interpolation sequences fell <strong>{-changes['pan']:.1f}% during the pan</strong>"
+            f" and {-changes['turn']:.1f}% during a continuous turn. "
+            f"The stationary saving was {-changes['stationary']:.1f}%. Optical flow changed by less than 1%. "
+            "Each rendered frame took about 15 ms, so the 0.21 ms saved in motion had a small effect on gameplay FPS."
+        ),
         "BASE": num(selected, "render_fps"),
         "RATIO": num(selected, "ratio"),
         "COST": f"{float(selected['nr_gpu_ms']):.2f}",
@@ -374,10 +550,12 @@ def homepage():
         "OPTIONS": "".join(options),
         "NOTE": escape(PAIRS[0][-1]),
         "PAIR_LINKS": pairs,
-        "MATRIX": table(records),
+        "MATRIX": table(records, current=True),
         "TIMELINES": "".join(item[0] for item in traces.values()),
         "PACE_INITIAL": traces["trunk"][1],
         "PROOF": gallery(PROOF),
+        "PREVIOUS_PROOF": gallery(PREVIOUS_PROOF),
+        "PREVIOUS_MATRIX": table(prior),
         "ORIGINAL_PROOF": gallery(ARCHIVE_PROOF),
         "ORIGINAL_MATRIX": table(original, archived=True),
         "NR_COUNT": f"{int(selected['nr_evals']):,}",
@@ -386,7 +564,7 @@ def homepage():
         "POST_FPS": num(current["post"], "render_fps"),
         "NATIVE_FPS": num(current["native"], "render_fps"),
         "SHADOWS_FPS": num(current["shadows"], "render_fps"),
-        "SEGMENTS": table([r for r in rows("enabler/segments") if r["run"] == "trunk"], True),
+        "SEGMENTS": table([r for r in rows("trunk26/segments") if r["run"] == "trunk"], True),
         "GUIDES": guide_links(),
     }
     for key, markup in blocks.items():

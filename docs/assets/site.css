@@ -37,7 +37,7 @@ nav a{color:#c3d2dc;font-size:.92rem;font-weight:540}
 .repo span,.actions span{margin-left:7px}
 nav a:hover,.guides a:hover strong{color:var(--mint)}
 .hero{isolation:isolate;position:relative;background:#0b151c;padding:clamp(44px,5vw,78px) 0;overflow:hidden;border-bottom:1px solid var(--line)}
-.hero:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#0b151c 1%,#0b151c 23%,#0b151cef 38%,#0b151c44 74%,#0b151c23),linear-gradient(0deg,#0b151c8c,#0b151c00 45%,#0b151c26),url(../thumbs/nr-on.webp) right 48% / min(75%,1370px) auto no-repeat}
+.hero:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#0b151c 1%,#0b151c 23%,#0b151cef 38%,#0b151c44 74%,#0b151c23),linear-gradient(0deg,#0b151c8c,#0b151c00 45%,#0b151c26),url(../thumbs/rev26-on.webp) right 48% / min(75%,1370px) auto no-repeat}
 .eyebrow,.eyebrow a{margin:0 0 12px;text-decoration:none;font:600 .78rem/1.4 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--mint)}
 .hero .eyebrow{color:#c0cdcf;margin-bottom:19px}
 .hero .eyebrow span{color:var(--mint)}
@@ -126,7 +126,7 @@ pre code{font-size:1em;background:transparent;color:#daebe9;padding:0}
 .reading>section{grid-column:1/-1;padding-top:0}
 @media(max-width:980px){
   .links{gap:16px}.links a{font-size:.86rem}
-  .hero:before{background-size:cover,cover,cover;background-position:center;background-image:linear-gradient(90deg,#0b151cf8,#0b151cd5 40%,#0b151c60),linear-gradient(0deg,#0b151c73,transparent 80%),url(../thumbs/nr-on.webp)}
+  .hero:before{background-size:cover,cover,cover;background-position:center;background-image:linear-gradient(90deg,#0b151cf8,#0b151cd5 40%,#0b151c60),linear-gradient(0deg,#0b151c73,transparent 80%),url(../thumbs/rev26-on.webp)}
   .stats{gap:15px}.stats dt{font-size:.86rem}
   .proof,.guides{grid-template-columns:1fr 1fr}
   .reading{display:block}.reading>aside{display:none}
@@ -176,12 +176,18 @@ details{margin-top:23px;padding:14px 0;border-block:1px solid var(--line)}
 summary{cursor:pointer;color:var(--link);font-weight:600}
 details[open]>summary{margin-bottom:13px}
 .release{display:grid;grid-template-columns:1.35fr 1fr;align-items:center;gap:clamp(22px,4vw,60px)}
-.flow{font-size:.84rem;margin:0;color:var(--text);font-variant-numeric:tabular-nums}
-.flow figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:3px 12px;font-weight:650;color:var(--ink)}
-.flow figcaption span{font-weight:400;font-size:.76rem;color:var(--muted)}
-.flow strong{display:block;margin-top:10px;font-size:.79rem;color:var(--text)}
-.flow div{display:grid;grid-template-columns:3em minmax(0,1fr) 5.2em;gap:8px;align-items:center}
-.flow div span:last-child{text-align:right}
+.flow{font-size:.84rem;margin:0;padding:0;border:0;min-width:0;color:var(--text);font-variant-numeric:tabular-nums}
+.flow legend{color:var(--ink);font-weight:660;font-size:.95rem;padding:0;margin-bottom:8px}
+.flow label{cursor:pointer;display:inline-block;background:#12212c;border:1px solid #415766;border-radius:5px;margin:0 5px 6px 0;padding:5px 9px;font-size:.81rem;color:#d3dfe6}
+.flow input:checked+label{border-color:var(--mint);color:var(--mint);background:#153430}
+.flow label:hover{border-color:#d9eeff}
+.flow input:focus-visible+label{outline:2px solid var(--mint);outline-offset:2px}
+.flow .plot{display:none;min-height:232px}
+#metric-interpolation:checked~#plot-interpolation,#metric-optical:checked~#plot-optical,#metric-render:checked~#plot-render,#metric-delivery:checked~#plot-delivery{display:block}
+.flow .plot p{font-size:.81rem;line-height:1.4;margin:3px 0 6px;color:#bed0d8}
+.flow strong{display:block;margin-top:10px;font-size:.81rem;color:#dde8ec}
+.flow .measure{display:grid;grid-template-columns:2.4em minmax(0,1fr) 6.8em;gap:8px;align-items:center}
+.flow .measure span:last-child{text-align:right}
 .flow i{height:7px;border-radius:2px;background:var(--link)}
-.flow div+div i{background:var(--mint)}
-@media(max-width:830px){.release{grid-template-columns:1fr}.flow{max-width:560px}}
+.flow .measure+.measure i{background:var(--mint)}
+@media(max-width:830px){.release{grid-template-columns:1fr}.flow{max-width:560px}.flow .plot{min-height:0}}

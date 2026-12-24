@@ -1,0 +1,169 @@
+{
+  "gb25": {
+    "count": 19980,
+    "unique": 25,
+    "warp_ids": 8,
+    "warp": 0,
+    "hud": 666,
+    "optical": 999,
+    "complete_cycles": 332,
+    "dispatches_per_cycle": 60,
+    "motion": {
+      "duration_s": 1.65662829,
+      "captured_bands": 320,
+      "unique_sha256": 320,
+      "transitions": 319,
+      "tlas_builds": 210,
+      "trace_rays_calls": 105,
+      "nr_evaluations": 106,
+      "shift_counts_px": {
+        "-4": 9,
+        "-3": 310
+      },
+      "median_aligned_green_mae": 0.8489229024943311,
+      "median_zero_shift_green_mae": 5.185941043083901,
+      "present_gaps_per_render": 3.038095238095238,
+      "readback_perturbs_timing": true
+    },
+    "build": "25"
+  },
+  "gb26": {
+    "count": 18252,
+    "unique": 23,
+    "warp_ids": 7,
+    "warp": 0,
+    "hud": 676,
+    "optical": 1014,
+    "complete_cycles": 337,
+    "dispatches_per_cycle": 54,
+    "motion": {
+      "duration_s": 1.63609985,
+      "captured_bands": 320,
+      "unique_sha256": 320,
+      "transitions": 319,
+      "tlas_builds": 210,
+      "trace_rays_calls": 105,
+      "nr_evaluations": 106,
+      "shift_counts_px": {
+        "-4": 9,
+        "-3": 310
+      },
+      "median_aligned_green_mae": 0.800453514739229,
+      "median_zero_shift_green_mae": 5.138888888888889,
+      "present_gaps_per_render": 3.038095238095238,
+      "readback_perturbs_timing": true
+    },
+    "build": "26"
+  },
+  "default": {
+    "count": 15502,
+    "unique": 19,
+    "warp_ids": 7,
+    "warp": 0,
+    "hud": 674,
+    "optical": 1011,
+    "complete_cycles": 336,
+    "dispatches_per_cycle": 46,
+    "motion": {
+      "duration_s": 1.637756472,
+      "captured_bands": 320,
+      "unique_sha256": 320,
+      "transitions": 319,
+      "tlas_builds": 212,
+      "trace_rays_calls": 106,
+      "nr_evaluations": 106,
+      "shift_counts_px": {
+        "-4": 3,
+        "-3": 316
+      },
+      "median_aligned_green_mae": 0.7898242630385488,
+      "median_zero_shift_green_mae": 5.226332199546485,
+      "present_gaps_per_render": 3.009433962264151,
+      "readback_perturbs_timing": true
+    },
+    "build": "26"
+  },
+  "warp": {
+    "count": 15502,
+    "unique": 19,
+    "warp_ids": 7,
+    "warp": 0,
+    "hud": 674,
+    "optical": 1011,
+    "complete_cycles": 336,
+    "dispatches_per_cycle": 46,
+    "motion": {
+      "duration_s": 1.639058977,
+      "captured_bands": 320,
+      "unique_sha256": 320,
+      "transitions": 319,
+      "tlas_builds": 212,
+      "trace_rays_calls": 106,
+      "nr_evaluations": 106,
+      "shift_counts_px": {
+        "-4": 11,
+        "-3": 308
+      },
+      "median_aligned_green_mae": 0.8234126984126984,
+      "median_zero_shift_green_mae": 5.211167800453515,
+      "present_gaps_per_render": 3.009433962264151,
+      "readback_perturbs_timing": true
+    },
+    "build": "26"
+  },
+  "text": {
+    "count": 15502,
+    "unique": 19,
+    "warp_ids": 7,
+    "warp": 0,
+    "hud": 674,
+    "optical": 1011,
+    "complete_cycles": 336,
+    "dispatches_per_cycle": 46,
+    "motion": {
+      "duration_s": 1.635498375,
+      "captured_bands": 320,
+      "unique_sha256": 320,
+      "transitions": 319,
+      "tlas_builds": 212,
+      "trace_rays_calls": 106,
+      "nr_evaluations": 106,
+      "shift_counts_px": {
+        "-4": 3,
+        "-3": 316
+      },
+      "median_aligned_green_mae": 0.7830215419501134,
+      "median_zero_shift_green_mae": 5.203798185941043,
+      "present_gaps_per_render": 3.009433962264151,
+      "readback_perturbs_timing": true
+    },
+    "build": "26"
+  },
+  "module": {
+    "count": 15493,
+    "unique": 19,
+    "warp_ids": 7,
+    "warp": 0,
+    "hud": 673,
+    "optical": 1010,
+    "complete_cycles": 336,
+    "dispatches_per_cycle": 46,
+    "motion": {
+      "duration_s": 1.637636016,
+      "captured_bands": 320,
+      "unique_sha256": 320,
+      "transitions": 319,
+      "tlas_builds": 212,
+      "trace_rays_calls": 106,
+      "nr_evaluations": 106,
+      "shift_counts_px": {
+        "-3": 319
+      },
+      "median_aligned_green_mae": 0.8163265306122449,
+      "median_zero_shift_green_mae": 5.221797052154195,
+      "present_gaps_per_render": 3.009433962264151,
+      "readback_perturbs_timing": true
+    },
+    "build": "26"
+  }
+}

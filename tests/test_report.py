@@ -8,7 +8,7 @@ from html.parser import HTMLParser
 from urllib.parse import urlsplit
 
 from build_site import DOCS, PAIRS, ROOT, output
-from replay import check_enabler, replay, rows, supplemental
+from replay import check_enabler, check_trunk26, replay, rows, supplemental
 
 
 class Page(HTMLParser):
@@ -54,7 +54,14 @@ class SiteTests(unittest.TestCase):
                 self.assertTrue(dest.is_file(), f"{file} -> {link}")
                 if url.fragment:
                     self.assertIn(url.fragment, pages[dest].ids, f"{file} -> {link}")
-        self.assertEqual(len(PAIRS), 6)
+        self.assertEqual(len(PAIRS), 14)
+        home = generated[DOCS / "index.html"]
+        for key in ("interpolation", "optical", "render", "delivery"):
+            self.assertIn(f'for="metric-{key}"', home)
+            self.assertIn("metric-" + key, pages[DOCS / "index.html"].ids)
+            self.assertIn("plot-" + key, pages[DOCS / "index.html"].ids)
+        self.assertIn("0.76867 ms", home)
+        self.assertIn("66.87 FPS", home)
         css = DOCS / "assets/site.css"
         for path in re.findall(r"url\(([^)]+)\)", css.read_text()):
             self.assertTrue((css.parent / path).is_file())
@@ -67,7 +74,7 @@ class SiteTests(unittest.TestCase):
 
     def test_no_sidecar_metadata_or_unrecorded_screenshots(self):
         records = {r["capture"]: r for r in rows("captures")}
-        self.assertEqual(len(records), 40)
+        self.assertEqual(len(records), 65)
         self.assertEqual(set(records), {f.stem for f in (DOCS / "images").glob("*.webp")})
         for path in DOCS.rglob("*.webp"):
             data = path.read_bytes()
@@ -89,7 +96,9 @@ class SiteTests(unittest.TestCase):
 
     def test_numeric_event_series_are_id_and_path_free(self):
         for name in (
-            prefix + name for prefix in ("", "enabler/") for name in ("display", "gpu", "neural", "presents")
+            prefix + name
+            for prefix in ("", "enabler/", "trunk26/")
+            for name in ("display", "gpu", "neural", "presents")
         ):
             with (DOCS / "data" / (name + ".csv")).open(newline="") as stream:
                 reader = csv.reader(stream)
@@ -148,3 +157,27 @@ class SiteTests(unittest.TestCase):
                 ("turn", 0.17852, 0.12814),
             ],
         )
+
+    def test_combined_profile_and_independent_interpolation_timings(self):
+        samples = dict(replay("trunk26/", 33))
+        self.assertEqual(len(list(rows("trunk26/matrix"))), 15)
+        self.assertEqual(len(list(rows("trunk26/segments"))), 18)
+        self.assertAlmostEqual(samples["quality.stable"]["ratio"], 1, places=2)
+        self.assertNotIn("nr_evals", samples["mfg.stable"])
+        self.assertAlmostEqual(samples["shadows.stable"]["ray_calls_per_render"], 2, places=2)
+        self.assertGreater(samples["post.stable"]["nr_gpu_ms"], 2 * samples["full.stable"]["nr_gpu_ms"])
+        for alias in ("trunk", "relaunch"):
+            m = samples[alias + ".stable"]
+            self.assertAlmostEqual(m["ratio"], 3, delta=0.01)
+            self.assertAlmostEqual(m["tlas_builds"] / 2, m["nr_evals"], delta=3)
+            self.assertAlmostEqual(m["rt_calls"], m["nr_evals"], delta=3)
+            self.assertGreater(m["nr_interval_p50_ms"], m["nr_gpu_ms"])
+            self.assertLess(m["nr_interval_p50_ms"], m["nr_interval_p99_ms"])
+            self.assertLess(m["display_fb_changes_per_s"], m["presents_per_s"])
+        deltas = {k: (a, b) for k, a, b in check_trunk26()}
+        self.assertEqual(deltas["pan combined ms"], (0.97724, 0.76867))
+        self.assertEqual(deltas["turn combined ms"], (0.97362, 0.76670))
+        self.assertEqual(deltas["stationary combined ms"], (0.76533, 0.73140))
+        self.assertEqual(deltas["pan flow ms"], (0.12827, 0.12883))
+        self.assertAlmostEqual(deltas["pan render_fps"][0], 66.09337, places=4)
+        self.assertAlmostEqual(deltas["pan render_fps"][1], 66.86806, places=4)

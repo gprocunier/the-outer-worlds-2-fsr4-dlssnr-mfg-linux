@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'">
+<title>Frame pacing · The Outer Worlds 2 · .40 and experimental .41</title>
+<style>
+*{box-sizing:border-box}
+html{background:#08121a;color:#edf5fa;font:17px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums;color-scheme:dark}
+body{margin:0}
+main{padding:40px 54px 32px;background:radial-gradient(ellipse at 12% -14%, #184354 0%,#0c1c26 38%,#08121a 73%);max-width:1560px;margin:auto}
+header, .top, .cols, .lanes, .legend{display:flex;gap:18px;justify-content:space-between;align-items:center}
+header,.chapter,aside h2{font:650 15px/1.5 ui-monospace,monospace;color:#7ee3c1;letter-spacing:.07em;text-transform:uppercase}
+.pill{font-size:13px;color:#fed595;border:1px solid #806443;border-radius:4px;padding:3px 8px}
+h1{font-size:clamp(32px,3.2vw,51px);line-height:1.12;letter-spacing:-.035em;text-wrap:balance;margin:20px 0 10px}
+p{color:#c4d5df;margin:10px 0 15px}
+.sub{font-size:19px;margin-bottom:19px}
+.config{display:flex;gap:14px;flex-wrap:wrap;color:#c5d7df;font-size:16px}
+.config span{padding-right:14px;border-right:1px solid #466073}
+.config span:last-child{border:0}
+.top{margin:32px 0 13px}
+.legend{font-size:15px;color:#c5dbe4;min-width:0;max-width:100%;overflow-wrap:anywhere}.legend span{min-width:0}.legend b{flex:none}
+.legend>span{display:inline-flex;align-items:center;gap:7px}
+.legend b{width:13px;height:13px;display:inline-block;background:#97c9ff;border-radius:3px}
+.legend span:last-of-type b{background:#7ee3c1}
+.lanes,.cols{align-items:stretch}
+article{border-radius:10px;border:1px solid #2b4555;background:#101f2a;padding:22px 24px 18px;flex:1;min-width:0}
+h2{font-size:23px;line-height:1.22;letter-spacing:-.022em;margin:0}
+.unit{font-size:15px;color:#a9becc;margin:4px 0 24px}
+.lane{display:grid;grid-template-columns:99px 1fr 66px;align-items:center;gap:10px;margin:13px 0;font-size:16px}
+.bar{position:relative;background:#263b48;height:13px;border-radius:3px}
+i{display:block;height:100%;border-radius:3px}
+.ref{width:2px;height:21px;position:absolute;top:-4px;opacity:.76;background:#fff}
+strong{font:650 19px ui-monospace,monospace;text-align:right}
+.rule{border-top:1px solid #304553;margin:18px 0 14px}
+.foot{margin:18px 0 0;font-size:14px;line-height:1.4;color:#aac0ce}
+.cols{margin-top:26px;gap:30px}
+section{flex:1.1;min-width:0}
+section h2{font-size:21px}
+aside{flex:1;border-left:2px solid #7ee3c1;padding-left:24px}
+aside p{margin:6px 0 12px;color:#d4e3ea}
+aside p:last-child{margin-bottom:0}
+table{font-size:16px;border-collapse:collapse;text-align:right;width:100%;margin:10px 0}
+td,th{padding:6px 8px;border-bottom:1px solid #2a414e}
+thead th{color:#add0e3;font-weight:500;font-size:15px}
+th:first-child{text-align:left}
+tbody th{font-weight:550}
+footer{margin-top:22px;border-top:1px solid #2c4350;padding-top:14px;font-size:14px;color:#b0c6d0}
+code{font:15px ui-monospace,monospace;color:#89edcf;overflow-wrap:anywhere}
+@media (max-width:1170px){
+.lanes,.cols{display:grid;grid-template-columns:1fr}main{padding:26px 18px}header,.top,.legend{flex-wrap:wrap}
+table{font-size:13px}thead th{font-size:13px}td,th{padding-inline:4px}section{overflow-x:auto}
+}
+@media (max-width:500px){
+article{padding:16px 14px 12px}.lane{grid-template-columns:79px 1fr 57px;gap:6px;font-size:14px}strong{font-size:16px}
+}
+a{color:#7be5ce;text-underline-offset:3px}
+@media print{html,body{print-color-adjust:exact}main{padding:16px}a{display:none}}
+@page{size:A3 landscape;margin:7mm}
+</style>
+<body>
+<main>
+<header><span>Linux graphics &nbsp; / &nbsp; DLSS Enabler 4.11.0.40 vs experimental 4.11.0.41</span><span class="pill">Pacing &nbsp; · &nbsp; 25 Dec 2026 UTC</span></header>
+<h1>The VKD3D setting improved pacing on both builds</h1>
+<p class="sub">The Outer Worlds 2 · The Incognito · 2560 × 1440 · AMD Radeon RX 9070 XT · 143.91 Hz</p>
+<div class="config"><span>Very High · hardware RT</span><span>One FP8 neural pass before SR</span><span>FSR 4.1.2 Quality</span><span>Headless static 3×</span><span>GE-Proton11-17 · RADV 26.3.2</span></div>
+<div class="top"><div class="chapter">Camera pan &nbsp; / &nbsp; 4 matched blocks of four</div><div class="legend"><span><b></b>Default</span><span><b></b><span>VKD3D_CONFIG=<wbr>skip_application_workarounds</span></span></div></div>
+<div class="lanes"><article><h2>Rendered FPS</h2><div class="unit">Base frames per second</div><div class="lane"><div>.40 default</div><div class="bar"><i style="background:#97c9ff;width:83.94566671030367%"></i><i class="ref" style="left:74.07407407407408%"></i></div><strong>68.00</strong></div><div class="lane"><div>.40 + skip</div><div class="bar"><i style="background:#7ee3c1;width:80.7358933586376%"></i><i class="ref" style="left:74.07407407407408%"></i></div><strong>65.40</strong></div><div class="rule"></div><div class="lane"><div>.41 default</div><div class="bar"><i style="background:#97c9ff;width:83.9112519714981%"></i><i class="ref" style="left:74.07407407407408%"></i></div><strong>67.97</strong></div><div class="lane"><div>.41 + skip</div><div class="bar"><i style="background:#7ee3c1;width:80.8376716368282%"></i><i class="ref" style="left:74.07407407407408%"></i></div><strong>65.48</strong></div><p class="foot">White mark at 60 FPS. Higher is faster.</p></article><article><h2>Present gap p99</h2><div class="unit">Milliseconds between calls</div><div class="lane"><div>.40 default</div><div class="bar"><i style="background:#97c9ff;width:89.956808390625%"></i><i class="ref" style="left:43.42931791650453%"></i></div><strong>14.39</strong></div><div class="lane"><div>.40 + skip</div><div class="bar"><i style="background:#7ee3c1;width:35.502652999999995%"></i><i class="ref" style="left:43.42931791650453%"></i></div><strong>5.68</strong></div><div class="rule"></div><div class="lane"><div>.41 default</div><div class="bar"><i style="background:#97c9ff;width:90.063418640625%"></i><i class="ref" style="left:43.42931791650453%"></i></div><strong>14.41</strong></div><div class="lane"><div>.41 + skip</div><div class="bar"><i style="background:#7ee3c1;width:35.2129141875%"></i><i class="ref" style="left:43.42931791650453%"></i></div><strong>5.63</strong></div><p class="foot">One refresh is 6.95 ms. Shorter gaps are better.</p></article><article><h2>Framebuffer changes</h2><div class="unit">Primary plane ID changes per second</div><div class="lane"><div>.40 default</div><div class="bar"><i style="background:#97c9ff;width:46.103776714574266%"></i><i class="ref" style="left:95.94133333333333%"></i></div><strong>69.16</strong></div><div class="lane"><div>.40 + skip</div><div class="bar"><i style="background:#7ee3c1;width:95.03045006119358%"></i><i class="ref" style="left:95.94133333333333%"></i></div><strong>142.55</strong></div><div class="rule"></div><div class="lane"><div>.41 default</div><div class="bar"><i style="background:#97c9ff;width:45.85330077126475%"></i><i class="ref" style="left:95.94133333333333%"></i></div><strong>68.78</strong></div><div class="lane"><div>.41 + skip</div><div class="bar"><i style="background:#7ee3c1;width:95.03026001529594%"></i><i class="ref" style="left:95.94133333333333%"></i></div><strong>142.55</strong></div><p class="foot">White mark at 143.91 Hz. This is a proxy for panel activity.</p></article></div>
+<div class="cols">
+<section><h2>What did experimental .41 change?</h2>
+<table><thead><tr><th>Pan</th><th>Pairs</th><th>FPS</th><th>p99 ms</th><th>FB/s</th></tr></thead><tbody><tr><th>Direct</th><td>3</td><td>−0.065</td><td>−0.020</td><td>+0.16</td></tr><tr><th>Replication</th><td>4</td><td>−0.028</td><td>+0.017</td><td>−0.38</td></tr><tr><th>With skip</th><td>4</td><td>+0.082</td><td>−0.046</td><td>0.00</td></tr></tbody></table>
+<p class="foot">All differences are .41 minus .40. Direct and replication use the default environment. Each pair has equal weight. FB/s counts framebuffer changes.</p></section>
+<aside><h2>Pacing</h2><p>Experimental .41 averaged −0.044 rendered FPS versus .40 across seven default pairs. With the option set, .41 gave up 2.49 FPS and its p99 gap fell from 14.41 to 5.63 ms.</p><h2>Submission check</h2><p>Adding no_staggered_submit to skip brought back the bursts on both builds. Pan p99 was 5.63 → 14.46 ms on .40 and 5.58 → 14.46 ms on .41. One follow-up pair per build.</p></aside>
+</div>
+<footer>Fixed save · 5.32 s pan · Overlay off · Measured at Vulkan present calls · Primary plane sampled at vblank · No optical measurement · <a href="./">Open the full study ↗</a></footer>
+</main>
+</body>
+</html>

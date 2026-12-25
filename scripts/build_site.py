@@ -11,6 +11,7 @@ from pathlib import Path
 import markdown
 
 from enabler_logs import ARCHIVE, read_archive
+from pacing import report as pacing
 from replay import CANDIDATES, CONTROLS, rows
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,6 +28,11 @@ GUIDES = {
         "enabler-logs",
         "DLSS Enabler logs",
         "Inspect redacted startup logs by version, date and measurement.",
+    ),
+    "PACING.md": (
+        "pacing",
+        "Frame pacing · .40 vs .41",
+        "Compare experimental .41 with .40, isolate a VKD3D setting and explore the GPU queues.",
     ),
     "TRUNK40.md": (
         "trunk-40",
@@ -314,6 +320,7 @@ def page(title, desc, body, slug=""):
     up = "../" if slug else "./"
     links = (
         [
+            ("pacing/", "Pacing study"),
             ("#compare", "Compare"),
             ("#matrix", "Results"),
             ("#pacing", "Timing"),
@@ -324,6 +331,7 @@ def page(title, desc, body, slug=""):
         if not slug
         else [
             ("", "Overview"),
+            ("pacing/", "Pacing study"),
             ("benchmark/", "Benchmark"),
             ("enabler-logs/", "Logs"),
             ("runbook/", "Runbook"),
@@ -409,12 +417,24 @@ def archive_table(version, records):
         date = r["date_utc"]
         identity = f"{version}-{date}-{r['run']}"
         signal = "Missing INI" if r["ini_signal"] == "missing" else "Hybrid"
-        if r["run"] in {"installed", "trunk", "latency", "t40-trunk", "t40-latency", "t40-control"}:
+        if r["run"] in {
+            "installed",
+            "trunk",
+            "latency",
+            "t40-trunk",
+            "t40-latency",
+            "t40-control",
+            "ax-cross-41-base-14",
+            "ax-cross-41-skip-13",
+            "ax-cross-40-skip-12",
+        }:
             name = "installed run" if signal == "Missing INI" else "latency request"
             if r["run"] == "t40-trunk":
                 name = "overlay-off .40"
             elif r["run"] == "t40-control":
                 name = ".26 control"
+            elif r["run"].startswith("ax-cross-"):
+                name = "25 Dec · " + r["label"]
             payload = (ARCHIVE / r["path"]).read_text()
             examples.append(
                 f'<details class="log-sample"><summary>Read the {name} log · {signal}</summary>'
@@ -747,6 +767,7 @@ def homepage():
     ]
     proof = json.loads((DOCS / "data/trunk40/probes.json").read_text())["gb40"]["motion"]
     blocks = {
+        "PACING": pacing.overview(),
         "COMPARISON": chart,
         "MATCHED": (
             f"Across four pairs of launches, .40 used <strong>{peak_a - peak_b:.2f} GiB less peak VRAM</strong> "
@@ -796,7 +817,7 @@ def homepage():
         raise ValueError("Unexpanded page token")
     return page(
         "The Outer Worlds 2 on Linux · FSR4, DLSS 5 NR and 3× MFG",
-        "Compare gameplay captures, rendering rates, GPU timings and presentation on a Radeon RX 9070 XT at 1440p.",
+        "Compare experimental DLSS Enabler .41 with .40 and explore 1440p frame pacing, neural rendering and GPU traces on the RX 9070 XT.",
         content,
     )
 
@@ -804,14 +825,23 @@ def homepage():
 def output():
     yield DOCS / "index.html", homepage()
     for name, (slug, _, _) in GUIDES.items():
-        yield DOCS / slug / "index.html", article(name)
+        if name == "PACING.md":
+            yield DOCS / slug / "index.html", pacing.render(SITE, REPO)
+            yield DOCS / slug / "summary.html", pacing.summary_page()
+        else:
+            yield DOCS / slug / "index.html", article(name)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    files = [*output(), (DOCS / "benchmark/prompt.txt", prompt_text())]
+    files = [
+        *output(),
+        (DOCS / "benchmark/prompt.txt", prompt_text()),
+        (DOCS / "assets/pacing-events.js", pacing.event_script()),
+        (DOCS / "assets/pacing-strip.svg", pacing.strip_svg()),
+    ]
     for path, body in files:
         if args.check:
             if not path.is_file() or path.read_text() != body:
@@ -819,7 +849,11 @@ def main():
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(body)
-    print("Checked" if args.check else "Built", len(GUIDES) + 1, "pages and the portable prompt")
+    print(
+        "Checked" if args.check else "Built",
+        len(GUIDES) + 2,
+        "pages, event timelines and the portable prompt",
+    )
 
 
 if __name__ == "__main__":

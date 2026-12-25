@@ -9,6 +9,8 @@ from itertools import pairwise
 from math import isclose
 from pathlib import Path
 
+from pacing.verify import verify as check_pacing
+
 DATA = Path(__file__).resolve().parents[1] / "docs" / "data"
 
 
@@ -477,8 +479,8 @@ def check_routes():
             if row["segment"] == "pan":
                 targets["2026-12-" + day, row["run"], "gameplay", "pan"] = float(row["seconds"])
     for row in rows("enabler-logs/index"):
-        if row["dataset"].startswith("trunk40/"):
-            continue  # This study records every input, checked in check_routes40.
+        if row["dataset"].startswith(("trunk40/", "pacing/")):
+            continue  # Later studies have separate input schedules and verifiers.
         phases = {"timing": ("pan", "turn"), "motion": ("forward",)}.get(row["kind"], ())
         for phase in phases:
             targets[row["date_utc"], row["run"], row["kind"], phase] = None
@@ -827,7 +829,9 @@ def main():
     print("Matched .26 → .40 trials")
     for field, before, after in (*check_routes40(), *check_release("40")):
         print(f"{field:28} {before:.5f} → {after:.5f}  ({100 * (after / before - 1):+.2f}%)")
-    print("All 145 intervals matched. Dispatch timing, camera, motion, HUD and response checks passed.")
+    print("December 25 · .40 vs experimental .41 and VKD3D pacing")
+    check_pacing()
+    print("All 217 intervals matched. Dispatch timing, camera, motion, HUD and response checks passed.")
 
 
 if __name__ == "__main__":

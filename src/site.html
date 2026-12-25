@@ -1,24 +1,25 @@
 <header class="hero" aria-labelledby="title">
   <div class="wrap">
-    <p class="eyebrow"><span>Gameplay report</span> &nbsp; / &nbsp; 24 Dec 2026 UTC</p>
+    <p class="eyebrow"><span>Gameplay report</span> &nbsp; / &nbsp; 25 Dec 2026 UTC</p>
     <h1 id="title">The Outer Worlds 2</h1>
-    <p class="subhead">FSR 4.1.2, DLSS 5 Neural Rendering and static 3× frame generation ran together with DLSS Enabler 4.11.0.40 on a Radeon RX 9070 XT.</p>
+    <p class="subhead">Testing DLSS Enabler 4.11.0.40 and experimental .41 on a Radeon RX 9070 XT with FSR 4.1.2, DLSS 5 Neural Rendering, hardware RT and static 3× frame generation.</p>
     <p class="platform">Side Effects Guaranteed &nbsp;·&nbsp; Fedora 45 &nbsp;·&nbsp; GE-Proton &nbsp;·&nbsp; 2560 × 1440</p>
-    <div class="actions"><a class="primary" href="#compare">Compare captures <span aria-hidden="true">↓</span></a><a class="secondary" href="benchmark/">Run your own benchmark ↗</a></div>
+    <div class="actions"><a class="primary" href="pacing/">Explore frame pacing <span aria-hidden="true">↗</span></a><a class="secondary" href="#compare">Compare captures <span aria-hidden="true">↓</span></a><a class="secondary" href="benchmark/">Run your own benchmark ↗</a></div>
   </div>
 </header>
 <main class="wrap" id="main">
-  <p class="eyebrow">4.11.0.40 TRUNK &nbsp; / &nbsp; Incognito, 30 seconds stationary, overlay off</p>
+  @@PACING@@
+  <p class="eyebrow">24 Dec &nbsp; / &nbsp; 4.11.0.40 TRUNK &nbsp; / &nbsp; Incognito, 30 seconds stationary, overlay off</p>
   <dl class="stats" aria-label="4.11.0.40 with the overlay off, 30-second stationary sample">
     <div><dt>Rendered FPS</dt><dd>@@BASE@@</dd></div>
     <div><dt>Presents per render</dt><dd>@@RATIO@@×</dd></div>
     <div><dt>Median neural GPU time</dt><dd>@@COST@@ <small>ms</small></dd></div>
     <div><dt>Framebuffer changes</dt><dd>@@FB@@<small>/s</small></dd></div>
   </dl>
-  <aside class="notice"><strong>120–144 visible FPS remains unconfirmed.</strong> The game submitted @@SUBMIT@@ Vulkan presents/s in bursts. The 143.91 Hz output showed @@FB@@ primary framebuffer changes/s. That count estimates display activity. <a href="#pacing">See the timing trace</a> for the difference.</aside>
+  <aside class="notice"><strong>120–144 visible FPS remains unconfirmed.</strong> In the December 24 default run the game submitted @@SUBMIT@@ Vulkan presents/s in bursts. The 143.91 Hz output showed @@FB@@ primary framebuffer changes/s. That count estimates display activity. <a href="#pacing">See the timing trace</a> for the difference.</aside>
   <div class="release">
     <div>
-    <h2>What changed in 4.11.0.40?</h2>
+    <h2>Earlier comparison · .26 vs .40</h2>
     <p>@@MATCHED@@</p>
     <p>@@GPU_RESULT@@</p>
     <p class="muted">The .40 trials used a separate copy of the game and a cloned save. The Steam installation stayed on .26.</p>

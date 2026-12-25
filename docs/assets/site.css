@@ -239,3 +239,21 @@ details[open]>summary{margin-bottom:13px}
   .builder-commands{gap:7px}
 }
 @media print{.builder{display:none}}
+
+/* The landing page uses a 180 ms excerpt from the same pan as the frame viewer. */
+.lead-study{display:grid;grid-template-columns:1.08fr 1fr;gap:clamp(20px,4vw,54px);align-items:center;margin:0 0 36px;padding:38px 0;border-top:0;border-bottom:1px solid var(--line)}
+.lead-study>*,.event-strip>*{min-width:0}
+.event-preview{margin:0;border:1px solid #334b5b;border-radius:10px;background:#101f29;padding:clamp(16px,2.1vw,26px)}
+.event-preview figcaption{font-weight:650;line-height:1.3;font-size:1.13rem;letter-spacing:-.015em}
+.event-preview p,.event-preview a{font-size:.91rem}
+.event-preview p{margin:8px 0 16px;color:var(--muted)}
+.event-strip,.time-axis{font:500 .8rem var(--mono)}
+.event-strip{display:grid;grid-template-columns:77px minmax(0,1fr);align-items:center;margin:10px 0}
+.event-strip svg{background:#08151f;border-block:1px solid #254253;width:100%;min-height:28px}
+.event-strip b{color:#69e7d0}
+.event-strip+.event-strip b{color:#ecaaff}
+.time-axis{margin:2px 0 14px 77px;display:flex;justify-content:space-between;color:var(--muted)}
+.actions,.links{flex-wrap:wrap}
+@media(max-width:950px){.lead-study{grid-template-columns:1fr}.lead-study p{max-width:none}}
+@media(max-width:500px){.event-strip{grid-template-columns:1fr;gap:5px}.time-axis{margin-left:0}}
+@media(max-width:520px){.top .links{display:grid;grid-template-columns:repeat(4,max-content);gap:7px 8px;justify-content:space-between}.top .links a{font-size:clamp(.74rem,3.2vw,.84rem)}}

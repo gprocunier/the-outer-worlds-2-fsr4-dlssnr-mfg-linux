@@ -1,0 +1,86 @@
+run,role,version,line,elapsed_us,level,event,handle,active_after,message,source_sha256
+ax-opt-40-base-11,excluded,4.11.0.40,15,0,I,enabled,,0,FrameGen.Enabled: true,2e3873d8af2f3ab67cc2186ab5eaef16a3e68664e2c19b3600b8005db30d08b9
+ax-opt-40-base-11,excluded,4.11.0.40,16,5,I,input,,0,FrameGen.FGInput: nvngxfg,2e3873d8af2f3ab67cc2186ab5eaef16a3e68664e2c19b3600b8005db30d08b9
+ax-opt-40-base-11,excluded,4.11.0.40,17,10,I,replacement,,0,FrameGen.FGNvngxReplacement: Arturs,2e3873d8af2f3ab67cc2186ab5eaef16a3e68664e2c19b3600b8005db30d08b9
+ax-opt-40-base-11,excluded,4.11.0.40,18,15,I,interpolations,,0,DLSSG.OverrideInterpolationCount: 2,2e3873d8af2f3ab67cc2186ab5eaef16a3e68664e2c19b3600b8005db30d08b9
+ax-opt-40-base-11,excluded,4.11.0.40,19,20,I,dynamic,,0,DLSSG.OverrideForceDMFG: false,2e3873d8af2f3ab67cc2186ab5eaef16a3e68664e2c19b3600b8005db30d08b9
+ax-opt-40-base-11,excluded,4.11.0.40,202,3672471,I,version,,0,"Nvngx_Arturs::QueryVersions DE Ver: 4.11.0.40, GB Ver: 3.7",2e3873d8af2f3ab67cc2186ab5eaef16a3e68664e2c19b3600b8005db30d08b9
+ax-opt-40-base-11,excluded,4.11.0.40,203,3672477,I,initialize,,0,Nvngx_Arturs::LoadLibraries Artur's initialized,2e3873d8af2f3ab67cc2186ab5eaef16a3e68664e2c19b3600b8005db30d08b9
+ax-opt-40-base-11,excluded,4.11.0.40,318,4009019,W,warning,,0,FGHooks::CreateSwapChain Can't init FG Feature or invalid FGOutput setting!,2e3873d8af2f3ab67cc2186ab5eaef16a3e68664e2c19b3600b8005db30d08b9
+ax-opt-40-base-11,excluded,4.11.0.40,558,27143712,I,forward,,0,NVSDK_NGX_D3D12_CreateFeature Passthrough to DLSSG Replacement's CreateFeature for FrameGeneration,2e3873d8af2f3ab67cc2186ab5eaef16a3e68664e2c19b3600b8005db30d08b9
+ax-opt-40-base-11,excluded,4.11.0.40,592,27162873,I,create,H1,1,NVSDK_NGX_D3D12_CreateFeature Created modded DLSSG feature with HandleId: H1,2e3873d8af2f3ab67cc2186ab5eaef16a3e68664e2c19b3600b8005db30d08b9
+ax-opt-40-base-11,excluded,4.11.0.40,799,46210972,I,release,H1,0,NVSDK_NGX_D3D12_ReleaseFeature D3D12_ReleaseFeature modded DLSSG with HandleId: H1,2e3873d8af2f3ab67cc2186ab5eaef16a3e68664e2c19b3600b8005db30d08b9
+ax-opt-40-base-11,excluded,4.11.0.40,893,46270978,I,forward,,0,NVSDK_NGX_D3D12_CreateFeature Passthrough to DLSSG Replacement's CreateFeature for FrameGeneration,2e3873d8af2f3ab67cc2186ab5eaef16a3e68664e2c19b3600b8005db30d08b9
+ax-opt-40-base-11,excluded,4.11.0.40,926,46289176,I,create,H2,1,NVSDK_NGX_D3D12_CreateFeature Created modded DLSSG feature with HandleId: H2,2e3873d8af2f3ab67cc2186ab5eaef16a3e68664e2c19b3600b8005db30d08b9
+ax-opt-40-base-11,excluded,4.11.0.40,1452,123101897,I,release,H2,0,NVSDK_NGX_D3D12_ReleaseFeature D3D12_ReleaseFeature modded DLSSG with HandleId: H2,2e3873d8af2f3ab67cc2186ab5eaef16a3e68664e2c19b3600b8005db30d08b9
+ax-opt-40-base-11,excluded,4.11.0.40,1546,123108498,I,forward,,0,NVSDK_NGX_D3D12_CreateFeature Passthrough to DLSSG Replacement's CreateFeature for FrameGeneration,2e3873d8af2f3ab67cc2186ab5eaef16a3e68664e2c19b3600b8005db30d08b9
+ax-opt-40-base-11,excluded,4.11.0.40,1579,123125135,I,create,H3,1,NVSDK_NGX_D3D12_CreateFeature Created modded DLSSG feature with HandleId: H3,2e3873d8af2f3ab67cc2186ab5eaef16a3e68664e2c19b3600b8005db30d08b9
+ax-opt-40-base-11,excluded,4.11.0.40,1798,141463711,I,release,H3,0,NVSDK_NGX_D3D12_ReleaseFeature D3D12_ReleaseFeature modded DLSSG with HandleId: H3,2e3873d8af2f3ab67cc2186ab5eaef16a3e68664e2c19b3600b8005db30d08b9
+ax-opt-40-base-11-r1,opt,4.11.0.40,15,0,I,enabled,,0,FrameGen.Enabled: true,9d6f4efa392d761736e1ee12bea0b59a657c9761b2237f55f55fe4428404110f
+ax-opt-40-base-11-r1,opt,4.11.0.40,16,5,I,input,,0,FrameGen.FGInput: nvngxfg,9d6f4efa392d761736e1ee12bea0b59a657c9761b2237f55f55fe4428404110f
+ax-opt-40-base-11-r1,opt,4.11.0.40,17,10,I,replacement,,0,FrameGen.FGNvngxReplacement: Arturs,9d6f4efa392d761736e1ee12bea0b59a657c9761b2237f55f55fe4428404110f
+ax-opt-40-base-11-r1,opt,4.11.0.40,18,15,I,interpolations,,0,DLSSG.OverrideInterpolationCount: 2,9d6f4efa392d761736e1ee12bea0b59a657c9761b2237f55f55fe4428404110f
+ax-opt-40-base-11-r1,opt,4.11.0.40,19,20,I,dynamic,,0,DLSSG.OverrideForceDMFG: false,9d6f4efa392d761736e1ee12bea0b59a657c9761b2237f55f55fe4428404110f
+ax-opt-40-base-11-r1,opt,4.11.0.40,202,3674463,I,version,,0,"Nvngx_Arturs::QueryVersions DE Ver: 4.11.0.40, GB Ver: 3.7",9d6f4efa392d761736e1ee12bea0b59a657c9761b2237f55f55fe4428404110f
+ax-opt-40-base-11-r1,opt,4.11.0.40,203,3674470,I,initialize,,0,Nvngx_Arturs::LoadLibraries Artur's initialized,9d6f4efa392d761736e1ee12bea0b59a657c9761b2237f55f55fe4428404110f
+ax-opt-40-base-11-r1,opt,4.11.0.40,318,4015740,W,warning,,0,FGHooks::CreateSwapChain Can't init FG Feature or invalid FGOutput setting!,9d6f4efa392d761736e1ee12bea0b59a657c9761b2237f55f55fe4428404110f
+ax-opt-40-base-11-r1,opt,4.11.0.40,558,26993161,I,forward,,0,NVSDK_NGX_D3D12_CreateFeature Passthrough to DLSSG Replacement's CreateFeature for FrameGeneration,9d6f4efa392d761736e1ee12bea0b59a657c9761b2237f55f55fe4428404110f
+ax-opt-40-base-11-r1,opt,4.11.0.40,592,27012918,I,create,H1,1,NVSDK_NGX_D3D12_CreateFeature Created modded DLSSG feature with HandleId: H1,9d6f4efa392d761736e1ee12bea0b59a657c9761b2237f55f55fe4428404110f
+ax-opt-40-base-11-r1,opt,4.11.0.40,892,46004704,I,release,H1,0,NVSDK_NGX_D3D12_ReleaseFeature D3D12_ReleaseFeature modded DLSSG with HandleId: H1,9d6f4efa392d761736e1ee12bea0b59a657c9761b2237f55f55fe4428404110f
+ax-opt-40-base-11-r1,opt,4.11.0.40,987,46056838,I,forward,,0,NVSDK_NGX_D3D12_CreateFeature Passthrough to DLSSG Replacement's CreateFeature for FrameGeneration,9d6f4efa392d761736e1ee12bea0b59a657c9761b2237f55f55fe4428404110f
+ax-opt-40-base-11-r1,opt,4.11.0.40,1020,46075413,I,create,H2,1,NVSDK_NGX_D3D12_CreateFeature Created modded DLSSG feature with HandleId: H2,9d6f4efa392d761736e1ee12bea0b59a657c9761b2237f55f55fe4428404110f
+ax-opt-40-base-11-r1,opt,4.11.0.40,1520,123488894,I,release,H2,0,NVSDK_NGX_D3D12_ReleaseFeature D3D12_ReleaseFeature modded DLSSG with HandleId: H2,9d6f4efa392d761736e1ee12bea0b59a657c9761b2237f55f55fe4428404110f
+ax-opt-40-base-11-r1,opt,4.11.0.40,1614,123495653,I,forward,,0,NVSDK_NGX_D3D12_CreateFeature Passthrough to DLSSG Replacement's CreateFeature for FrameGeneration,9d6f4efa392d761736e1ee12bea0b59a657c9761b2237f55f55fe4428404110f
+ax-opt-40-base-11-r1,opt,4.11.0.40,1647,123512176,I,create,H3,1,NVSDK_NGX_D3D12_CreateFeature Created modded DLSSG feature with HandleId: H3,9d6f4efa392d761736e1ee12bea0b59a657c9761b2237f55f55fe4428404110f
+ax-opt-40-base-11-r1,opt,4.11.0.40,1864,141467762,I,release,H3,0,NVSDK_NGX_D3D12_ReleaseFeature D3D12_ReleaseFeature modded DLSSG with HandleId: H3,9d6f4efa392d761736e1ee12bea0b59a657c9761b2237f55f55fe4428404110f
+ax-opt-41-base-12,opt,4.11.0.41,15,0,I,enabled,,0,FrameGen.Enabled: true,724ebf6f47d94231ac317c27c3d12438b1c07bd39734c11b245c31b403114bab
+ax-opt-41-base-12,opt,4.11.0.41,16,5,I,input,,0,FrameGen.FGInput: nvngxfg,724ebf6f47d94231ac317c27c3d12438b1c07bd39734c11b245c31b403114bab
+ax-opt-41-base-12,opt,4.11.0.41,17,10,I,replacement,,0,FrameGen.FGNvngxReplacement: Arturs,724ebf6f47d94231ac317c27c3d12438b1c07bd39734c11b245c31b403114bab
+ax-opt-41-base-12,opt,4.11.0.41,18,14,I,interpolations,,0,DLSSG.OverrideInterpolationCount: 2,724ebf6f47d94231ac317c27c3d12438b1c07bd39734c11b245c31b403114bab
+ax-opt-41-base-12,opt,4.11.0.41,19,19,I,dynamic,,0,DLSSG.OverrideForceDMFG: false,724ebf6f47d94231ac317c27c3d12438b1c07bd39734c11b245c31b403114bab
+ax-opt-41-base-12,opt,4.11.0.41,202,3663727,I,version,,0,"Nvngx_Arturs::QueryVersions DE Ver: 4.11.0.41, GB Ver: 3.7",724ebf6f47d94231ac317c27c3d12438b1c07bd39734c11b245c31b403114bab
+ax-opt-41-base-12,opt,4.11.0.41,203,3663733,I,initialize,,0,Nvngx_Arturs::LoadLibraries Artur's initialized,724ebf6f47d94231ac317c27c3d12438b1c07bd39734c11b245c31b403114bab
+ax-opt-41-base-12,opt,4.11.0.41,318,3999517,W,warning,,0,FGHooks::CreateSwapChain Can't init FG Feature or invalid FGOutput setting!,724ebf6f47d94231ac317c27c3d12438b1c07bd39734c11b245c31b403114bab
+ax-opt-41-base-12,opt,4.11.0.41,557,26922123,I,forward,,0,NVSDK_NGX_D3D12_CreateFeature Passthrough to DLSSG Replacement's CreateFeature for FrameGeneration,724ebf6f47d94231ac317c27c3d12438b1c07bd39734c11b245c31b403114bab
+ax-opt-41-base-12,opt,4.11.0.41,591,26941586,I,create,H1,1,NVSDK_NGX_D3D12_CreateFeature Created modded DLSSG feature with HandleId: H1,724ebf6f47d94231ac317c27c3d12438b1c07bd39734c11b245c31b403114bab
+ax-opt-41-base-12,opt,4.11.0.41,868,45725650,I,release,H1,0,NVSDK_NGX_D3D12_ReleaseFeature D3D12_ReleaseFeature modded DLSSG with HandleId: H1,724ebf6f47d94231ac317c27c3d12438b1c07bd39734c11b245c31b403114bab
+ax-opt-41-base-12,opt,4.11.0.41,963,45784335,I,forward,,0,NVSDK_NGX_D3D12_CreateFeature Passthrough to DLSSG Replacement's CreateFeature for FrameGeneration,724ebf6f47d94231ac317c27c3d12438b1c07bd39734c11b245c31b403114bab
+ax-opt-41-base-12,opt,4.11.0.41,996,45802311,I,create,H2,1,NVSDK_NGX_D3D12_CreateFeature Created modded DLSSG feature with HandleId: H2,724ebf6f47d94231ac317c27c3d12438b1c07bd39734c11b245c31b403114bab
+ax-opt-41-base-12,opt,4.11.0.41,1480,122833268,I,release,H2,0,NVSDK_NGX_D3D12_ReleaseFeature D3D12_ReleaseFeature modded DLSSG with HandleId: H2,724ebf6f47d94231ac317c27c3d12438b1c07bd39734c11b245c31b403114bab
+ax-opt-41-base-12,opt,4.11.0.41,1574,122839243,I,forward,,0,NVSDK_NGX_D3D12_CreateFeature Passthrough to DLSSG Replacement's CreateFeature for FrameGeneration,724ebf6f47d94231ac317c27c3d12438b1c07bd39734c11b245c31b403114bab
+ax-opt-41-base-12,opt,4.11.0.41,1607,122856425,I,create,H3,1,NVSDK_NGX_D3D12_CreateFeature Created modded DLSSG feature with HandleId: H3,724ebf6f47d94231ac317c27c3d12438b1c07bd39734c11b245c31b403114bab
+ax-opt-41-base-12,opt,4.11.0.41,1824,140407262,I,release,H3,0,NVSDK_NGX_D3D12_ReleaseFeature D3D12_ReleaseFeature modded DLSSG with HandleId: H3,724ebf6f47d94231ac317c27c3d12438b1c07bd39734c11b245c31b403114bab
+ax-opt-41-base-21,opt,4.11.0.41,15,0,I,enabled,,0,FrameGen.Enabled: true,7bfb761403b7843a36ebe396f9539ea66b37733b767888fbaac3a07e586f2d1f
+ax-opt-41-base-21,opt,4.11.0.41,16,5,I,input,,0,FrameGen.FGInput: nvngxfg,7bfb761403b7843a36ebe396f9539ea66b37733b767888fbaac3a07e586f2d1f
+ax-opt-41-base-21,opt,4.11.0.41,17,10,I,replacement,,0,FrameGen.FGNvngxReplacement: Arturs,7bfb761403b7843a36ebe396f9539ea66b37733b767888fbaac3a07e586f2d1f
+ax-opt-41-base-21,opt,4.11.0.41,18,15,I,interpolations,,0,DLSSG.OverrideInterpolationCount: 2,7bfb761403b7843a36ebe396f9539ea66b37733b767888fbaac3a07e586f2d1f
+ax-opt-41-base-21,opt,4.11.0.41,19,20,I,dynamic,,0,DLSSG.OverrideForceDMFG: false,7bfb761403b7843a36ebe396f9539ea66b37733b767888fbaac3a07e586f2d1f
+ax-opt-41-base-21,opt,4.11.0.41,202,3656896,I,version,,0,"Nvngx_Arturs::QueryVersions DE Ver: 4.11.0.41, GB Ver: 3.7",7bfb761403b7843a36ebe396f9539ea66b37733b767888fbaac3a07e586f2d1f
+ax-opt-41-base-21,opt,4.11.0.41,203,3656902,I,initialize,,0,Nvngx_Arturs::LoadLibraries Artur's initialized,7bfb761403b7843a36ebe396f9539ea66b37733b767888fbaac3a07e586f2d1f
+ax-opt-41-base-21,opt,4.11.0.41,318,3995229,W,warning,,0,FGHooks::CreateSwapChain Can't init FG Feature or invalid FGOutput setting!,7bfb761403b7843a36ebe396f9539ea66b37733b767888fbaac3a07e586f2d1f
+ax-opt-41-base-21,opt,4.11.0.41,557,26890503,I,forward,,0,NVSDK_NGX_D3D12_CreateFeature Passthrough to DLSSG Replacement's CreateFeature for FrameGeneration,7bfb761403b7843a36ebe396f9539ea66b37733b767888fbaac3a07e586f2d1f
+ax-opt-41-base-21,opt,4.11.0.41,591,26910234,I,create,H1,1,NVSDK_NGX_D3D12_CreateFeature Created modded DLSSG feature with HandleId: H1,7bfb761403b7843a36ebe396f9539ea66b37733b767888fbaac3a07e586f2d1f
+ax-opt-41-base-21,opt,4.11.0.41,869,45775641,I,release,H1,0,NVSDK_NGX_D3D12_ReleaseFeature D3D12_ReleaseFeature modded DLSSG with HandleId: H1,7bfb761403b7843a36ebe396f9539ea66b37733b767888fbaac3a07e586f2d1f
+ax-opt-41-base-21,opt,4.11.0.41,963,45828317,I,forward,,0,NVSDK_NGX_D3D12_CreateFeature Passthrough to DLSSG Replacement's CreateFeature for FrameGeneration,7bfb761403b7843a36ebe396f9539ea66b37733b767888fbaac3a07e586f2d1f
+ax-opt-41-base-21,opt,4.11.0.41,996,45846277,I,create,H2,1,NVSDK_NGX_D3D12_CreateFeature Created modded DLSSG feature with HandleId: H2,7bfb761403b7843a36ebe396f9539ea66b37733b767888fbaac3a07e586f2d1f
+ax-opt-41-base-21,opt,4.11.0.41,1565,124213844,I,release,H2,0,NVSDK_NGX_D3D12_ReleaseFeature D3D12_ReleaseFeature modded DLSSG with HandleId: H2,7bfb761403b7843a36ebe396f9539ea66b37733b767888fbaac3a07e586f2d1f
+ax-opt-41-base-21,opt,4.11.0.41,1659,124219683,I,forward,,0,NVSDK_NGX_D3D12_CreateFeature Passthrough to DLSSG Replacement's CreateFeature for FrameGeneration,7bfb761403b7843a36ebe396f9539ea66b37733b767888fbaac3a07e586f2d1f
+ax-opt-41-base-21,opt,4.11.0.41,1692,124235452,I,create,H3,1,NVSDK_NGX_D3D12_CreateFeature Created modded DLSSG feature with HandleId: H3,7bfb761403b7843a36ebe396f9539ea66b37733b767888fbaac3a07e586f2d1f
+ax-opt-41-base-21,opt,4.11.0.41,1910,141443769,I,release,H3,0,NVSDK_NGX_D3D12_ReleaseFeature D3D12_ReleaseFeature modded DLSSG with HandleId: H3,7bfb761403b7843a36ebe396f9539ea66b37733b767888fbaac3a07e586f2d1f
+ax-opt-40-base-22,opt,4.11.0.40,15,0,I,enabled,,0,FrameGen.Enabled: true,26fc6af21329f62e6220b577bafd0a174ebd9f3f0c168ce5382aec6949d30f6d
+ax-opt-40-base-22,opt,4.11.0.40,16,5,I,input,,0,FrameGen.FGInput: nvngxfg,26fc6af21329f62e6220b577bafd0a174ebd9f3f0c168ce5382aec6949d30f6d
+ax-opt-40-base-22,opt,4.11.0.40,17,10,I,replacement,,0,FrameGen.FGNvngxReplacement: Arturs,26fc6af21329f62e6220b577bafd0a174ebd9f3f0c168ce5382aec6949d30f6d
+ax-opt-40-base-22,opt,4.11.0.40,18,15,I,interpolations,,0,DLSSG.OverrideInterpolationCount: 2,26fc6af21329f62e6220b577bafd0a174ebd9f3f0c168ce5382aec6949d30f6d
+ax-opt-40-base-22,opt,4.11.0.40,19,20,I,dynamic,,0,DLSSG.OverrideForceDMFG: false,26fc6af21329f62e6220b577bafd0a174ebd9f3f0c168ce5382aec6949d30f6d
+ax-opt-40-base-22,opt,4.11.0.40,202,3665177,I,version,,0,"Nvngx_Arturs::QueryVersions DE Ver: 4.11.0.40, GB Ver: 3.7",26fc6af21329f62e6220b577bafd0a174ebd9f3f0c168ce5382aec6949d30f6d
+ax-opt-40-base-22,opt,4.11.0.40,203,3665184,I,initialize,,0,Nvngx_Arturs::LoadLibraries Artur's initialized,26fc6af21329f62e6220b577bafd0a174ebd9f3f0c168ce5382aec6949d30f6d
+ax-opt-40-base-22,opt,4.11.0.40,318,3999217,W,warning,,0,FGHooks::CreateSwapChain Can't init FG Feature or invalid FGOutput setting!,26fc6af21329f62e6220b577bafd0a174ebd9f3f0c168ce5382aec6949d30f6d
+ax-opt-40-base-22,opt,4.11.0.40,557,27058212,I,forward,,0,NVSDK_NGX_D3D12_CreateFeature Passthrough to DLSSG Replacement's CreateFeature for FrameGeneration,26fc6af21329f62e6220b577bafd0a174ebd9f3f0c168ce5382aec6949d30f6d
+ax-opt-40-base-22,opt,4.11.0.40,591,27077317,I,create,H1,1,NVSDK_NGX_D3D12_CreateFeature Created modded DLSSG feature with HandleId: H1,26fc6af21329f62e6220b577bafd0a174ebd9f3f0c168ce5382aec6949d30f6d
+ax-opt-40-base-22,opt,4.11.0.40,807,46216760,I,release,H1,0,NVSDK_NGX_D3D12_ReleaseFeature D3D12_ReleaseFeature modded DLSSG with HandleId: H1,26fc6af21329f62e6220b577bafd0a174ebd9f3f0c168ce5382aec6949d30f6d
+ax-opt-40-base-22,opt,4.11.0.40,901,46269861,I,forward,,0,NVSDK_NGX_D3D12_CreateFeature Passthrough to DLSSG Replacement's CreateFeature for FrameGeneration,26fc6af21329f62e6220b577bafd0a174ebd9f3f0c168ce5382aec6949d30f6d
+ax-opt-40-base-22,opt,4.11.0.40,934,46287880,I,create,H2,1,NVSDK_NGX_D3D12_CreateFeature Created modded DLSSG feature with HandleId: H2,26fc6af21329f62e6220b577bafd0a174ebd9f3f0c168ce5382aec6949d30f6d
+ax-opt-40-base-22,opt,4.11.0.40,1301,123855736,I,release,H2,0,NVSDK_NGX_D3D12_ReleaseFeature D3D12_ReleaseFeature modded DLSSG with HandleId: H2,26fc6af21329f62e6220b577bafd0a174ebd9f3f0c168ce5382aec6949d30f6d
+ax-opt-40-base-22,opt,4.11.0.40,1395,123861302,I,forward,,0,NVSDK_NGX_D3D12_CreateFeature Passthrough to DLSSG Replacement's CreateFeature for FrameGeneration,26fc6af21329f62e6220b577bafd0a174ebd9f3f0c168ce5382aec6949d30f6d
+ax-opt-40-base-22,opt,4.11.0.40,1427,123877919,I,create,H3,1,NVSDK_NGX_D3D12_CreateFeature Created modded DLSSG feature with HandleId: H3,26fc6af21329f62e6220b577bafd0a174ebd9f3f0c168ce5382aec6949d30f6d
+ax-opt-40-base-22,opt,4.11.0.40,1645,140472581,I,release,H3,0,NVSDK_NGX_D3D12_ReleaseFeature D3D12_ReleaseFeature modded DLSSG with HandleId: H3,26fc6af21329f62e6220b577bafd0a174ebd9f3f0c168ce5382aec6949d30f6d

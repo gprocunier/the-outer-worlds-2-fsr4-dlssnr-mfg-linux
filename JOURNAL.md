@@ -74,3 +74,11 @@ A separate timer around 21 compute dispatches measured a reduction of 0.061 ms w
 **Play test.** The .40 overlay-off sample rendered 69.59 FPS stationary and 67.77 during the camera pan. The same process reached Niles Abara, toggled neural rendering during dialogue, loaded the saved scene and returned to the menu. A fresh process reached 69.56 FPS at rest. The [complete .40 report](TRUNK40.md) links the captures and event streams. The [versioned log archive](ENABLER_LOGS.md) now contains 95 redacted startup files, including 28 from .40.
 
 **Restoration.** The live game files, prefix, saves and restored test directories matched the pre-test snapshot. Steam advanced the last-played timestamp in its game manifest. We left that change intact. A separate disposable installation verified the .40 setup and rollback instructions. The launch profile used for everyday play remains on .26.
+
+## December 25, 2026 UTC · Pacing with .40 and experimental .41
+
+A new test separated the provider change from the VKD3D option. Three uninterrupted unflagged pairs and four more unflagged pairs from a balanced experiment measured a mean .41 difference of −0.044 rendered FPS in motion. A break and two focus losses disrupted the fourth direct pair. A control returned to the reference coordinates but failed all 20 camera probes. We retained those controls outside the main result and added in-flight patch reads for subsequent comparisons.
+
+All eight within-build comparisons showed shorter p99 gaps with `skip_application_workarounds`. On .41 the primary framebuffer changed 142.55 times/s during the pan and 89.26 times/s in dialogue with skip. A follow-up restored `no_staggered_submit` and the bursts returned on both versions. The [queue traces](docs/data/pacing/queue-volume.csv) show roughly twice as many graphics submit calls with similar command-buffer totals when using skip.
+
+All 71 launches have [redacted startup logs](ENABLER_LOGS.md). The [full study](PACING.md) separates 26 matched launches, the additional controls and independent GPU diagnostics. The live installation remained on .26. No global option was applied.

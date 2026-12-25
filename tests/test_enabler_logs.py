@@ -76,18 +76,34 @@ class EnablerLogTests(unittest.TestCase):
         records = read_archive()
         self.assertEqual(
             Counter(r["kind"] for r in records),
-            {"gameplay": 53, "motion": 17, "timing": 10, "excluded": 12, "pilot": 3},
+            {
+                "gameplay": 53,
+                "excluded": 31,
+                "motion": 21,
+                "crossover": 16,
+                "timing": 13,
+                "pilot": 6,
+                "direct": 6,
+                "overlay": 4,
+                "submission": 4,
+                "trace": 4,
+                "recovery": 2,
+                "review": 2,
+                "focus": 2,
+                "interrupted": 1,
+                "unpaired": 1,
+            },
         )
-        self.assertEqual(Counter(r["ini_signal"] for r in records), {"missing": 83, "hybrid": 12})
-        self.assertEqual(len({r["sha256"] for r in records}), 7)
-        self.assertEqual(sum(bool(r["provider_sha256"]) for r in records), 84)
-        self.assertEqual(len({r["path"] for r in records}), 95)
+        self.assertEqual(Counter(r["ini_signal"] for r in records), {"missing": 154, "hybrid": 12})
+        self.assertEqual(len({r["sha256"] for r in records}), 8)
+        self.assertEqual(sum(bool(r["provider_sha256"]) for r in records), 155)
+        self.assertEqual(len({r["path"] for r in records}), 166)
 
     def test_unlisted_log_and_mismatched_record_are_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp).resolve() / "fixture"
             shutil.copytree(ARCHIVE, root)
-            self.assertEqual(len(read_archive(root)), 95)
+            self.assertEqual(len(read_archive(root)), 166)
             extra = root / "unreviewed.log"
             extra.write_text("unrelated text")
             with self.assertRaises(ValueError):

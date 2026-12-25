@@ -48,6 +48,12 @@ Keep menus, hotkey checks and response probes outside the timed route. Recheck t
 
 A 3× ratio can coexist with large gaps between updates to the primary framebuffer. Compare the [Vulkan, XWayland and display counts](docs/data/trunk40/delivery.csv) in one window. Check skipped completions, missing vblanks and the actual refresh period. Even distinct XWayland counters can exceed the physical refresh rate in this setup. A framebuffer ID can also repeat. Report each signal separately and use a panel measurement for claims about visible frames.
 
+## Generated presents arrive in bursts
+
+The [December 25 study](PACING.md) compared unset `VKD3D_CONFIG` with `VKD3D_CONFIG=skip_application_workarounds` on .40 and experimental .41. Skipping workarounds improved present spacing on both builds and reduced rendered FPS by about 2.5 in the test pan. On .41, p99 present gaps fell from 14.41 to 5.63 ms. The [submission comparison](docs/data/pacing/queue-volume.csv) gives a clue about the change in scheduling.
+
+Keep this trial local to the title. Record the current Steam launch options and any existing `VKD3D_CONFIG` first. With the variable otherwise unset, add `VKD3D_CONFIG=skip_application_workarounds` to that game’s existing environment assignments before `%command%`. Preserve the command, wrappers and other options. If a wrapper manages the variable, check the effective value in the launched game. Compare the same save and movement, check shader behavior and restore the exact prior options after testing. This setting skips other workarounds as well. The study did not test it on .26 or establish an input latency gain.
+
 ## Enabler loads and Overdrive appears inactive
 
 Check that the OptiScaler panel shows the selected Enabler build (.40, .26 or .25), GhostBuster 3.7 and static 3×. The headless adapter uses a subset of Enabler features. The tested antighosting flag is `0x00100000` alongside the host default `0x10000000` for ignoring the separate UI texture. The resulting `0x10100000` leaves HUD interpolation and debug tint off. A version label alone cannot prove the correction ran.

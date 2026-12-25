@@ -1,10 +1,22 @@
 # The Outer Worlds 2 on Linux · FSR4, neural rendering and 3× MFG
 
-[**Open the interactive report**](https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/) · [Setup and rollback](RUNBOOK.md) · [4.11.0.40 benchmark](TRUNK40.md) · [Matched comparison CSV](docs/data/trunk40/comparison.csv) · [Matrix CSV](docs/data/trunk40/matrix.csv)
+[**Open the interactive report**](https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/) · [**Frame pacing · .40 vs .41**](PACING.md) · [Setup and rollback](RUNBOOK.md) · [Paired results](docs/data/pacing/effects.csv) · [Matrix CSV](docs/data/trunk40/matrix.csv)
 
 [**Run this benchmark in another game**](https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/benchmark/) · [Copy-ready TXT](docs/benchmark/prompt.txt) · [DLSS Enabler logs by version](ENABLER_LOGS.md) · [Log index CSV](docs/data/enabler-logs/index.csv)
 
 Can an RX 9070 XT run DLSS 5 Neural Rendering through DLSSNR-AMD, reconstruct with FSR 4.1.2 Quality and generate two intermediate frames at the same time? **Yes, in this 1440p gameplay test.** The three stages ran together with hardware ray tracing on Fedora 45 and GE-Proton. Side Effects Guaranteed was installed and its content mounted. The test scene was aboard the Incognito.
+
+## 25 December 2026 · Frame pacing on .40 and experimental .41
+
+**Skipping VKD3D application workarounds improved pacing on both builds.** Across seven pairs with no override, the DLL change alone moved rendered FPS by −0.044. In four separate balanced blocks, the .41 p99 gap between Vulkan presents fell from **14.41 to 5.63 ms** with `VKD3D_CONFIG=skip_application_workarounds`. Rendered FPS fell from 67.97 to 65.48. The primary framebuffer changed 68.78 vs 142.55 times per second in the scripted pan. These are different observation points and neither measures optical FPS.
+
+[![Two actual 180 ms traces from the .41 pan. The default clusters of Vulkan calls become evenly spaced with the VKD3D option.](docs/assets/pacing-strip.svg)](https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/pacing/#pacing)
+
+[**Explore both traces**](https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/pacing/#pacing) · [One-page summary](https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/pacing/summary.html) · [GPU queue timings](https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/pacing/#gpu-view) · [Read the study](PACING.md) · [Per-launch evidence](docs/data/pacing/launches.csv)
+
+The .41 sample was an experimental build. The comparison used isolated game copies. The regular Steam install stayed on .26, which was not tested with the option. The public setup helper retains its existing supported versions.
+
+## Earlier graphics matrix
 
 **24 December 2026 UTC** · [DLSS Enabler 4.11.0.40 TRUNK](TRUNK40.md) used **0.49 GiB less peak adapter memory** than .26 in four fresh matched pairs. The renderer gained **0.82% at rest** and **0.46% in motion**. The pan yielded **69.11 vs 69.13 framebuffer changes/s**. A separate overlay-off test measured **6.63 vs 6.11 GiB** of resident VRAM for the game client. Both builds ran in an isolated copy. The Steam installation stayed on .26.
 
@@ -18,7 +30,7 @@ Can an RX 9070 XT run DLSS 5 Neural Rendering through DLSSNR-AMD, reconstruct wi
 | Peak VRAM | **8.72 GiB** | Whole adapter, sampled four times per second |
 
 > [!IMPORTANT]
-> **120–144 visible FPS remains unconfirmed.** Presents arrived in bursts. A separate camera pan showed real intermediate motion before compositing, while the output refreshed at 143.91 Hz. Framebuffer changes are a proxy for display activity. No optical measurement was made.
+> **120–144 visible FPS remains unconfirmed.** The default setup submitted presents in bursts. A separate camera pan showed real intermediate motion before compositing, while the output refreshed at 143.91 Hz. Framebuffer changes are a proxy for display activity. No optical measurement was made.
 
 [![OptiScaler showing FSR 4.1.2, active FP8 and 3× generation](docs/thumbs/rev40-host.webp)](docs/images/rev40-host.webp)
 
@@ -37,11 +49,11 @@ Open the [Astra-6.3 Persistent prompt builder](https://gprocunier.github.io/the-
 
 ## Inspect a DLSS Enabler launch
 
-The [log archive](https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/enabler-logs/) includes 95 redacted startup files. Open the [overlay-off .40 log](docs/data/enabler-logs/4.11.0.40/2026-12-24/t40-trunk/dlss-enabler.log) or download all logs for [4.11.0.40](docs/data/enabler-logs/4.11.0.40/all.txt), [4.11.0.26](docs/data/enabler-logs/4.11.0.26/all.txt), [4.11.0.25](docs/data/enabler-logs/4.11.0.25/all.txt) or [4.9.0.15](docs/data/enabler-logs/4.9.0.15/all.txt). The [index](docs/data/enabler-logs/index.csv) links each launch to its measurement or exclusion. The files preserve startup messages and warnings. The timing and motion data establish what executed after startup.
+The [log archive](https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/enabler-logs/) includes 166 redacted startup files across five versions. Open the [overlay-off .40 log](docs/data/enabler-logs/4.11.0.40/2026-12-24/t40-trunk/dlss-enabler.log) or download all logs for [experimental 4.11.0.41](docs/data/enabler-logs/4.11.0.41/all.txt), [4.11.0.40](docs/data/enabler-logs/4.11.0.40/all.txt), [4.11.0.26](docs/data/enabler-logs/4.11.0.26/all.txt), [4.11.0.25](docs/data/enabler-logs/4.11.0.25/all.txt) or [4.9.0.15](docs/data/enabler-logs/4.9.0.15/all.txt). The [index](docs/data/enabler-logs/index.csv) links each launch to its measurement or exclusion. The files preserve startup messages and warnings. The timing and motion data establish what executed after startup.
 
 ## Reproduce the analysis
 
-Python 3.11 or newer can recompute the numeric results with no game, GPU, credentials or network access. The replay uses the relative event series in [docs/data](docs/data/) for 66 benchmark runs and 79 additional gameplay intervals across four studies on three dates. It also checks the separate GPU times, motion strips, HUD and camera probes.
+Python 3.11 or newer can recompute the numeric results with no game, GPU, credentials or network access. The replay uses the relative event series in [docs/data](docs/data/) for 217 intervals across five studies on four dates. The [frame-pacing replay](scripts/pacing/verify.py) checks 72 of those intervals, including sensitivity controls and exploratory scenes. It also checks the separate GPU times, motion strips, HUD and camera probes.
 
 ```bash
 python3 scripts/replay.py
@@ -63,6 +75,7 @@ Install and rollback both default to previews. Only `--apply` writes changes. Th
 
 ## Field notes
 
+- [December 25 · .40 vs experimental .41](PACING.md) covers the DLL comparison, the VKD3D option, GPU queue traces, dialogue and motion checks.
 - [December 24 · .26 vs .40](TRUNK40.md) covers four matched pairs, two pairs with the overlay off, game-client memory, camera input deadlines and GPU timings.
 - [December 24 · .25 vs .26](TRUNK26.md) covers .25 versus .26, including the two interpolation sequences, response and frame delivery.
 - [December 22 comparison](ENABLER.md) covers 4.9 versus .25, including optical flow and GhostBuster 3.7.
@@ -77,6 +90,8 @@ Install and rollback both default to previews. Only `--apply` writes changes. Th
 ## Develop the report
 
 The prompt source is the delimited section of `BENCHMARK.md`. Regenerating the site updates both the printed guide and the plain text. The local form uses `src/benchmark.html` and `docs/assets/benchmark.js`. The log guide combines `ENABLER_LOGS.md` and the checked index. The verifier `scripts/enabler_logs.py` accepts only the reviewed formats. [Redaction notes](ENABLER_LOGS.md) describe the limits.
+
+The [frame-pacing report](PACING.md) has a dedicated public viewer. The generator in `scripts/pacing/report.py` uses `src/pacing.html`, `src/pacing-summary.html` and the CSVs under `docs/data/pacing/`. Edit `docs/assets/pacing.css` and `docs/assets/pacing.js` for the interactive controls. The build regenerates the event arrays and the SVG preview as well as both pacing pages. The published event streams contain relative measurements. No local game files are required.
 
 The static site starts at `docs/index.html`. Canonical guides live at the repository root. Edit `src/site.html`, `docs/assets/site.css`, `docs/assets/report.js` and the Markdown sources, then regenerate with `scripts/build_site.py`. Lossless 1440p screenshots live in `docs/images` and smaller previews live in `docs/thumbs`. The versioned data and assets are ready to serve from a checkout. Unit tests under `tests` create their own synthetic installation fixtures.
 

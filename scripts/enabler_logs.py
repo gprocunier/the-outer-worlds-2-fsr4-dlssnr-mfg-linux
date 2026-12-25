@@ -17,6 +17,26 @@ sys.path.insert(0, str(ROOT / "src"))
 from profiles import ENABLERS
 
 BUILDS = {version: digest for digest, version in ENABLERS.items()}
+# The .41 sample was measured in isolation. It is deliberately absent from the installer.
+BUILDS["4.11.0.41"] = "9b30d0b8800e35cfb3861a66de820cb855b47724bbb807fc205c4e0536dda9c2"
+PACING_DATE = "2026-12-25"
+PACING_LEDGER = "pacing/launches.csv"
+PACING_ROLES = {
+    "pilot": ("pilot", "Camera pilot"),
+    "main": ("direct", "Matched default"),
+    "cross": ("crossover", "Four-way"),
+    "opt": ("overlay", "Overlay control"),
+    "review": ("review", "Dialogue and reload"),
+    "mechanism": ("submission", "Submission check"),
+    "proof": ("motion", "Motion readback"),
+    "timing": ("timing", "GPU timing"),
+    "trace": ("trace", "GPU queues"),
+    "excluded": ("excluded", "Camera gate"),
+    "recovery": ("recovery", "Motion check"),
+    "unpaired": ("unpaired", "Unpaired control"),
+    "interrupted": ("interrupted", "Interrupted startup"),
+    "focus": ("focus", "Lost focus"),
+}
 # Multiple controlled studies can share the same UTC date and the same provider.
 # A run prefix keeps the new launch paths distinct from the original snapshots.
 SERIES = {
@@ -25,7 +45,7 @@ SERIES = {
     ("2026-12-22", ""): "enabler/",
     ("2026-12-19", ""): "",
 }
-DAYS = {day for day, _ in SERIES}
+DAYS = {day for day, _ in SERIES} | {PACING_DATE}
 COLUMNS = (
     "version",
     "date_utc",
@@ -152,6 +172,33 @@ def bundle(records, version, root=ARCHIVE):
     )
 
 
+def pacing_label(row):
+    kind, name = PACING_ROLES[row["role"]]
+    option = "default"
+    if "no_staggered_submit" in row["VKD3D_CONFIG"]:
+        option = "skip + no stagger"
+    elif row["skip_application_workarounds"] == "1":
+        option = "skip"
+    return kind, f"{name} - {option}"
+
+
+def pacing_launches():
+    """Join each pacing log to one launch, including unscored attempts and probes."""
+    with (DATA / PACING_LEDGER).open(encoding="utf-8", newline="") as stream:
+        launches = list(csv.DictReader(stream))
+    if [int(r["launch"]) for r in launches] != list(range(1, 72)):
+        raise ValueError("Incomplete pacing launch order")
+    result = {}
+    for row in launches:
+        tag = row["run"]
+        if tag in result or not re.fullmatch(r"(?:proof-|flow-)?ax-[a-z0-9-]+", tag):
+            raise ValueError("Invalid pacing launch name")
+        if row["role"] not in PACING_ROLES or row["build"] not in ("4.11.0.40", "4.11.0.41"):
+            raise ValueError("Unrecognized pacing launch")
+        result[tag] = row
+    return result
+
+
 def read_archive(root=ARCHIVE):
     with (root / "index.csv").open(encoding="utf-8", newline="") as stream:
         reader = csv.DictReader(stream)
@@ -163,6 +210,7 @@ def read_archive(root=ARCHIVE):
     pilots = {}
     exclusions = {}
     diagnostic_keys = set()
+    pacing = pacing_launches()
     for (day, scope), prefix in SERIES.items():
         if prefix == "trunk40/":
             for filename_ in ("dispatch.json", "probes.json"):
@@ -188,7 +236,7 @@ def read_archive(root=ARCHIVE):
         version, day, run = r["version"], r["date_utc"], r["run"]
         path = filename(version, day, run)
         scope = "t40-" if run.startswith("t40-") else ""
-        prefix = SERIES.get((day, scope))
+        prefix = "pacing/" if day == PACING_DATE else SERIES.get((day, scope))
         if prefix is None:
             raise ValueError(f"Unknown study for {path}")
         key = run.removeprefix(scope)
@@ -212,7 +260,18 @@ def read_archive(root=ARCHIVE):
             raise ValueError(f"Log digest or line count differs for {path}")
         if signal != r["ini_signal"] or r["provider_sha256"] != (BUILDS[version] if prefix else ""):
             raise ValueError(f"Signal or provider mismatch for {path}")
-        if r["kind"] == "gameplay":
+        if day == PACING_DATE:
+            launch = pacing.pop(run, None)
+            if (
+                not launch
+                or (r["dataset"], r["key"]) != (PACING_LEDGER, run)
+                or (r["kind"], r["label"]) != pacing_label(launch)
+                or (version, path, r["sha256"]) != (launch["build"], launch["log_path"], launch["log_sha256"])
+                or (signal, r["lines"], r["dispatch_flags"]) != ("missing", "13", "0x10100000")
+                or (signal, r["lines"]) != (launch["enabler_ini"], launch["lines"])
+            ):
+                raise ValueError(f"Incorrect pacing join for {path}")
+        elif r["kind"] == "gameplay":
             if expected.pop((day, run), None) != version or (r["dataset"], r["key"]) != (
                 prefix + "matrix.csv",
                 key,
@@ -256,13 +315,14 @@ def read_archive(root=ARCHIVE):
                 item = obj[r["key"]]
                 if version != "4.11.0." + item.get("build", "25"):
                     raise ValueError(f"Unknown probe build for {path}")
-    if expected or diagnostic_keys or pilots or exclusions:
+    if expected or diagnostic_keys or pilots or exclusions or pacing:
         raise ValueError("A recorded Enabler launch has no startup log")
     if Counter(r["version"] for r in records) != {
         "4.9.0.15": 14,
         "4.11.0.25": 21,
         "4.11.0.26": 32,
-        "4.11.0.40": 28,
+        "4.11.0.40": 64,
+        "4.11.0.41": 35,
     }:
         raise ValueError("Archive coverage changed")
     files = {root / r["path"] for r in records} | {root / "index.csv"}

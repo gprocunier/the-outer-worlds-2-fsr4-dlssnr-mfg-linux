@@ -91,7 +91,7 @@ class SiteTests(unittest.TestCase):
 
     def test_no_sidecar_metadata_or_unrecorded_screenshots(self):
         records = {r["capture"]: r for r in rows("captures")}
-        self.assertEqual(len(records), 90)
+        self.assertEqual(len(records), 110)
         self.assertEqual(set(records), {f.stem for f in (DOCS / "images").glob("*.webp")})
         for path in DOCS.rglob("*.webp"):
             data = path.read_bytes()

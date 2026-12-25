@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#09131a">
-<meta name="description" content="Compare gameplay captures, rendering rates, GPU timings and presentation on a Radeon RX 9070 XT at 1440p.">
+<meta name="description" content="Compare experimental DLSS Enabler .41 with .40 and explore 1440p frame pacing, neural rendering and GPU traces on the RX 9070 XT.">
 <meta property="og:title" content="The Outer Worlds 2 on Linux · FSR4, DLSS 5 NR and 3× MFG">
-<meta property="og:description" content="Compare gameplay captures, rendering rates, GPU timings and presentation on a Radeon RX 9070 XT at 1440p.">
+<meta property="og:description" content="Compare experimental DLSS Enabler .41 with .40 and explore 1440p frame pacing, neural rendering and GPU traces on the RX 9070 XT.">
 <meta property="og:image" content="https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/thumbs/rev40-on.webp">
 <meta property="og:type" content="article">
 <link rel="canonical" href="https://gprocunier.github.io/the-outer-worlds-2-fsr4-dlssnr-mfg-linux/">
@@ -20,30 +20,51 @@
 <a class="skip" href="#main">Skip to content</a>
 <nav aria-label="Report navigation"><div class="wrap top">
 <a class="brand" href="./"><img src="./assets/mark.svg" alt="" width="30" height="30"> Linux graphics</a>
-<div class="links"><a href="./#compare">Compare</a><a href="./#matrix">Results</a><a href="./#pacing">Timing</a><a href="./#proof">Evidence</a><a href="./enabler-logs/">Logs</a><a href="./runbook/">Runbook</a></div>
+<div class="links"><a href="./pacing/">Pacing study</a><a href="./#compare">Compare</a><a href="./#matrix">Results</a><a href="./#pacing">Timing</a><a href="./#proof">Evidence</a><a href="./enabler-logs/">Logs</a><a href="./runbook/">Runbook</a></div>
 <a class="repo" href="https://github.com/gprocunier/the-outer-worlds-2-fsr4-dlssnr-mfg-linux">GitHub <span aria-hidden="true">↗</span></a>
 </div></nav>
 <header class="hero" aria-labelledby="title">
   <div class="wrap">
-    <p class="eyebrow"><span>Gameplay report</span> &nbsp; / &nbsp; 24 Dec 2026 UTC</p>
+    <p class="eyebrow"><span>Gameplay report</span> &nbsp; / &nbsp; 25 Dec 2026 UTC</p>
     <h1 id="title">The Outer Worlds 2</h1>
-    <p class="subhead">FSR 4.1.2, DLSS 5 Neural Rendering and static 3× frame generation ran together with DLSS Enabler 4.11.0.40 on a Radeon RX 9070 XT.</p>
+    <p class="subhead">Testing DLSS Enabler 4.11.0.40 and experimental .41 on a Radeon RX 9070 XT with FSR 4.1.2, DLSS 5 Neural Rendering, hardware RT and static 3× frame generation.</p>
     <p class="platform">Side Effects Guaranteed &nbsp;·&nbsp; Fedora 45 &nbsp;·&nbsp; GE-Proton &nbsp;·&nbsp; 2560 × 1440</p>
-    <div class="actions"><a class="primary" href="#compare">Compare captures <span aria-hidden="true">↓</span></a><a class="secondary" href="benchmark/">Run your own benchmark ↗</a></div>
+    <div class="actions"><a class="primary" href="pacing/">Explore frame pacing <span aria-hidden="true">↗</span></a><a class="secondary" href="#compare">Compare captures <span aria-hidden="true">↓</span></a><a class="secondary" href="benchmark/">Run your own benchmark ↗</a></div>
   </div>
 </header>
 <main class="wrap" id="main">
-  <p class="eyebrow">4.11.0.40 TRUNK &nbsp; / &nbsp; Incognito, 30 seconds stationary, overlay off</p>
+  <section class="lead-study" aria-labelledby="pacing-head">
+  <div>
+    <p class="eyebrow">25 Dec &nbsp; / &nbsp; DLSS Enabler .40 vs experimental .41</p>
+    <h2 id="pacing-head">More even pacing on both builds</h2>
+    <p>The DLL change alone shifted rendered FPS by −0.044 across seven matched pans.
+    Skipping VKD3D application workarounds shortened the p99 gap between presents on both builds.
+    With .41 it fell from <strong>14.41 to 5.63 ms</strong>.
+    Rendering fell from 67.97 to 65.48 FPS.</p>
+    <p class="muted">The framebuffer changed 68.78 times/s by default and 142.55 times/s with the option.
+    This measures display activity. Visible FPS and latency remain unconfirmed.</p>
+    <div class="archive-actions"><a href="pacing/">Read the study ↗</a><a href="pacing/summary.html">One-page chart ↗</a><a href="data/pacing/effects.csv" download>Paired results ↓</a></div>
+  </div>
+  <figure class="event-preview">
+    <figcaption>Same build, different submission timing</figcaption>
+    <p>Each tick marks one Vulkan present on .41. Close calls can overlap.</p>
+    <div class="event-strip"><b>Default</b><svg viewBox="0 0 180 16" role="img" aria-label="Default, 38 present calls in 180 milliseconds. Run ax-cross-41-base-14." stroke="#69e7d0" stroke-width=".85"><line x1="4.232" x2="4.232" y1="1" y2="15"/><line x1="4.974" x2="4.974" y1="1" y2="15"/><line x1="18.756" x2="18.756" y1="1" y2="15"/><line x1="18.908" x2="18.908" y1="1" y2="15"/><line x1="19.792" x2="19.792" y1="1" y2="15"/><line x1="24.564" x2="24.564" y1="1" y2="15"/><line x1="33.228" x2="33.228" y1="1" y2="15"/><line x1="33.943" x2="33.943" y1="1" y2="15"/><line x1="47.503" x2="47.503" y1="1" y2="15"/><line x1="47.632" x2="47.632" y1="1" y2="15"/><line x1="48.466" x2="48.466" y1="1" y2="15"/><line x1="53.362" x2="53.362" y1="1" y2="15"/><line x1="61.877" x2="61.877" y1="1" y2="15"/><line x1="62.628" x2="62.628" y1="1" y2="15"/><line x1="76.231" x2="76.231" y1="1" y2="15"/><line x1="76.386" x2="76.386" y1="1" y2="15"/><line x1="77.351" x2="77.351" y1="1" y2="15"/><line x1="82.052" x2="82.052" y1="1" y2="15"/><line x1="90.980" x2="90.980" y1="1" y2="15"/><line x1="91.947" x2="91.947" y1="1" y2="15"/><line x1="105.535" x2="105.535" y1="1" y2="15"/><line x1="105.664" x2="105.664" y1="1" y2="15"/><line x1="106.522" x2="106.522" y1="1" y2="15"/><line x1="111.368" x2="111.368" y1="1" y2="15"/><line x1="120.172" x2="120.172" y1="1" y2="15"/><line x1="120.832" x2="120.832" y1="1" y2="15"/><line x1="134.421" x2="134.421" y1="1" y2="15"/><line x1="134.559" x2="134.559" y1="1" y2="15"/><line x1="135.387" x2="135.387" y1="1" y2="15"/><line x1="140.292" x2="140.292" y1="1" y2="15"/><line x1="149.304" x2="149.304" y1="1" y2="15"/><line x1="150.015" x2="150.015" y1="1" y2="15"/><line x1="163.423" x2="163.423" y1="1" y2="15"/><line x1="163.550" x2="163.550" y1="1" y2="15"/><line x1="164.374" x2="164.374" y1="1" y2="15"/><line x1="169.259" x2="169.259" y1="1" y2="15"/><line x1="177.880" x2="177.880" y1="1" y2="15"/><line x1="178.611" x2="178.611" y1="1" y2="15"/></svg></div><div class="event-strip"><b>With skip</b><svg viewBox="0 0 180 16" role="img" aria-label="With skip, 36 present calls in 180 milliseconds. Run ax-cross-41-skip-13." stroke="#ecaaff" stroke-width=".85"><line x1="2.463" x2="2.463" y1="1" y2="15"/><line x1="7.404" x2="7.404" y1="1" y2="15"/><line x1="12.770" x2="12.770" y1="1" y2="15"/><line x1="17.761" x2="17.761" y1="1" y2="15"/><line x1="22.767" x2="22.767" y1="1" y2="15"/><line x1="28.390" x2="28.390" y1="1" y2="15"/><line x1="33.444" x2="33.444" y1="1" y2="15"/><line x1="38.421" x2="38.421" y1="1" y2="15"/><line x1="43.070" x2="43.070" y1="1" y2="15"/><line x1="47.994" x2="47.994" y1="1" y2="15"/><line x1="52.825" x2="52.825" y1="1" y2="15"/><line x1="58.213" x2="58.213" y1="1" y2="15"/><line x1="63.186" x2="63.186" y1="1" y2="15"/><line x1="68.140" x2="68.140" y1="1" y2="15"/><line x1="73.057" x2="73.057" y1="1" y2="15"/><line x1="78.097" x2="78.097" y1="1" y2="15"/><line x1="83.049" x2="83.049" y1="1" y2="15"/><line x1="88.310" x2="88.310" y1="1" y2="15"/><line x1="93.321" x2="93.321" y1="1" y2="15"/><line x1="98.394" x2="98.394" y1="1" y2="15"/><line x1="103.355" x2="103.355" y1="1" y2="15"/><line x1="108.413" x2="108.413" y1="1" y2="15"/><line x1="113.458" x2="113.458" y1="1" y2="15"/><line x1="118.331" x2="118.331" y1="1" y2="15"/><line x1="123.374" x2="123.374" y1="1" y2="15"/><line x1="128.325" x2="128.325" y1="1" y2="15"/><line x1="133.680" x2="133.680" y1="1" y2="15"/><line x1="138.705" x2="138.705" y1="1" y2="15"/><line x1="143.711" x2="143.711" y1="1" y2="15"/><line x1="148.594" x2="148.594" y1="1" y2="15"/><line x1="153.438" x2="153.438" y1="1" y2="15"/><line x1="158.517" x2="158.517" y1="1" y2="15"/><line x1="163.348" x2="163.348" y1="1" y2="15"/><line x1="168.351" x2="168.351" y1="1" y2="15"/><line x1="173.374" x2="173.374" y1="1" y2="15"/><line x1="178.383" x2="178.383" y1="1" y2="15"/></svg></div>
+    <div class="time-axis"><span>1.60 s</span><span>1.69 s</span><span>1.78 s</span></div>
+    <p>Block 1 · 180 ms of the same scripted pan in each launch. The reported averages use all four blocks.</p>
+    <a href="pacing/#pacing">Inspect the two event streams →</a>
+  </figure>
+</section>
+  <p class="eyebrow">24 Dec &nbsp; / &nbsp; 4.11.0.40 TRUNK &nbsp; / &nbsp; Incognito, 30 seconds stationary, overlay off</p>
   <dl class="stats" aria-label="4.11.0.40 with the overlay off, 30-second stationary sample">
     <div><dt>Rendered FPS</dt><dd>69.59</dd></div>
     <div><dt>Presents per render</dt><dd>3.000×</dd></div>
     <div><dt>Median neural GPU time</dt><dd>2.35 <small>ms</small></dd></div>
     <div><dt>Framebuffer changes</dt><dd>70.95<small>/s</small></dd></div>
   </dl>
-  <aside class="notice"><strong>120–144 visible FPS remains unconfirmed.</strong> The game submitted 208.73 Vulkan presents/s in bursts. The 143.91 Hz output showed 70.95 primary framebuffer changes/s. That count estimates display activity. <a href="#pacing">See the timing trace</a> for the difference.</aside>
+  <aside class="notice"><strong>120–144 visible FPS remains unconfirmed.</strong> In the December 24 default run the game submitted 208.73 Vulkan presents/s in bursts. The 143.91 Hz output showed 70.95 primary framebuffer changes/s. That count estimates display activity. <a href="#pacing">See the timing trace</a> for the difference.</aside>
   <div class="release">
     <div>
-    <h2>What changed in 4.11.0.40?</h2>
+    <h2>Earlier comparison · .26 vs .40</h2>
     <p>Across four pairs of launches, .40 used <strong>0.49 GiB less peak VRAM</strong> at rest. Rendering rose from 69.00 to 69.57 FPS (+0.82%). During the 5.32-second pan it rose from 67.56 to 67.87 FPS (+0.46%). Framebuffer changes in motion were nearly identical at 69.11 and 69.13 per second.</p>
     <p>With the overlay off, the game’s resident VRAM went from <strong>6.63 to 6.11 GiB</strong> at rest. A separate GPU test timed the two interpolation passes at 0.766 ms on .26 and 0.693 ms on .40 during the pan.</p>
     <p class="muted">The .40 trials used a separate copy of the game and a cloned save. The Steam installation stayed on .26.</p>
@@ -239,7 +260,7 @@
   </section>
   <section id="reading" aria-labelledby="reading-title">
     <p class="eyebrow">05 &nbsp; / &nbsp; Project files</p><h2 id="reading-title">Reproduce the test</h2>
-    <div class="guides"><a href="benchmark/"><strong>Run your own benchmark <span aria-hidden="true">↗</span></strong><span>Customize a portable prompt, establish a saved scene and compare builds in another game.</span></a><a href="enabler-logs/"><strong>DLSS Enabler logs <span aria-hidden="true">↗</span></strong><span>Inspect redacted startup logs by version, date and measurement.</span></a><a href="trunk-40/"><strong>4.11.0.40 benchmark <span aria-hidden="true">↗</span></strong><span>Compare .40 with .26 in matched gameplay, GPU timings and Radeon memory use.</span></a><a href="trunk-26/"><strong>4.11.0.26 benchmark <span aria-hidden="true">↗</span></strong><span>Matched gameplay, interpolation timing, motion and delivery with the new build.</span></a><a href="enabler/"><strong>4.11.0.25 benchmark <span aria-hidden="true">↗</span></strong><span>What changed with GhostBuster 3.7 and how the two builds compare.</span></a><a href="report/"><strong>Technical report <span aria-hidden="true">↗</span></strong><span>How the processing order and frame rates were verified.</span></a><a href="runbook/"><strong>Setup and rollback <span aria-hidden="true">↗</span></strong><span>Stage private inputs, preview the changes and verify the install.</span></a><a href="data-guide/"><strong>Data and methods <span aria-hidden="true">↗</span></strong><span>Download observations and reproduce the numbers.</span></a><a href="journal/"><strong>Test journal <span aria-hidden="true">↗</span></strong><span>Follow the seven controls and two pacing experiments.</span></a><a href="troubleshooting/"><strong>Troubleshooting <span aria-hidden="true">↗</span></strong><span>Check misleading counters, missing modes and failed stages.</span></a><a href="adaptation/"><strong>Adaptation guide <span aria-hidden="true">↗</span></strong><span>What carried over from Cyberpunk and what changed for UE5.</span></a><a href="sources/"><strong>Component references <span aria-hidden="true">↗</span></strong><span>Upstream projects, file hashes and attribution.</span></a></div>
+    <div class="guides"><a href="benchmark/"><strong>Run your own benchmark <span aria-hidden="true">↗</span></strong><span>Customize a portable prompt, establish a saved scene and compare builds in another game.</span></a><a href="enabler-logs/"><strong>DLSS Enabler logs <span aria-hidden="true">↗</span></strong><span>Inspect redacted startup logs by version, date and measurement.</span></a><a href="pacing/"><strong>Frame pacing · .40 vs .41 <span aria-hidden="true">↗</span></strong><span>Compare experimental .41 with .40, isolate a VKD3D setting and explore the GPU queues.</span></a><a href="trunk-40/"><strong>4.11.0.40 benchmark <span aria-hidden="true">↗</span></strong><span>Compare .40 with .26 in matched gameplay, GPU timings and Radeon memory use.</span></a><a href="trunk-26/"><strong>4.11.0.26 benchmark <span aria-hidden="true">↗</span></strong><span>Matched gameplay, interpolation timing, motion and delivery with the new build.</span></a><a href="enabler/"><strong>4.11.0.25 benchmark <span aria-hidden="true">↗</span></strong><span>What changed with GhostBuster 3.7 and how the two builds compare.</span></a><a href="report/"><strong>Technical report <span aria-hidden="true">↗</span></strong><span>How the processing order and frame rates were verified.</span></a><a href="runbook/"><strong>Setup and rollback <span aria-hidden="true">↗</span></strong><span>Stage private inputs, preview the changes and verify the install.</span></a><a href="data-guide/"><strong>Data and methods <span aria-hidden="true">↗</span></strong><span>Download observations and reproduce the numbers.</span></a><a href="journal/"><strong>Test journal <span aria-hidden="true">↗</span></strong><span>Follow the seven controls and two pacing experiments.</span></a><a href="troubleshooting/"><strong>Troubleshooting <span aria-hidden="true">↗</span></strong><span>Check misleading counters, missing modes and failed stages.</span></a><a href="adaptation/"><strong>Adaptation guide <span aria-hidden="true">↗</span></strong><span>What carried over from Cyberpunk and what changed for UE5.</span></a><a href="sources/"><strong>Component references <span aria-hidden="true">↗</span></strong><span>Upstream projects, file hashes and attribution.</span></a></div>
   </section>
 </main>
 

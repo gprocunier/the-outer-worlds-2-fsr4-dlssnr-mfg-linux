@@ -1,12 +1,69 @@
 # Data and measurement guide
 
-Run `python3 scripts/replay.py` from the repository root with Python 3.11 or newer. The [replay script](scripts/replay.py) checks 145 intervals across four studies on three dates, the optical-flow and interpolation timings, strip displacements, HUD coverage and camera response medians. It reads only the files published here.
+Run `python3 scripts/replay.py` from the repository root with Python 3.11 or newer. The [replay script](scripts/replay.py) checks 217 intervals across five studies on four dates, the optical-flow and interpolation timings, strip displacements, HUD coverage and camera response medians. It reads only the files published here.
 
 ## Repeating the test and tracing a launch
 
 The [portable benchmark prompt](BENCHMARK.md) explains how to select a different game, calibrate a scene and publish a new report. The [example route](docs/benchmark/route-example.json) records the requested camera deltas. The four pan legs requested 5.32 seconds of delays. The [earlier December 24 segments](docs/data/trunk26/segments.csv) include input and scheduling overhead. The [later study](docs/data/trunk40/inputs.csv) used absolute deadlines for each camera input.
 
 The [versioned Enabler logs](ENABLER_LOGS.md) map each provider launch to a measurement or an exclusion. Use `dataset` and `key` in the [index](docs/data/enabler-logs/index.csv) for joins. The later December 24 study uses a `t40-` prefix in log paths because both studies tested .26 on the same day. Calibration runs have route checks but no score. The controls without Enabler have no provider log.
+
+## December 25 · .40 vs experimental .41
+
+The [frame-pacing study](PACING.md) adds 71 launches and 72 measured windows. Each launch has a [ledger entry](docs/data/pacing/launches.csv) with a purpose, build, parsed VKD3D settings, exit result and startup log. Use `run` to join it to [runtime evidence](docs/data/pacing/evidence.csv), [per-window observations](docs/data/pacing/samples.csv) and [landmark checks](docs/data/pacing/checks.csv). Resolve `log_path` relative to `docs/data/enabler-logs/`. The interrupted startup has a redacted log but no sampled game process.
+
+### Pacing protocol
+
+The December 25 [plan](docs/data/pacing/plan.csv) was recorded before the first launch. The test held the Incognito save, graphics settings, 143.91 Hz output and warm shader caches constant in an isolated game tree and cloned prefix. The launch order in the ledger includes every retry. Each accepted launch contributes equal weight. We computed percentiles within each launch before averaging. We report differences before rounding and positive percentage-point changes for larger proportions.
+
+| Series | Comparisons | Contribution |
+| --- | --- | --- |
+| `main` | .40 then .41, followed by two .41 then .40 pairs | Three uninterrupted pairs with `VKD3D_CONFIG` unset |
+| `cross` | ACDB, CBAD, BDCA, DABC | Four balanced blocks of four. Each condition appears in each position once |
+| `unflagged` | A and B from `main` and `cross` | Seven pairs already counted above |
+| `opt` | AB then BA | Two extra unflagged pairs with the host overlay and file logging enabled |
+| `mechanism` | CX then DY as completed | Two additional submission comparisons |
+| `unpaired` and `recovery` | One pre-break and two post-break | Sensitivity only |
+| `review` | B then D | Two gameplay checks with three scenes each |
+
+A and B use .40 and experimental .41 respectively with no VKD3D override. C and D add `skip_application_workarounds`. The main, four-way and overlay tests yield 52 matched windows, two per launch. The remaining 20 windows cover the submission check, interrupted-block controls and gameplay reviews. Pilots, failed attempts and GPU diagnostics never enter those averages. The [means](docs/data/pacing/means.csv), [paired differences](docs/data/pacing/paired.csv) and [effects](docs/data/pacing/effects.csv) keep these comparisons separate. BD means D minus B. The interaction is (D − B) − (C − A).
+
+The measured still period lasts 30 seconds. Each of four legs sends 95 inputs at 14 ms intervals. Their horizontal deltas are +5, −5, −5 and +5 units respectively. Check the [first .41 pan](docs/data/pacing/runs/ax-main-41-base-12-r1/inputs.csv) for the scheduled and actual input times. Reject deviations of 0.25% or more in total duration, p99 delays of 3 ms or more or an individual delay of 14 ms or more. Both landmarks must be within 20 horizontal pixels, 10 vertical pixels and 30 gray levels of the reference before and after the sweep. An extra endpoint read one second later helps diagnose stale images. We retained the first result for acceptance.
+
+### Pacing exclusions
+
+The fourth direct block broke during the .41 startup. After two losses of window focus, the .40 control returned precisely to the original coordinates but produced no response on any of 20 camera checks. The .41 partner showed motion. Both restarted runs and the successful pre-break control are separate sensitivity observations. The later four-way and overlay experiments checked a small fixed patch at three points within every pan. [Motion checks](docs/data/pacing/motion-checks.csv) · [Camera failures](docs/data/pacing/exclusions.csv) · [Rejected timings](docs/data/pacing/excluded-values.csv)
+
+The ledger includes 19 camera or image failures, two focus losses and one interrupted startup. [Order sensitivity](docs/data/pacing/order.csv) separates launch order and removes one pair at a time. [All attempts](docs/data/pacing/all-attempts.csv) first averages repeated trials within a slot, then recomputes matched differences. [Unpaired sensitivity](docs/data/pacing/sensitivity.csv) uses a simple mean across available attempts. The camera checks applied before evaluating the performance outcome.
+
+### Frame timing and images
+
+The folder `docs/data/pacing/runs/<run>/<segment>/` contains relative observations. The first [.41 default pan](docs/data/pacing/runs/ax-cross-41-base-14/pan/presents.csv) and [.41 skip pan](docs/data/pacing/runs/ax-cross-41-skip-13/pan/presents.csv) in the four-way study supply the homepage preview from 1.600 to 1.780 seconds. The histogram gives equal weight to each launch. The viewer rounds timestamps to microseconds. The replay uses nanoseconds.
+
+- `presents.csv` records successful Vulkan present starts, call durations, top-level acceleration structure builds and ray calls. This scene issues two such builds and one ray call per render. We measure rendering over the first-to-last present span and compare it with `neural.csv`, which records network and total GPU times.
+- `display.csv` contains changes of the primary framebuffer identity at vblank. Identities were remapped, retaining their equality and order. `xpresent.csv` contains relative XWayland observations. The [cadence table](docs/data/pacing/cadence.csv) counts empty intervals and provides a bound for missing samples. The sampler missed five vblanks across 52 matched windows. No optical measurement was available.
+- `client.csv` includes the game’s DRM engine times, memory readings and board telemetry where available. `hud.csv` samples a fixed area of the health bar. [The image index](docs/data/pacing/images.csv) maps 20 full-resolution game captures to their run and frame. Image paths start at `docs/`. See the [fixed regions](docs/data/pacing/patches.csv), [stationary comparisons](docs/data/pacing/stationary-patches.csv) and [F6 checks](docs/data/pacing/pixels.csv).
+- [Selected host events](docs/data/pacing/host-events.csv) preserve the DLSS-G replacement settings, early swapchain warning, feature creation and release with relative times and anonymous handles. The separate [readback](docs/data/pacing/diagnostics/readback.csv) uses a continuous turn. Each [motion result](docs/data/pacing/motion.csv) uses 49 offsets across 7,056 pixels per step. Only hashes and costs are published for those bands.
+
+### Submission check
+
+In the [supplemental design](docs/data/pacing/mechanism.csv), X and Y add `no_staggered_submit` to skip on .40 and .41 respectively. The intended order was C, X, Y, D. Y passed the endpoint check but showed no camera motion during the pan. D ran before we could replace Y. Both accepted controls therefore ran first. The result is a one-pair follow-up on each build. The [Unreal rules](https://github.com/HansKristian-Work/vkd3d-proton/blob/16ff748bd71a8662ac993fdf66f79370357608c4/libs/vkd3d/device_workarounds.c#L353-L393) include other workarounds. The setting also affects CPU waits. The observations cannot isolate individual branches.
+
+The [diagnostic record](docs/data/pacing/diagnostic-checks.csv) includes all timing and trace attempts. Extra reads refreshed the window around the turn on retries. The pan and long turn each require a detectable image change. The first .40 timing slot failed all three attempts, leaving one .40 and two .41 launches for the [timing comparison](docs/data/pacing/phases.csv). Four separate traces, one per condition, add queue logging. All these diagnostic launches use `debug_utils`. They supply no matched gameplay scores.
+
+Each `docs/data/pacing/diagnostics/<run>/` folder contains the relevant records. `passes.csv` groups optical flow and two interpolations. `queues.csv` links recording, submission and GPU timestamp pairs. `nr.csv` contains neural intervals on the shared device clock. `presentation.csv` lists present calls. We required one active logical device, calibrated clocks and an unchanged queue mapping after the first submission. Reuse of queue addresses during startup is recorded separately. The [queue summaries](docs/data/pacing/queues.csv) use merged intervals to avoid double counting. Only the labeled work can be compared.
+
+The [submission volume analysis](docs/data/pacing/queue-volume.csv) was added after the captures. `volume.csv` groups host submit calls by queue, anonymous thread and 100 ms bucket. We included calls with at least one submit record, including synchronization-only calls. Command-buffer counts include every entry across all batches. We excluded 100 ms at both ends of each scene and divided by the ray markers in that window. Recording and submission times assign events to windows separately, so small boundary differences are expected.
+
+### Camera response
+
+The standard [response test](docs/data/pacing/response.csv) follows the scored pan. It measures time to a changed window patch and can pick up unrelated changes. The two .41 reviews add a [direction check](docs/data/pacing/edges.csv) using 24 active inputs and six passive controls per condition. The first two consecutive reads must show at least eight pixels of movement in the requested direction, an initial mean absolute difference of at least four levels and an error reduction of at least 45% after alignment.
+
+Both runs detected all active inputs and no passive controls. Median sampling intervals differed at 10.0 and 2.3 ms. The medians of the last unshifted and first shifted reads were 65.4 and 75.2 ms by default, and 69.4 and 71.6 ms with skip. Those ranges overlap. This is a screen-readback check upstream of the panel.
+
+The [review checks](docs/data/pacing/review-checks.csv) show an initial crate error of 30.2842 in the default run, above the limit of 30. Both reviews omit the lead-in still and pan. The walk, dialogue and reload are exploratory. The two landmarks returned to zero pixel offset on both reloads.
+
+Use [the replay](scripts/pacing/verify.py) via `python3 scripts/replay.py` to check the [517 CSV digests](docs/data/pacing/checksums.csv), route constraints, joins and computed measurements. The replay cannot reproduce the original game process or validate optical output.
 
 ## December 24 · .26 vs .40
 

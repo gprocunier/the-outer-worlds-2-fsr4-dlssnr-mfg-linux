@@ -1,0 +1,5 @@
+run,series,block,position,arm,build,skip_application_workarounds,captured_bands,unique_sha256,trace_rays_calls,tlas_builds,nr_evaluations,dispatch_count,dispatch_unique,dispatch_optical,dispatch_warp,dispatch_warp_ids,dispatch_hud,flow_anchors,patterns,dominant_dispatches,dominant_instances,command_buffers,pattern_hash
+proof-ax-40-base-a,proof,0,a,A,4.11.0.40,0,320,320,106,212,107,17982,23,999,0,7,666,333,1,54,332,3,74e1a8c06f24ac4015793307bd08d9c859f6c8e2405644b4a093c9e484f80afe
+proof-ax-41-base-a,proof,0,a,B,4.11.0.41,0,320,320,106,212,107,17982,23,999,0,7,666,333,1,54,332,3,74e1a8c06f24ac4015793307bd08d9c859f6c8e2405644b4a093c9e484f80afe
+proof-ax-41-skip-a,proof,0,a,D,4.11.0.41,1,320,320,106,212,107,17293,23,961,0,7,641,320,1,54,319,3,74e1a8c06f24ac4015793307bd08d9c859f6c8e2405644b4a093c9e484f80afe
+proof-ax-40-skip-a,proof,0,a,C,4.11.0.40,1,320,320,107,214,106,17321,23,962,0,7,641,321,1,54,320,3,74e1a8c06f24ac4015793307bd08d9c859f6c8e2405644b4a093c9e484f80afe

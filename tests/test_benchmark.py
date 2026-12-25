@@ -68,7 +68,7 @@ class BenchmarkGuideTests(unittest.TestCase):
         records = read_archive()
         home = (DOCS / "index.html").read_text()
         archive = (DOCS / "enabler-logs/index.html").read_text()
-        self.assertEqual(archive.count('class="log-sample"'), 8)
+        self.assertEqual(archive.count('class="log-sample"'), 11)
         self.assertEqual(home.count('class="log-ref"'), sum(r["kind"] == "gameplay" for r in records))
         self.assertNotIn("<!-- LOGS", archive)
         for r in records:

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#091219">
+<meta name="description" content="Seven matched default pairs and four controlled blocks on an RX 9070 XT. Compare VKD3D frame pacing with DLSS Enabler .40 and experimental .41.">
+<meta property="og:title" content="What changed frame pacing in The Outer Worlds 2?">
+<meta property="og:description" content="A VKD3D setting shortened gaps between Vulkan presents on both builds at a small cost in base FPS. Inspect each launch and GPU trace.">
+<meta property="og:image" content="@@SITE@@thumbs/pacing-default41.webp">
+<link rel="canonical" href="@@SITE@@pacing/">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/pacing.css">
+<script defer src="../assets/pacing-events.js"></script>
+<script defer src="../assets/pacing.js"></script>
+<title>Frame pacing on Radeon · DLSS Enabler .40 vs .41 · The Outer Worlds 2</title>
+</head>
+<body id="top">
+<a class="jump" href="#main">Skip to content</a>
+<nav aria-label="Report navigation"><div class="wrap">
+<a class="brand" href="../"><img src="../assets/mark.svg" width="30" height="30" alt=""> Linux graphics</a>
+<div class="links"><a href="#paired">Results</a><a href="#pacing">Pacing</a><a href="#flag">VKD3D</a><a href="#gpu">GPU</a><a href="#visuals">Captures</a><a href="#logs">Logs</a></div>
+<a href="@@REPO@@" class="repo">GitHub ↗</a>
+</div></nav>
+<header><div class="wrap">
+<div class="tag"><a href="../">The Outer Worlds 2</a> &nbsp; / &nbsp; 25 Dec 2026 UTC</div>
+<h1>What changed frame pacing on Radeon?</h1>
+<p class="lead">@@LEAD@@</p>
+<p class="note">DLSS Enabler 4.11.0.40 TRUNK and experimental 4.11.0.41 · Radeon RX 9070 XT · 2560 × 1440 · 143.91 Hz · Steam and GE-Proton on Fedora 45</p>
+<div class="actions"><a href="#pacing">Explore frame timing ↓</a><a href="#flag">VKD3D results ↓</a><a href="summary.html">One-page chart</a><a href="@@REPO@@/blob/main/PACING.md">Short report</a><a href="../data/pacing/effects.csv" download>Paired effects ↓</a><a href="../data/enabler-logs/4.11.0.41/all.txt">All .41 logs</a></div>
+</div></header>
+<main class="wrap" id="main">
+<noscript><p>JavaScript powers the charts and the image slider. All tables, links to measurements and logs remain available below.</p></noscript>
+<section id="paired">
+<div class="tag">01 &nbsp; / &nbsp; Direct comparison</div>
+<h2>Changing the provider alone</h2>
+<p>@@PRIMARY@@</p>
+<div class="cards">@@CARDS@@</div>
+<p class="note">Each card shows the experimental .41 average in the camera pan. The smaller line gives the matched .40 control. Neither build used a VKD3D override in this series.</p>
+@@MAIN_TABLE@@
+<p class="caution">@@CAUTION@@</p>
+@@REPLICATION@@
+<details><summary>Individual paired differences and excluded attempts</summary>
+@@PAIRS@@
+@@EXCLUSIONS@@
+</details>
+</section>
+<section id="pacing">
+<div class="tag">02 &nbsp; / &nbsp; Event traces</div>
+<h2>How evenly do frames arrive?</h2>
+<div class="actions quick"><button type="button" data-view="cross-BD">See the flag on .41</button><button type="button" data-view="cross-AC">See the flag on .40</button><button type="button" data-view="main-AB">Compare builds alone</button></div>
+<p>@@TIMING@@</p>
+<div class="controls">
+<label>Experiment<select id="contrast">@@CHOICES@@</select></label>
+<label>Scene<select id="phase"><option value="pan" selected>Alternating pan</option><option value="stable">Stationary</option></select></label>
+<label>Intervals<select id="signal"><option value="p">Vulkan presents</option><option value="n">Neural GPU starts</option><option value="f">Framebuffer changes</option></select></label>
+</div>
+<div class="chart">
+<div class="top"><h3>Time between events</h3><div class="legend" id="buildkey"></div></div>
+<p class="subtle">Each bar is the mean share of intervals in a bin, with equal weight for every launch. The last bin includes the entire upper tail.</p>
+<div class="stage" id="bars"><svg viewBox="0 0 1040 266" id="barchart" aria-label="Gap histogram" role="group"></svg></div>
+<output id="feedback" aria-live="polite"></output>
+<div class="scroll"><table aria-label="Interval summary"><thead><tr><th>Build</th><th>Mean</th><th>p50</th><th>p95</th><th>p99</th><th>Variation¹</th></tr></thead><tbody id="distribution-rows"></tbody></table></div>
+<p class="note">¹ Standard deviation divided by the mean interval. Lower variation means more even spacing at that observation point. Percentiles are calculated per launch and then averaged.</p>
+</div>
+<div class="chart">
+<h3>Inspect two matched launches</h3>
+<p class="subtle">Each tick is one recorded event. Gray dashed lines mark the sampled vblanks on DP-2. Change the block or drag the time window to another part of the recording. The two records start at the same scene marker in separate processes.</p>
+<div class="controls">
+<label>Run pair<select id="block"></select></label>
+<label>Time span<select id="range"><option value="90">90 ms</option><option value="180" selected>180 ms</option><option value="360">360 ms</option></select></label>
+<div id="sliderbox"><input type="range" aria-label="Window start in milliseconds" id="position" value="1600" min="0" max="5100" step="1"><output id="positionLabel"></output></div>
+</div>
+<div class="stage"><svg id="framechart" viewBox="0 0 1040 325" role="img"></svg></div>
+<output id="visible-counts"></output>
+<p class="note">Very close ticks can overlap. The counts include all events in the selected window. NR marks the start of one GPU evaluation per rendered frame. FB counts changes to the sampled primary framebuffer ID. These observations cannot count every image reaching a viewer.</p>
+</div>
+@@DELIVERY@@
+</section>
+<section id="flag"><div class="tag">03 &nbsp; / &nbsp; Separate experiment</div>
+<h2>VKD3D application workarounds</h2>
+@@FLAG@@
+</section>
+<section id="gpu"><div class="tag">04 &nbsp; / &nbsp; Scheduling and workload</div>
+<h2>Where the GPU spent time</h2>
+@@GPU@@
+</section>
+<section id="visuals"><div class="tag">05 &nbsp; / &nbsp; Playback and image checks</div>
+<h2>Movement, reconstruction and HUD</h2>
+@@VISUAL@@
+</section>
+<section id="logs">
+<div class="tag">06 &nbsp; / &nbsp; Evidence</div>
+<h2>DLSS Enabler startup logs</h2>
+<p>@@LOGTEXT@@</p>
+<div class="downloads"><a href="../enabler-logs/">All versions</a><a href="../data/enabler-logs/4.11.0.40/all.txt">.40 bundle · both studies</a><a href="../data/enabler-logs/4.11.0.41/all.txt">.41 bundle</a><a href="../data/pacing/launches.csv">Index and hashes</a></div>
+<div class="controls"><label>Show startup files<select id="filter"><option value="all">Both builds</option><option value="40">4.11.0.40</option><option value="41">4.11.0.41</option></select></label><output id="shown"></output></div>
+@@LOGS@@
+</section>
+<section id="method">
+<div class="tag">07 &nbsp; / &nbsp; Reproduction</div>
+<h2>Verify the measurements</h2>
+@@METHOD@@
+</section>
+</main>
+<footer class="foot"><div class="wrap"><div class="split"><div>
+<p><a href="../">Main report</a> · <a href="../data-guide/">Data guide</a> · <a href="../sources/">Component references</a> · <a href="../enabler-logs/">All versions</a> · <a href="../benchmark/">Test another game</a></p>
+<p>The Outer Worlds 2 © Microsoft Corporation. This independent report uses game captures under Microsoft’s <a href="https://www.xbox.com/en-US/developers/rules">Game Content Usage Rules</a>. Microsoft has no affiliation with this report.</p>
+</div><a href="#top">Back to top ↑</a></div>
+</div></footer>
+</body>
+</html>
